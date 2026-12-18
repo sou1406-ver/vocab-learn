@@ -1,0 +1,204 @@
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowLeft, ArrowUpRight, LockKeyhole } from "lucide-react";
+import type { Row } from "../../data/load";
+import { json, loadEpisode, type Content } from "../episode/content";
+import { unlocked, type Listing } from "../episode/engine";
+import type { Book } from "../episode/storage";
+import { playable, shuffle, points, type Card } from "./game";
+import Catch from "./catch/Catch";
+import Memory from "./memory/Memory";
+import Spell from "./spell/Spell";
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/700.css";
+import "@fontsource/be-vietnam-pro/900.css";
+import "./games.css";
+const modes = [
+  {
+    id: "catch",
+    name: "Mực hứng từ",
+    pic: "pet",
+    size: 6,
+    label: "6 lượt",
+    tip: "Chọn từ đúng trước khi rơi xuống vạch vàng.",
+    Game: Catch,
+  },
+  {
+    id: "memory",
+    name: "Lật cặp",
+    pic: "linh",
+    size: 4,
+    label: "4 cặp",
+    tip: "Lật hai thẻ để ghép từ với nghĩa tiếng Việt.",
+    Game: Memory,
+  },
+  {
+    id: "spell",
+    name: "Xếp chữ",
+    pic: "giap",
+    size: 5,
+    label: "5 từ",
+    tip: "Ghép chữ thành từ. Bí thì nghe hoặc mở gợi ý.",
+    Game: Spell,
+  },
+];
+function Replay(props: Omit<Parameters<typeof Play>[0], "restart">) {
+  const [round, next] = useState(0);
+  return <Play {...props} key={round} restart={() => next(round + 1)} />;
+}
+function Play({
+  mode,
+  pool,
+  back,
+  restart,
+}: {
+  restart: () => void;
+  mode: (typeof modes)[number];
+  pool: Card[];
+  back: string;
+}) {
+  const [cards] = useState(() => shuffle(pool).slice(0, mode.size));
+  const [result, end] = useState<{ missed: Card[]; moves?: number }>();
+  const Game = mode.Game;
+  if (!result)
+    return (
+      <>
+        <h1>{mode.name}</h1>
+        <Game
+          cards={cards}
+          finish={(missed, moves) => end({ missed, moves })}
+        />
+      </>
+    );
+  const { moves, missed } = result;
+  return (
+    <>
+      <h1>
+        {moves
+          ? moves + " lượt lật"
+          : points(cards.length, missed.length) + " điểm"}
+      </h1>
+      <p>
+        {moves
+          ? "Đã ghép đủ 4 cặp. Càng ít lượt càng tốt."
+          : cards.length -
+            missed.length +
+            " / " +
+            cards.length +
+            " đúng ngay, mỗi từ được 100 điểm."}
+      </p>
+      {cards.map((c) => (
+        <div key={c.id} className="recap">
+          <strong>{c.text}</strong>
+          <span>{c.meaning}</span>
+          {missed.includes(c) && <b>Ôn thêm</b>}
+        </div>
+      ))}
+      <button className="action" onClick={restart}>
+        Chơi lại
+      </button>
+      <Link className="change" to={back}>
+        Đổi trò
+      </Link>
+    </>
+  );
+}
+export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
+  const [query] = useSearchParams();
+  const [list, setList] = useState<Listing[]>([]);
+  const [data, setData] = useState<Content>();
+  const [error, fail] = useState(false);
+  const id = query.get("episode") ?? list[0]?.id;
+  const mode = modes.find((m) => m.id === query.get("game"));
+  const open = book.runs && unlocked(list, book.runs, id);
+  useEffect(() => {
+    json<Listing[]>("index")
+      .then(setList)
+      .catch(() => fail(true));
+  }, []);
+  useEffect(() => {
+    let alive = true;
+    if (open)
+      loadEpisode(id, rows)
+        .then((d) => {
+          if (alive) setData(d);
+        })
+        .catch(() => {
+          if (alive) fail(true);
+        });
+    return () => {
+      alive = false;
+    };
+  }, [open, id, rows]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [mode, id]);
+  const back = "/games?episode=" + id;
+  const pool =
+    open && data?.e.id === id
+      ? playable(data.e, data.dict, book.history)
+      : null;
+  return (
+    <section className="arcade">
+      <nav>
+        <Link to={mode && open ? back : "/episodes"}>
+          <ArrowLeft />
+          {mode && open ? "Đổi trò" : "Tập học"}
+        </Link>
+        <Link to="/">Vocab Learn</Link>
+      </nav>
+      {error ? (
+        <p>Không tải được từ. Kiểm tra mạng rồi tải lại nhé.</p>
+      ) : !list.length || !book.runs ? (
+        <p>Đang tải…</p>
+      ) : !open ? (
+        <Link to="/games">Tập chưa mở. Quay lại chọn tập.</Link>
+      ) : !pool ? (
+        <p>Đang chuẩn bị từ…</p>
+      ) : pool.length < 6 ? (
+        <p>Tập này chưa đủ từ để chơi.</p>
+      ) : mode ? (
+        <Replay key={id + mode.id} mode={mode} pool={pool} back={back} />
+      ) : (
+        <>
+          <h1>Phòng chơi</h1>
+          <div className="sources">
+            {list.map((item) =>
+              unlocked(list, book.runs!, item.id) ? (
+                <Link
+                  key={item.id}
+                  aria-current={item.id === id ? "page" : undefined}
+                  to={"?episode=" + item.id}
+                >
+                  Tập {item.number}
+                </Link>
+              ) : (
+                <span key={item.id}>
+                  <LockKeyhole size={15} /> Tập {item.number}
+                </span>
+              ),
+            )}
+          </div>
+          <p>
+            {data?.e.title.vi} · {pool.length} từ
+          </p>
+          {modes.map((m) => (
+            <Link key={m.id} className="mode" to={back + "&game=" + m.id}>
+              <img src={"/characters/" + m.pic + "/happy.webp"} alt="" />
+              <div>
+                <b>{m.label}</b>
+                <h2>{m.name}</h2>
+                {m.tip}
+              </div>
+              <ArrowUpRight />
+            </Link>
+          ))}
+          <p className="message">
+            Chơi tự do, không đổi lịch ôn. Hoàn thành phần bắt buộc để mở tập
+            tiếp theo.
+          </p>
+        </>
+      )}
+    </section>
+  );
+}

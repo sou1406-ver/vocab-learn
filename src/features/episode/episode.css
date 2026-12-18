@@ -1179,3 +1179,8 @@ main:has(.shelf) header button,
     animation: none;
   }
 }
+@media (max-width: 520px) {
+  main:has(.shelf) header a[href="/review"] {
+    display: none;
+  }
+}

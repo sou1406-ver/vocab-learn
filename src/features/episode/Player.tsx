@@ -509,6 +509,9 @@ export default function Player({
               </button>
             )}
             <blockquote>{e.nextTeaser.vi}</blockquote>
+            <Link className="backToList" to={"/games?episode=" + e.id}>
+              Chơi với từ trong tập
+            </Link>{" "}
             <Link className="backToList" to="/episodes">
               Danh sách tập <ChevronRight size={19} />
             </Link>

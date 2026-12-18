@@ -1,0 +1,289 @@
+html:has(.arcade),
+body:has(.arcade) {
+  margin: 0;
+  background: #141318;
+  color: #fffaf0;
+}
+main:has(.arcade) {
+  padding: 0;
+}
+main:has(.arcade) > header,
+main:has(.arcade) > .search {
+  display: none;
+}
+.arcade {
+  font:
+    400 16px/1.5 "Be Vietnam Pro",
+    sans-serif;
+  margin: auto;
+  max-width: 540px;
+  padding: 12px 16px 44px;
+  --gold: #ffda50;
+}
+.arcade a {
+  color: inherit;
+  text-decoration: none;
+}
+.arcade button,
+.arcade nav a,
+.sources > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  font-weight: 700;
+  margin: 0;
+  border: none;
+  padding: 8px;
+  border-radius: 7px;
+  background: #34323d;
+  color: inherit;
+  touch-action: manipulation;
+}
+.arcade nav,
+.gameHud,
+.helpers,
+.sources,
+.recap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.arcade nav a {
+  background: none;
+  padding: 0;
+  font-size: 14px;
+}
+.arcade nav a:last-child {
+  color: var(--gold);
+}
+.arcade h1 {
+  font-size: clamp(26px, 8vw, 38px);
+  font-weight: 900;
+  line-height: 1.35;
+  transform: rotate(-2deg);
+  background: #cd1238;
+  width: fit-content;
+  padding: 4px 15px;
+  box-shadow: 5px 5px #fffaf0;
+  margin: 17px 0 26px;
+}
+.arcade h2 {
+  font-size: clamp(20px, 5.6vw, 27px);
+  margin: 16px auto;
+  text-align: center;
+  font-weight: 900;
+}
+.sources > * {
+  flex: 1;
+  background: #282630;
+  color: #bdbbc7;
+  font-size: 14px;
+}
+.sources [aria-current],
+.arcade .action,
+.arcade .veil button {
+  background: var(--gold);
+  color: #16151a;
+}
+.arcade .mode {
+  display: grid;
+  grid-template-columns: 29% 1fr 24px;
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 10px 14px 0;
+  min-height: 140px;
+  background: #fffaf0;
+  color: #141318;
+  font-size: 14px;
+  overflow: hidden;
+  border-radius: 6px;
+  margin: 14px 0;
+}
+.mode:before {
+  content: "";
+  position: absolute;
+  inset: 0 70% 0 0;
+  clip-path: polygon(0 0, 100% 0, 65% 100%, 0 100%);
+  background: #cf1437;
+  z-index: -1;
+}
+.mode:nth-of-type(2):before {
+  background: var(--gold);
+}
+.mode:nth-of-type(3):before {
+  background: #8b73ed;
+}
+.mode img {
+  position: absolute;
+  width: 36%;
+  bottom: 0;
+  left: -4%;
+  pointer-events: none;
+}
+.mode div {
+  grid-column: 2;
+}
+.mode b {
+  background: #15141a;
+  color: white;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.arcade .mode h2 {
+  text-align: left;
+  margin: 6px 0 2px;
+  line-height: 1.25;
+}
+.arcade :focus-visible {
+  outline: 3px solid #56d9ff;
+  outline-offset: 2px;
+}
+.arcade button:enabled:active,
+.mode:active {
+  transform: scale(0.97);
+}
+.arcade .message {
+  color: #dedce5;
+  text-align: center;
+  font-size: 14px;
+  margin: 16px auto;
+  max-width: 390px;
+}
+.arcade .action,
+.arcade .change {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+}
+.recap {
+  border-bottom: 1px solid #514e5a;
+  padding: 12px 0;
+}
+.recap b,
+.gameHud strong {
+  color: var(--gold);
+}
+.recap b {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.gameHud,
+.helpers {
+  font-size: 14px;
+}
+.gameHud strong {
+  margin-right: auto;
+}
+.gameHud svg,
+.helpers svg {
+  width: 20px;
+}
+.alley {
+  position: relative;
+  aspect-ratio: 648/500;
+  background: url("/backgrounds/ngo-nha.webp") center/cover;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.field,
+.veil {
+  position: absolute;
+  inset: 0;
+}
+.veil {
+  display: grid;
+  place-items: center;
+  background: #100e15dd;
+}
+.lanes,
+.pairBoard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-top: 10px;
+}
+.lanes button {
+  flex-direction: column;
+  font-size: clamp(12px, 3.6vw, 17px);
+  overflow-wrap: anywhere;
+  padding: 6px 2px;
+}
+.lanes small,
+.pairBoard small {
+  color: inherit;
+}
+.pairBoard {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 18px;
+}
+.pairBoard button {
+  min-height: clamp(66px, 11svh, 100px);
+  background: repeating-linear-gradient(
+    -45deg,
+    #bd1235 0 9px,
+    #c8173b 9px 18px
+  );
+  border: 2px solid #f94a62;
+  overflow-wrap: anywhere;
+}
+.pairBoard .revealed,
+.arcade .letters button {
+  color: #171519;
+  background: #fffaf0;
+  border-color: white;
+}
+.pairBoard .solved,
+.lanes .right,
+.answerTiles.right button {
+  background: #246147;
+  border-color: #78e7ad;
+}
+.lanes .wrong,
+.answerTiles.wrong button {
+  background: #ac1231;
+}
+.letters,
+.answerTiles {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 24px 0;
+}
+.letters button,
+.answerTiles button {
+  font-size: 21px;
+  width: 46px;
+  text-transform: uppercase;
+}
+.answerTiles button {
+  width: clamp(30px, 9vw, 44px);
+  border-bottom: 3px solid var(--gold);
+}
+.letters button:disabled,
+.helpers button:disabled {
+  opacity: 0.4;
+}
+.helpers button {
+  flex: 1;
+  padding: 6px 2px;
+}
+@media (max-width: 360px) {
+  .arcade {
+    padding-inline: 10px;
+  }
+  .arcade .mode {
+    grid-template-columns: 28% 1fr 18px;
+    font-size: 13px;
+  }
+  .gameHud {
+    font-size: 12px;
+  }
+}

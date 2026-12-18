@@ -17,10 +17,7 @@ import "./style.css";
 import "../lib/slots.css";
 import { useBook } from "../features/episode/storage";
 const Episodes = lazy(() => import("../features/episode/Episodes"));
-const Games = lazy(async () => {
-  await import("phaser");
-  return { default: () => <p>Chưa có trò chơi.</p> };
-});
+const Games = lazy(() => import("../features/games/Games"));
 function Search({ rows }: { rows: Row[] }) {
   const [query, set] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -104,6 +101,7 @@ function App() {
         </Link>
         <Link to="/episodes">Tập học</Link>
         <Link to="/library">Thư viện</Link>
+        <Link to="/games">Trò chơi</Link>
         <Link to="/review">Ôn thử</Link>
         <button
           disabled={!configured}
@@ -183,7 +181,7 @@ function App() {
               path="/episode/:id"
               element={<Episodes rows={rows} book={book} />}
             />
-            <Route path="/games" element={<Games />} />
+            <Route path="/games" element={<Games rows={rows} book={book} />} />
           </Routes>
         </Suspense>
       )}
