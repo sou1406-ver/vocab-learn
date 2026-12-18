@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Episode, Line, Speaker } from "../../data/episode";
 import { LetterSlotsInput } from "../../lib/LetterSlotsInput";
 import { projectRevealed } from "../../lib/letter-slots-edit";
-import { matches, tokens, type Node } from "./engine";
+import { backgroundUrl, matches, tokens, type Node } from "./engine";
 import { play, silence, type Content } from "./content";
 export const names = {
   giap: "Giáp",
@@ -82,10 +82,7 @@ export function Stage({
         style={{
           backgroundImage:
             'url("' +
-            (image ?? "/backgrounds/" + e.setting + ".png").replace(
-              "/ngo-nha.png",
-              "/ngo-nha.webp",
-            ) +
+            backgroundUrl(e.setting, image) +
             '"),linear-gradient(155deg,#f5dfae,#98c7af 55%,#406c5c)',
         }}
       >

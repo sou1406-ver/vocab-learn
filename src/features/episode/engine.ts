@@ -86,3 +86,10 @@ export function restore(e: Episode, saved?: Run) {
     ? saved
     : start(e);
 }
+
+export function backgroundUrl(setting: string, image?: string) {
+  if (!image) return "/backgrounds/" + setting + ".webp";
+  return image.startsWith("/backgrounds/")
+    ? image.replace(/\.png$/i, ".webp")
+    : image;
+}

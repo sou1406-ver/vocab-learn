@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import {
+  backgroundUrl,
   paths,
   route,
   normalize,
@@ -61,4 +62,22 @@ it("only the required section opens the following episode", () => {
   r.done.required = true;
   expect(unlocked(list, { s0e01: r }, "s0e02")).toBe(true);
   expect(unlocked(list, { s0e01: r }, "s0e03")).toBe(false);
+});
+
+it("uses WebP for every setting and legacy local memory image", () => {
+  expect(backgroundUrl("san-truong")).toBe("/backgrounds/san-truong.webp");
+  expect(backgroundUrl("san-truong", "/backgrounds/hoang-hon.png")).toBe(
+    "/backgrounds/hoang-hon.webp",
+  );
+  expect(backgroundUrl("san-truong", "/memories/page.png")).toBe(
+    "/memories/page.png",
+  );
+  for (const item of list) {
+    const episode: Episode = read(item.id);
+    expect(
+      readFileSync(
+        "public" + backgroundUrl(episode.setting, episode.part3.memory.image),
+      ).length,
+    ).toBeGreaterThan(0);
+  }
 });
