@@ -1,0 +1,10 @@
+.agents/
+.claude/
+.env*
+!.env.example
+node_modules/
+dist/
+public/dictionary/
+*.log
+.firebase/
+.vercel/
