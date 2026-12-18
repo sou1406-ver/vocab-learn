@@ -1,0 +1,497 @@
+import { useEffect, useState, lazy, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { encounter, grade, eligible } from "../../lib/srs";
+import { Pronounce } from "../dictionary/Dictionary";
+import type { Line } from "../../data/episode";
+import type { Book } from "./storage";
+import { next, restore, route, type Run } from "./engine";
+import { silence, type Content } from "./content";
+import {
+  Stage,
+  Talk,
+  Guess,
+  Translation,
+  AutoListen,
+  Missing,
+  Listen,
+} from "./Scene";
+import { Fill, Writing } from "./Practice";
+const Roots = lazy(() => import("../library/Roots"));
+const titles = [
+  "",
+  "Tập trước",
+  "Xem tập",
+  "",
+  "",
+  "",
+  "Hiểu câu chuyện",
+  "Thẻ từ",
+  "Ngữ pháp",
+  "Chép chính tả",
+  "Lật ô còn trống",
+  "Viết câu",
+  "Hồi tưởng",
+  "Nhật ký ký ức",
+];
+export default function Player({
+  content,
+  book,
+}: {
+  content: Content;
+  book: Book;
+}) {
+  const { e, dict } = content;
+  const { history, progress } = book;
+  const run = restore(e, book.runs?.[e.id]);
+  const { step, index, result, lineId, done } = run;
+  const [scene, show] = useState<Line>();
+  const [review, study] = useState(-1);
+  const [roots, openRoots] = useState(false);
+  const [timed, setTimer] = useState(
+    localStorage.getItem("episode.timer") !== "off",
+  );
+  const [rate, speed] = useState(
+    localStorage.getItem("episode.rate") === "0.75" ? 0.75 : 1,
+  );
+  const lines = route(e, run);
+  const node = e.script.find((n) => n.id === lineId)!;
+  const byId = (id: string) => e.script.find((n) => n.id === id) as Line;
+  const first = (id: string) =>
+    lines.find((l) => l.words.some((w) => w.senseId === id))!;
+  const key = [step, lineId, index, review, scene?.id].join("/");
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    return silence;
+  }, [key]);
+  function update(change: Partial<Run>) {
+    book.record(e.id, { ...run, ...change, updatedAt: Date.now() });
+  }
+  function move(n: number, i = 0, extra: Partial<Run> = {}) {
+    update({ step: n, index: i, result: "", draft: "", ...extra });
+  }
+  function recall(id: string, ok: boolean) {
+    const { sense, word } = dict[id];
+    if (eligible(word, sense, history))
+      progress(grade(history[id] ?? encounter(id), "recall", ok));
+  }
+  function advance(option = 0) {
+    const id = next(e, node, option);
+    const choices =
+      "type" in node ? { ...run.choices, [node.id]: option } : run.choices;
+    if (id) move(2, 0, { lineId: id, choices });
+    else move(6, 0, { choices });
+  }
+  function finishOptional() {
+    const completed = {
+      ...done,
+      optional: [...new Set([...done.optional, step])],
+    };
+    if (step === 12) {
+      move(13, 0, { done: completed });
+      return;
+    }
+    let n = step + 1;
+    let queue: string[] = [];
+    if (n === 10) {
+      queue = e.newWords.filter((id) => !run.flipped.includes(id));
+      if (!queue.length) {
+        completed.optional.push(10);
+        n = 11;
+      }
+    }
+    if (n === 12)
+      queue = [...e.newWords].sort(() => Math.random() - 0.5).slice(0, 5);
+    move(n, 0, { done: completed, queue });
+  }
+  function more(length: number) {
+    if (index + 1 < length) move(step, index + 1);
+    else finishOptional();
+  }
+  const draft = (v: string) => update({ draft: v });
+  const toggle = () => {
+    localStorage.setItem("episode.timer", timed ? "off" : "on");
+    setTimer(!timed);
+  };
+  const common = { initial: run.draft, result, draft };
+  function blank(line: Line, id: string, form: string, go: () => void) {
+    return (
+      <Stage e={e} node={line}>
+        {step !== 2 && <AutoListen e={e} line={line} rate={rate} />}
+        <Missing content={content} line={line} form={form} solved={!!result}>
+          <Guess
+            {...common}
+            answer={form}
+            timed={timed}
+            toggle={toggle}
+            advance={go}
+            submit={(ok) => {
+              recall(id, ok);
+              update({
+                result: ok ? "ok" : "no",
+                guesses: {
+                  ...run.guesses,
+                  [step + "-" + line.id + "-" + index]: ok,
+                },
+                flipped:
+                  ok && e.newWords.includes(id)
+                    ? [...new Set([...run.flipped, id])]
+                    : run.flipped,
+              });
+            }}
+          />
+        </Missing>
+        {step === 2 && result && <Listen e={e} line={line} rate={rate} />}
+      </Stage>
+    );
+  }
+  function card(i: number) {
+    const id = e.newWords[i];
+    const { word, sense } = dict[id];
+    const line = first(id);
+    const phrase = sense.collocations?.[0];
+    return (
+      <article>
+        <small>
+          {i + 1} / {e.newWords.length}
+        </small>
+        <h2>
+          {word.text} <small>{word.ipa?.us}</small> <Pronounce word={word} />
+        </h2>
+        <h3>
+          {sense.pos} · {sense.meaningVi}
+        </h3>
+        {phrase && (
+          <p>
+            {phrase.en} — {phrase.vi}
+          </p>
+        )}
+        <blockquote>
+          {line.en}
+          <br />
+          <Translation text={line.vi} />
+          <button onClick={() => show(line)}>Xem lại cảnh</button>
+        </blockquote>
+        {!!word.family?.length && (
+          <details>
+            <summary>Họ từ</summary>
+            {word.family.map((f, j) => (
+              <p key={j}>
+                {f.text} ({f.pos}) · {f.meaning}
+              </p>
+            ))}
+          </details>
+        )}
+        <button onClick={() => openRoots(!roots)}>
+          {roots ? "Đóng gốc từ" : "Xem gốc từ"}
+        </button>
+        {roots && <Roots text={word.text} />}
+        <button
+          className="primary"
+          onClick={() => {
+            openRoots(false);
+            if (review >= 0) {
+              study(i + 1 === e.newWords.length ? -1 : i + 1);
+              return;
+            }
+            if (i + 1 < e.newWords.length) {
+              move(7, i + 1);
+              return;
+            }
+            for (const sid of e.newWords)
+              if (
+                !history[sid] &&
+                eligible(dict[sid].word, dict[sid].sense, history)
+              )
+                progress(encounter(sid));
+            move(8, 0, { done: { ...done, required: true } });
+          }}
+        >
+          {i + 1 === e.newWords.length ? "Hoàn thành" : "Thẻ tiếp theo →"}
+        </button>
+      </article>
+    );
+  }
+  function render(): ReactNode {
+    if (scene)
+      return (
+        <>
+          <Talk
+            content={content}
+            line={scene}
+            rate={rate}
+            advance={() => show(undefined)}
+            image={step === 13 ? e.part3.memory.image : undefined}
+          />
+          <button onClick={() => show(undefined)}>Quay lại</button>
+        </>
+      );
+    if (review >= 0) return card(review);
+    switch (step) {
+      case 1:
+        return (
+          <article>
+            <p>{e.previously}</p>
+            <button className="primary" onClick={() => move(2)}>
+              Xem tập →
+            </button>
+          </article>
+        );
+      case 2: {
+        if ("type" in node)
+          return (
+            <Stage e={e} node={node}>
+              <p>{node.promptVi}</p>
+              {node.options.map((o, i) => (
+                <div key={i}>
+                  <button onClick={() => advance(i)}>{o.en}</button>
+                  <Translation text={o.vi} />
+                </div>
+              ))}
+            </Stage>
+          );
+        const head = node.words
+          .map((w) => dict[w.senseId].sense.unlockAfter)
+          .find(
+            (id) =>
+              id && !["learning", "stable"].includes(history[id]?.state ?? ""),
+          );
+        if (head) {
+          const { word, sense } = dict[head];
+          return (
+            <article>
+              <h2>Ôn từ gốc để mở họ từ</h2>
+              <p>
+                {word.text} · {sense.meaningVi}
+              </p>
+              <Guess
+                answer={word.text}
+                timed={timed}
+                toggle={toggle}
+                submit={(ok) => recall(head, ok)}
+                advance={() => {}}
+              />
+            </article>
+          );
+        }
+        if (node.guess)
+          return blank(node, node.guess.senseId, node.guess.form, () =>
+            advance(),
+          );
+        return (
+          <Talk
+            content={content}
+            line={node}
+            rate={rate}
+            advance={() => advance()}
+          />
+        );
+      }
+      case 6: {
+        const qs = e.part2.questions,
+          q = qs[index];
+        return (
+          <article>
+            <small>
+              Câu {index + 1} / {qs.length}
+            </small>
+            <h2>{q.q}</h2>
+            <Translation text={q.qVi} />
+            {q.options.map((o, i) => (
+              <button
+                className="option"
+                disabled={!!result}
+                key={i}
+                onClick={() => update({ result: String(i) })}
+              >
+                {o}
+              </button>
+            ))}
+            {result && (
+              <>
+                <p role="status">
+                  {Number(result) === q.answer
+                    ? "Đúng rồi"
+                    : "Đáp án · " + q.options[q.answer]}
+                </p>
+                <button
+                  className="primary"
+                  onClick={() =>
+                    index + 1 < qs.length ? move(6, index + 1) : move(7)
+                  }
+                >
+                  Tiếp →
+                </button>
+              </>
+            )}
+          </article>
+        );
+      }
+      case 7:
+        return card(index);
+      case 8: {
+        const g = e.part2.grammar,
+          x = g.exercises[index];
+        return (
+          <article>
+            <h2>{g.pattern}</h2>
+            <p>{g.explainVi}</p>
+            {g.examples.map((id) => (
+              <blockquote key={id}>{byId(id).en}</blockquote>
+            ))}
+            <p>{x.promptVi}</p>
+            <Fill
+              {...common}
+              answers={[x.answer, ...(x.accept ?? [])]}
+              submit={(ok) => update({ result: ok ? "ok" : "no" })}
+              advance={() => more(g.exercises.length)}
+            />
+          </article>
+        );
+      }
+      case 9: {
+        const ids = e.part3.dictation,
+          line = byId(ids[index]);
+        return (
+          <article>
+            <p>
+              Câu {index + 1} / {ids.length} · Nghe và gõ lại cả câu.
+            </p>
+            <AutoListen e={e} line={line} rate={rate} />
+            <Fill
+              {...common}
+              dictation
+              answers={[line.en]}
+              submit={(ok) => {
+                if (ok)
+                  for (const id of new Set(line.words.map((w) => w.senseId)))
+                    if (e.newWords.includes(id)) recall(id, true);
+                update({ result: ok ? "ok" : "no" });
+              }}
+              advance={() => more(ids.length)}
+            />
+          </article>
+        );
+      }
+      case 10:
+      case 12: {
+        const id = run.queue[index],
+          line = first(id);
+        return (
+          <>
+            <p>
+              Lượt {index + 1} / {run.queue.length}
+            </p>
+            {blank(
+              line,
+              id,
+              line.words.find((w) => w.senseId === id)!.form,
+              () => more(run.queue.length),
+            )}
+          </>
+        );
+      }
+      case 11:
+        return (
+          <article>
+            <Writing
+              {...common}
+              e={e}
+              dict={dict}
+              save={(text) => book.writing(e.id, text)}
+              submit={(feedback) => {
+                update({ result: feedback });
+              }}
+              advance={() => finishOptional()}
+            />
+          </article>
+        );
+      default: {
+        const quote = byId(e.part3.memory.quoteLine);
+        const pending = [8, 9, 10, 11, 12].find(
+          (n) => !done.optional.includes(n),
+        );
+        return (
+          <>
+            <Stage e={e} node={quote} image={e.part3.memory.image}>
+              <p className="english">{quote.en}</p>
+              <p>{quote.vi}</p>
+            </Stage>
+            <p>
+              Đã gặp{" "}
+              {
+                e.newWords.filter(
+                  (id) => history[id] && history[id]?.state !== "unseen",
+                ).length
+              }
+              /{e.newWords.length} · Nhớ ổn định{" "}
+              {
+                e.newWords.filter((id) => history[id]?.state === "stable")
+                  .length
+              }
+            </p>
+            <button onClick={() => show(quote)}>Xem lại cảnh</button>
+            <button onClick={() => study(0)}>Ôn từ trong tập</button>
+            {pending && (
+              <button
+                className="primary"
+                onClick={() =>
+                  move(pending, run.resume?.index ?? 0, {
+                    queue: run.queue,
+                    draft: run.resume?.draft ?? "",
+                    result: run.resume?.result ?? "",
+                  })
+                }
+              >
+                Luyện tiếp
+              </button>
+            )}
+            <blockquote>{e.nextTeaser.vi}</blockquote>
+            <Link to="/episodes">Danh sách tập →</Link>
+          </>
+        );
+      }
+    }
+  }
+  return (
+    <div className="episode">
+      <div className="episodeTop">
+        <Link to="/episodes">← Tập {e.number}</Link>
+        <span>{review >= 0 ? "Ôn từ" : titles[step]}</span>
+        <button
+          onClick={() => {
+            const r = rate === 1 ? 0.75 : 1;
+            speed(r);
+            localStorage.setItem("episode.rate", String(r));
+          }}
+          aria-label="Tốc độ phát"
+        >
+          {rate === 1 ? "1×" : "0,75×"}
+        </button>
+      </div>
+      {step !== 13 && (
+        <div className="collection" aria-label="Bộ sưu tập">
+          {e.newWords.map((id) => (
+            <span key={id}>
+              {run.flipped.includes(id) ? dict[id].word.text : "?"}
+            </span>
+          ))}
+        </div>
+      )}
+      <div key={key}>{render()}</div>
+      {step >= 8 && step <= 12 && !scene && (
+        <div className="later">
+          <span>Đã xem tập · Luyện thêm tùy chọn</span>
+          <button
+            onClick={() =>
+              move(13, 0, {
+                resume: { index, draft: run.draft ?? "", result: result ?? "" },
+              })
+            }
+          >
+            Làm sau
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -21,10 +21,24 @@ export default defineConfig({
         })),
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,png}", "dictionary/index.json"],
-        globIgnores: ["**/phaser*.js", "**/Roots-*.js"],
+        globPatterns: [
+          "**/*.{js,css,html,png}",
+          "dictionary/index.json",
+          "episodes/*.json",
+        ],
+        globIgnores: [
+          "**/phaser*.js",
+          "**/Roots-*.js",
+          "characters/**",
+          "backgrounds/**",
+        ],
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
+          {
+            urlPattern: /\/(characters|backgrounds)\/.*\.png$/,
+            handler: "StaleWhileRevalidate",
+            options: { cacheName: "episode-art" },
+          },
           {
             urlPattern: /\/dictionary\/\d+\.json$/,
             handler: "NetworkFirst",

@@ -15,6 +15,8 @@ import { Library, Detail } from "../features/dictionary/Dictionary";
 import { Review } from "../features/review/Review";
 import "./style.css";
 import "../lib/slots.css";
+import { useBook } from "../features/episode/storage";
+const Episodes = lazy(() => import("../features/episode/Episodes"));
 const Games = lazy(async () => {
   await import("phaser");
   return { default: () => <p>Chưa có trò chơi.</p> };
@@ -88,6 +90,7 @@ function App() {
       () => report("Không đọc được tiến độ. Kiểm tra quyền Firestore."),
     );
   }, []);
+  const book = useBook(uid, history);
   const write = (p: Progress) => {
     save(uid, p).catch(() =>
       report("Không lưu được tiến độ. Kiểm tra đăng nhập và quyền ghi."),
@@ -99,6 +102,7 @@ function App() {
         <Link to="/">
           <strong>Vocab Learn</strong>
         </Link>
+        <Link to="/episodes">Tập học</Link>
         <Link to="/library">Thư viện</Link>
         <Link to="/review">Ôn thử</Link>
         <button
@@ -115,6 +119,7 @@ function App() {
       </header>
       {pending && <p>Đang chờ đồng bộ…</p>}
       {error && <p role="alert">{error}</p>}
+      {book.error && <p role="alert">{book.error}</p>}
       <Search rows={rows} />
       {!!rows.length && (
         <Suspense fallback="Đang tải…">
@@ -169,6 +174,14 @@ function App() {
                   </p>
                 )
               }
+            />
+            <Route
+              path="/episodes"
+              element={<Episodes rows={rows} book={book} />}
+            />
+            <Route
+              path="/episode/:id"
+              element={<Episodes rows={rows} book={book} />}
             />
             <Route path="/games" element={<Games />} />
           </Routes>

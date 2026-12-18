@@ -1,9 +1,13 @@
 import data from "./roots.json";
-export default function Roots() {
+export default function Roots({ text }: { text?: string }) {
+  const roots = data.roots.filter(
+    (r) => !text || r.words.some((w) => w.text === text),
+  );
   return (
     <section>
       <h2>Gốc từ</h2>
-      {data.roots.map((root) => (
+      {!roots.length && <p>Chưa có gốc từ trong thư viện.</p>}
+      {roots.map((root) => (
         <details key={root.id}>
           <summary>
             {root.forms.join(" / ")} · {root.meaning}

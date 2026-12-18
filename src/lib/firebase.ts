@@ -26,7 +26,7 @@ const config = {
 };
 const app = Object.values(config).every(Boolean) ? initializeApp(config) : null;
 const auth = app && getAuth(app);
-const db =
+export const db =
   app &&
   initializeFirestore(app, {
     localCache: persistentLocalCache({

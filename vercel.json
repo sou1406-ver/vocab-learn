@@ -1,7 +1,11 @@
 {
   "buildCommand": "npm run build",
   "rewrites": [
+    { "source": "/episode/:id", "destination": "/index.html" },
     { "source": "/word/:id", "destination": "/index.html" },
-    { "source": "/(review|library|games)", "destination": "/index.html" }
+    {
+      "source": "/(review|library|games|episodes)",
+      "destination": "/index.html"
+    }
   ]
 }
