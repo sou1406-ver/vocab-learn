@@ -1,0 +1,533 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "vocab-learn/dictionary.v2",
+ "title": "Vocab Learn dictionary v2 — Word / Sense / Occurrence / Progress",
+ "description": "Thay DictionaryEntry v1. Học và ôn theo từng nghĩa (Sense), không theo từ. Giữ tên trường của v1: meaningVi, definitionEn, examples{en,vi}, status draft|reviewed, sources.",
+ "$defs": {
+  "wordId": {
+   "type": "string",
+   "pattern": "^en:[a-zé0-9' -]+(~[0-9]+)?$",
+   "description": "en:<lemma>; từ đồng hình thêm ~2, ~3"
+  },
+  "senseId": {
+   "type": "string",
+   "pattern": "^en:[a-zé0-9' -]+(~[0-9]+)?#[a-z]+[0-9]+$",
+   "description": "<wordId>#<pos><n>, vd en:book#n1, en:book#v1"
+  },
+  "pos": {
+   "enum": [
+    "n",
+    "v",
+    "adj",
+    "adv",
+    "prep",
+    "pron",
+    "det",
+    "conj",
+    "num",
+    "int",
+    "phr"
+   ]
+  },
+  "status": {
+   "enum": [
+    "draft",
+    "reviewed"
+   ]
+  },
+  "date": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+   "description": "Ngày theo giờ Việt Nam"
+  },
+  "source": {
+   "type": "object",
+   "required": [
+    "kind",
+    "name"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "enum": [
+      "dictionary",
+      "corpus",
+      "editorial",
+      "ai"
+     ]
+    },
+    "name": {
+     "type": "string",
+     "description": "wordnet-3.1, usas, ecdict, ipa-dict, cmudict, ev-db, wordfreq, tatoeba, wiktionary, claude…"
+    },
+    "reference": {
+     "type": "string"
+    }
+   }
+  },
+  "topic": {
+   "enum": [
+    "people",
+    "body-health",
+    "clothes-looks",
+    "food",
+    "home",
+    "shopping-money",
+    "work-business",
+    "education",
+    "communication",
+    "travel-transport",
+    "places-direction",
+    "time",
+    "numbers-measure",
+    "feelings",
+    "mind",
+    "entertainment-sports",
+    "arts-media",
+    "nature-animals",
+    "science-tech",
+    "society-law",
+    "objects-materials",
+    "describing",
+    "actions-general"
+   ],
+   "description": "23 chủ đề, gộp từ nhãn USAS (xem topics.json)"
+  },
+  "Word": {
+   "type": "object",
+   "required": [
+    "id",
+    "text",
+    "status",
+    "senseIds"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/wordId"
+    },
+    "text": {
+     "type": "string",
+     "description": "Dạng gốc (lemma)"
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "ipa": {
+     "type": "object",
+     "required": [
+      "us"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "us": {
+       "type": "string"
+      },
+      "uk": {
+       "type": "string"
+      }
+     },
+     "description": "Có dấu trọng âm ˈ ˌ"
+    },
+    "audio": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "us": {
+       "type": "string"
+      },
+      "uk": {
+       "type": "string"
+      }
+     },
+     "description": "Đường dẫn file phát âm; trống thì dùng TTS"
+    },
+    "forms": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Dạng biến đổi để tra ngược: books, booked, booking"
+    },
+    "family": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "text",
+       "pos",
+       "meaning"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "pos": {
+        "$ref": "#/$defs/pos"
+       },
+       "meaning": {
+        "type": "string"
+       },
+       "wordId": {
+        "$ref": "#/$defs/wordId"
+       },
+       "compact": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "rootIds": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "list": {
+     "type": "object",
+     "required": [
+      "name",
+      "rank"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "name": {
+       "enum": [
+        "ngsl",
+        "ngsl-supplement",
+        "tsl",
+        "none"
+       ]
+      },
+      "rank": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     "description": "Vị trí trong danh sách mục tiêu"
+    },
+    "frequency": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "zipf": {
+       "type": "number"
+      }
+     }
+    },
+    "cefr": {
+     "enum": [
+      "A1",
+      "A2",
+      "B1",
+      "B2",
+      "C1",
+      "C2"
+     ],
+     "description": "Chỉ điền khi có nguồn tin cậy; không ước theo tần suất"
+    },
+    "isFunctionWord": {
+     "type": "boolean",
+     "description": "the, of, be…: không làm thẻ, chỉ ở Thư viện tra cứu"
+    },
+    "senseIds": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/senseId"
+     },
+     "description": "Theo thứ tự hiển thị, nghĩa chính trước"
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/source"
+     }
+    },
+    "headId": {
+     "$ref": "#/$defs/wordId",
+     "description": "thẻ chính mà từ rút gọn này thuộc về"
+    },
+    "display": {
+     "enum": [
+      "full",
+      "compact"
+     ],
+     "description": "compact = bản rút gọn, nằm trong họ từ của headId"
+    }
+   }
+  },
+  "Sense": {
+   "type": "object",
+   "required": [
+    "id",
+    "wordId",
+    "pos",
+    "rank",
+    "meaningVi",
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/senseId"
+    },
+    "wordId": {
+     "$ref": "#/$defs/wordId"
+    },
+    "pos": {
+     "$ref": "#/$defs/pos"
+    },
+    "rank": {
+     "enum": [
+      "primary",
+      "secondary"
+     ]
+    },
+    "learnable": {
+     "type": "boolean",
+     "description": "false = chỉ để tra, không bao giờ vào lịch ôn"
+    },
+    "meaningVi": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "definitionEn": {
+     "type": "string"
+    },
+    "topics": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/topic"
+     },
+     "maxItems": 2,
+     "description": "Chỉ hiện ở bản chi tiết"
+    },
+    "usasTags": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "wordnet": {
+     "type": "string",
+     "description": "Synset WordNet 3.1, vd book.v.01"
+    },
+    "synonyms": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "maxItems": 6
+    },
+    "antonyms": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "maxItems": 4
+    },
+    "collocations": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "en",
+       "vi"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "en": {
+        "type": "string"
+       },
+       "vi": {
+        "type": "string"
+       }
+      }
+     },
+     "description": "Phần tử đầu tiên là cụm hiện ở bản rút gọn"
+    },
+    "examples": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "en",
+       "vi",
+       "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "en": {
+        "type": "string"
+       },
+       "vi": {
+        "type": "string"
+       },
+       "source": {
+        "enum": [
+         "tatoeba",
+         "editorial",
+         "ai"
+        ]
+       },
+       "reference": {
+        "type": "string"
+       }
+      }
+     },
+     "description": "Câu ngoài truyện, dùng cho hộp ôn 3–6. Câu trong truyện nằm ở Occurrence"
+    },
+    "usage": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "formal",
+       "informal",
+       "spoken",
+       "written",
+       "us",
+       "uk",
+       "polite",
+       "rude",
+       "old-fashioned",
+       "business"
+      ]
+     }
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/source"
+     }
+    },
+    "unlockAfter": {
+     "$ref": "#/$defs/senseId",
+     "description": "chỉ mở học sau khi đã học nghĩa này (từ gốc)"
+    }
+   }
+  },
+  "Occurrence": {
+   "type": "object",
+   "required": [
+    "id",
+    "senseId",
+    "episodeId",
+    "lineId",
+    "role"
+   ],
+   "additionalProperties": false,
+   "description": "Một lần nghĩa xuất hiện trong truyện. Bản rút gọn lấy câu + bản dịch + nút xem lại cảnh từ đây",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "senseId": {
+     "$ref": "#/$defs/senseId"
+    },
+    "episodeId": {
+     "type": "string",
+     "description": "vd s0e01"
+    },
+    "lineId": {
+     "type": "string",
+     "description": "vd s0e01-l07"
+    },
+    "speaker": {
+     "type": "string",
+     "description": "characterId"
+    },
+    "en": {
+     "type": "string"
+    },
+    "vi": {
+     "type": "string"
+    },
+    "role": {
+     "enum": [
+      "target",
+      "support",
+      "callback"
+     ],
+     "description": "target = từ mới phải học; support = từ phụ, chỉ hiện nghĩa; callback = gọi lại từ tập trước"
+    },
+    "guessInStory": {
+     "type": "boolean",
+     "description": "Thuộc 2–3 từ được đoán ngay trong truyện"
+    }
+   }
+  },
+  "Progress": {
+   "type": "object",
+   "required": [
+    "senseId",
+    "state"
+   ],
+   "additionalProperties": false,
+   "description": "Firestore users/{uid}/progress/{senseId}. Tiến độ theo nghĩa",
+   "properties": {
+    "senseId": {
+     "$ref": "#/$defs/senseId"
+    },
+    "state": {
+     "enum": [
+      "unseen",
+      "seen",
+      "learning",
+      "stable"
+     ],
+     "description": "seen = đã gặp, nằm hàng chờ; learning = đã vào lịch ôn; stable = cả 2 kỹ năng hộp ≥5"
+    },
+    "firstSeen": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "episodeId": {
+       "type": "string"
+      },
+      "date": {
+       "$ref": "#/$defs/date"
+      }
+     }
+    },
+    "recognize": {
+     "$ref": "#/$defs/skill",
+     "description": "Chỉ bài nghe/đọc rồi chọn mới cập nhật"
+    },
+    "recall": {
+     "$ref": "#/$defs/skill",
+     "description": "Chỉ bài tự gõ mới cập nhật"
+    }
+   }
+  },
+  "skill": {
+   "type": "object",
+   "required": [
+    "box",
+    "due"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "box": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 6,
+     "description": "Hộp 1–6 = 1/3/7/14/30/60 ngày; 0 = chưa vào lịch"
+    },
+    "due": {
+     "$ref": "#/$defs/date"
+    },
+    "lapses": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "lastReviewed": {
+     "$ref": "#/$defs/date"
+    }
+   }
+  }
+ }
+}
