@@ -1,5 +1,9 @@
 # Vocab Learn
 
+[Mở Vocab Learn](https://vocab-learn-rho.vercel.app) · [Ôn thử](https://vocab-learn-rho.vercel.app/review)
+
+Vercel tự động build và triển khai mỗi lần push lên `main`. Firestore rules vẫn triển khai thủ công qua GitHub Actions.
+
 Dùng Node 24 LTS, npm và Java 25 cho emulator. Chạy `npm ci` rồi `npm run dev`. Trang tra từ hoạt động khi chưa có Firebase.
 
 Sao chép `.env.example` thành `.env.local`. Điền `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` từ cấu hình web Firebase. Bật Google trong Auth, thêm localhost và tên miền triển khai vào Authorized domains, tạo Firestore. Dữ liệu tiến độ được lưu ngoại tuyến trên thiết bị. Chỉ đặt `AI_API_KEY` ở môi trường server Vercel. API feedback hiện trả 501.
