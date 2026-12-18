@@ -1,0 +1,129 @@
+:root {
+  --line: #d7dad7;
+  --surface: white;
+  --ink: #242823;
+  --green: #276246;
+  --muted: #666;
+  --soft-green: #edf5ef;
+  font: 17px/1.55 system-ui;
+  color: var(--ink);
+  background: #f7f8f6;
+}
+* {
+  box-sizing: border-box;
+}
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 2vw 3vw 10vh;
+}
+header,
+.grid {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+header {
+  margin-bottom: 2rem;
+}
+header a:first-child {
+  margin-right: auto;
+  font-size: 1.25rem;
+}
+a {
+  color: var(--green);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+button,
+input,
+summary {
+  font: inherit;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button,
+input[type="search"],
+article,
+.grid a,
+details {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.6rem 0.9rem;
+}
+button {
+  margin: 0.3rem 0.4rem 0.3rem 0;
+}
+button:disabled {
+  cursor: default;
+}
+button.primary {
+  background: var(--green);
+  color: white;
+}
+input[type="search"] {
+  width: 100%;
+  padding: 1rem;
+}
+.search {
+  margin-bottom: 2rem;
+}
+.matches a {
+  display: block;
+  padding: 0.65rem;
+  border-bottom: 1px solid var(--line);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  align-items: stretch;
+}
+article {
+  padding: clamp(1rem, 4vw, 2rem);
+  overflow-wrap: anywhere;
+}
+article h2 {
+  margin-top: 0;
+}
+section {
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+  padding-top: 0.65rem;
+}
+blockquote {
+  background: var(--soft-green);
+  padding: 1rem;
+  margin: 1rem 0;
+  border-left: 3px solid var(--green);
+}
+small {
+  font-weight: 400;
+  color: var(--muted);
+}
+details {
+  margin: 0.5rem 0;
+}
+[role="alert"] {
+  color: #962b23;
+}
+@media (max-width: 520px) {
+  header {
+    gap: 0.6rem;
+  }
+  h1 {
+    font-size: 1.6rem;
+  }
+  header a:first-child {
+    width: 100%;
+  }
+  .letter-slots .letter-slot {
+    width: 24px;
+    font-size: 18px;
+  }
+}
