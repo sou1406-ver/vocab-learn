@@ -1,0 +1,67 @@
+import { it, expect } from "vitest";
+import { scramble, hint, pairs, questions, playable, points } from "./game";
+import { readFileSync } from "node:fs";
+import type { Episode } from "../../data/episode";
+import type { Dictionary } from "../../data/types";
+import { encounter, grade } from "../../lib/srs";
+const d: Dictionary = JSON.parse(
+  readFileSync("data/dictionary/dictionary.json", "utf8"),
+);
+const episode = (i: number): Episode =>
+  JSON.parse(readFileSync("data/episodes/s0e0" + i + ".json", "utf8"));
+const words = new Map(d.words.map((w) => [w.id, w]));
+const dict = Object.fromEntries(
+  d.senses.map((sense) => [
+    sense.id,
+    { sense, word: words.get(sense.wordId)! },
+  ]),
+);
+const cards = playable(episode(1), dict, {});
+it("selects the actual episode sense without leaking locked compact words", () => {
+  expect(cards.length).toBe(10);
+  expect(
+    playable(episode(2), dict, {}).find((c) => c.text === "love")?.meaning,
+  ).toBe("rất thích");
+  const e = episode(3);
+  expect(playable(e, dict, {}).some((c) => c.text === "real")).toBe(false);
+  expect(
+    playable(e, dict, {
+      "en:really#adv1": grade(encounter("en:really#adv1"), "recall", true),
+    }).some((c) => c.text === "real"),
+  ).toBe(true);
+});
+it("deals two distinct languages per pair", () => {
+  const deck = pairs(cards.slice(0, 4));
+  expect(deck).toHaveLength(8);
+  for (const card of cards.slice(0, 4))
+    expect(
+      deck
+        .filter((t) => t.id === card.id)
+        .map((t) => t.label)
+        .sort(),
+    ).toEqual([card.text, card.meaning].sort());
+});
+it("has exactly one answer in each catch lane group", () => {
+  const rounds = questions(cards);
+  expect(new Set(rounds.map((q) => q.answer.id)).size).toBe(cards.length);
+  for (const q of rounds) {
+    expect(new Set(q.options.map((c) => c.text)).size).toBe(3);
+    expect(
+      q.options.filter((c) => c.meaning === q.answer.meaning),
+    ).toHaveLength(1);
+  }
+});
+it("scrambles repeated letters and repairs a wrong prefix with one hint", () => {
+  const letters = scramble("little");
+  expect([...letters].sort()).toEqual([..."little"].sort());
+  expect(letters.join("")).not.toBe("little");
+  let ids = [letters.indexOf("t")];
+  for (let i = 0; i < 6; i++) ids = hint("little", letters, ids);
+  expect(new Set(ids).size).toBe(6);
+  expect(ids.map((i) => letters[i]).join("")).toBe("little");
+});
+it("counts misses and assisted answers only once", () => {
+  expect(points(4, 0)).toBe(400);
+  expect(points(4, 1)).toBe(300);
+  expect(points(4, 4)).toBe(0);
+});
