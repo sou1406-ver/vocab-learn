@@ -22,7 +22,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: [
-          "**/*.{js,css,html,png}",
+          "**/*.{js,css,html,png,woff2}",
           "dictionary/index.json",
           "episodes/*.json",
         ],
@@ -35,7 +35,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: /\/(characters|backgrounds)\/.*\.png$/,
+            urlPattern: /\/(characters|backgrounds)\/.*\.(png|webp)$/,
             handler: "StaleWhileRevalidate",
             options: { cacheName: "episode-art" },
           },
