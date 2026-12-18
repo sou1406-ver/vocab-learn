@@ -1,10 +1,18 @@
+import {
+  Languages,
+  Volume2,
+  Timer,
+  TimerOff,
+  ChevronRight,
+  Check,
+} from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Episode, Line, Speaker } from "../../data/episode";
 import { LetterSlotsInput } from "../../lib/LetterSlotsInput";
 import { projectRevealed } from "../../lib/letter-slots-edit";
 import { matches, tokens, type Node } from "./engine";
 import { play, silence, type Content } from "./content";
-const names = {
+export const names = {
   giap: "Giáp",
   phuc: "Phúc",
   linh: "Linh",
@@ -12,7 +20,7 @@ const names = {
   pet: "Mực",
   narrator: "Lời dẫn",
 };
-function Portrait({
+export function Portrait({
   who,
   expression,
   active,
@@ -21,12 +29,15 @@ function Portrait({
   expression: string;
   active: boolean;
 }) {
-  const [face, set] = useState(expression);
+  const [face, set] = useState(
+    ["worried", "thinking"].includes(expression) ? "neutral" : expression,
+  );
   return (
     <div className={"portrait " + who + (active ? " speaking" : "")}>
       {face ? (
         <img
-          src={"/characters/" + who + "/" + face + ".png"}
+          src={"/characters/" + who + "/" + face + ".webp"}
+          fetchPriority={active ? "high" : "auto"}
           alt={names[who]}
           onError={() => set(face === "neutral" ? "" : "neutral")}
         />
@@ -52,7 +63,11 @@ export function Stage({
   const narrator = node.speaker === "narrator";
   return (
     <div
-      className="stage"
+      className={
+        "stage" +
+        (advance ? " talking" : "") +
+        ("type" in node ? " branching" : "")
+      }
       onClick={(ev) => {
         if (
           !(ev.target as Element).closest(
@@ -67,24 +82,32 @@ export function Stage({
         style={{
           backgroundImage:
             'url("' +
-            (image ?? "/backgrounds/" + e.setting + ".png") +
+            (image ?? "/backgrounds/" + e.setting + ".png").replace(
+              "/ngo-nha.png",
+              "/ngo-nha.webp",
+            ) +
             '"),linear-gradient(155deg,#f5dfae,#98c7af 55%,#406c5c)',
         }}
       >
         {!narrator &&
-          e.cast.map((who) => {
-            const active = who === node.speaker;
-            const face =
-              (active && "expression" in node && node.expression) || "neutral";
-            return (
-              <Portrait
-                key={who + face}
-                active={active}
-                who={who}
-                expression={face}
-              />
-            );
-          })}
+          [...e.cast]
+            .sort(
+              (a, b) => Number(a === node.speaker) - Number(b === node.speaker),
+            )
+            .map((who) => {
+              const active = who === node.speaker;
+              const face =
+                (active && "expression" in node && node.expression) ||
+                "neutral";
+              return (
+                <Portrait
+                  key={who + face}
+                  active={active}
+                  who={who}
+                  expression={face}
+                />
+              );
+            })}
       </div>
       <div className={"dialogue" + (narrator ? " narration" : "")}>
         <strong className="speaker">{names[node.speaker]}</strong>
@@ -97,7 +120,12 @@ export function Translation({ text }: { text: string }) {
   const [visible, toggle] = useState(false);
   return (
     <>
-      <button aria-expanded={visible} onClick={() => toggle(!visible)}>
+      <button
+        className="translate"
+        aria-expanded={visible}
+        onClick={() => toggle(!visible)}
+      >
+        <Languages size={18} />
         {visible ? "Ẩn dịch" : "Dịch"}
       </button>
       {visible && <p lang="vi">{text}</p>}
@@ -113,7 +141,12 @@ export function Listen({
   line: Line;
   rate: number;
 }) {
-  return <button onClick={() => play(e, line, rate)}>▶ Nghe</button>;
+  return (
+    <button className="listen" onClick={() => play(e, line, rate)}>
+      <Volume2 size={19} />
+      Nghe
+    </button>
+  );
 }
 function Sentence({
   content,
@@ -139,6 +172,7 @@ function Sentence({
                 "token " +
                 (line.words.some((w) => w.form === t) ? "target" : "")
               }
+              aria-pressed={word === t}
               onClick={() => set(t === word ? "" : t)}
             >
               {t}
@@ -186,11 +220,13 @@ export function Talk({
   return (
     <Stage e={content.e} node={line} advance={advance} image={image}>
       <Sentence content={content} line={line} />{" "}
-      <Listen e={content.e} line={line} rate={rate} />
-      <Translation text={line.vi} />
-      <button className="forward" onClick={advance}>
-        Tiếp →
-      </button>
+      <div className="controls">
+        <Listen e={content.e} line={line} rate={rate} />
+        <Translation text={line.vi} />
+        <button className="forward" onClick={advance}>
+          Tiếp <ChevronRight size={21} />
+        </button>
+      </div>
     </Stage>
   );
 }
@@ -242,17 +278,19 @@ export function Guess({
   }, [left, timed, result, answer]);
   if (result)
     return (
-      <div role="status">
+      <div className="outcome" role="status">
         <b>
+          {result === "ok" && <Check size={18} />}
           {result === "ok" ? "Đúng rồi" : "Đáp án"} · {answer}
         </b>{" "}
         <button className="forward" onClick={advance}>
-          Tiếp →
+          Tiếp <ChevronRight size={21} />
         </button>
       </div>
     );
   return (
     <form
+      className="guessForm"
       onSubmit={(ev) => {
         ev.preventDefault();
         if (shown.trim()) finish(matches(shown, answer));
@@ -260,13 +298,13 @@ export function Guess({
     >
       <label htmlFor="guess">Gõ từ còn thiếu</label>{" "}
       {timed && (
-        <strong>
+        <strong className={left <= 5 ? "urgent" : ""}>
+          <Timer size={16} />
           {left > 10 ? left - 10 : left} giây {hint.length ? "· Đã gợi ý" : ""}
         </strong>
       )}
       <LetterSlotsInput
         id="guess"
-
         answer={answer}
         revealed={hint}
         value={value}
@@ -275,7 +313,8 @@ export function Guess({
           draft?.(v);
         }}
       />
-      <button type="button" onClick={toggle}>
+      <button className="clockSwitch" type="button" onClick={toggle}>
+        {timed ? <TimerOff size={17} /> : <Timer size={17} />}
         {timed ? "Tắt đếm ngược" : "Bật đếm ngược"}
       </button>
       <button className="forward" disabled={!shown.trim() && !result}>

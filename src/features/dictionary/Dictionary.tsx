@@ -35,7 +35,13 @@ export function Library({ rows }: { rows: Row[] }) {
     </>
   );
 }
-export function Pronounce({ word }: { word: Entry["word"] }) {
+export function Pronounce({
+  word,
+  icon = "▶",
+}: {
+  word: Entry["word"];
+  icon?: React.ReactNode;
+}) {
   return (
     <button
       onClick={() => {
@@ -50,7 +56,7 @@ export function Pronounce({ word }: { word: Entry["word"] }) {
       }}
       disabled={!word.audio?.us && !("speechSynthesis" in window)}
     >
-      ▶ Nghe
+      {icon} Nghe
     </button>
   );
 }

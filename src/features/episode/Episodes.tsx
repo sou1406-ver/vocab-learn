@@ -5,6 +5,10 @@ import { json, loadEpisode, type Content } from "./content";
 import { unlocked, type Listing } from "./engine";
 import type { Book } from "./storage";
 import Player from "./Player";
+import { ArrowUpRight, Check, LockKeyhole } from "lucide-react";
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/700.css";
+import "@fontsource/be-vietnam-pro/900.css";
 import "./episode.css";
 export default function Episodes({ rows, book }: { rows: Row[]; book: Book }) {
   const { id } = useParams();
@@ -32,51 +36,87 @@ export default function Episodes({ rows, book }: { rows: Row[]; book: Book }) {
       alive = false;
     };
   }, [id, open, rows]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
   if (error)
     return (
       <p role="alert">Chưa tải được tập. Hãy kiểm tra kết nối và tải lại.</p>
     );
-  if (!runs || !list.length) return <p>Đang mở sổ tập…</p>;
+  if (!runs || !list.length)
+    return (
+      <div role="status" className="episode loading">
+        Đang mở sổ tập…
+      </div>
+    );
   if (id && open)
     return data?.e.id === id ? (
       <Player key={id} content={data} book={book} />
     ) : (
-      <p>Đang tải tập…</p>
+      <div role="status" className="episode loading">
+        Đang tải tập…
+      </div>
     );
   return (
-    <div className="episode">
-      <h1>Chuyện trong ngõ</h1>
-      {id && <p>Hoàn thành phần bắt buộc của tập trước để mở tập này.</p>}
-      {list.map((item) => {
-        const r = runs[item.id];
-        const label = (
-          <>
-            <small>
-              Tập {item.number} · {item.title.en}
-            </small>
-            <h2>{item.title.vi}</h2>
-          </>
-        );
-        return unlocked(list, runs, item.id) ? (
-          <Link className="chapter" key={item.id} to={"/episode/" + item.id}>
-            {label}
-            <b>
-              {r?.step === 13
-                ? "Nhật ký ký ức"
-                : r?.done.required
-                  ? "Đã xem · Luyện tiếp"
-                  : r
-                    ? "Tiếp tục"
-                    : "Bắt đầu"}{" "}
-              →
-            </b>
-          </Link>
-        ) : (
-          <div className="chapter locked" key={item.id}>
-            {label}Chưa mở
-          </div>
-        );
-      })}
+    <div className="episode shelf">
+      <div className="cover">
+        <img
+          fetchPriority="high"
+          src="/backgrounds/nhom.webp"
+          alt="Giáp, Phúc, Mực, Hiền và Linh trong ngõ"
+        />
+        <h1>
+          Chuyện <em>trong ngõ</em>
+        </h1>
+      </div>
+      <div className="chapters">
+        <div className="shelfCount">
+          <strong>Danh sách tập</strong>
+          <span>
+            {list.filter((t) => runs[t.id]?.done.required).length} /{" "}
+            {list.length} đã xem
+          </span>
+        </div>
+        {id && <p>Hoàn thành phần bắt buộc của tập trước để mở tập này.</p>}
+        {list.map((item) => {
+          const r = runs[item.id];
+          const label = (
+            <>
+              <span className="number" aria-label={"Tập " + item.number}>
+                {String(item.number).padStart(2, "0")}
+              </span>
+              <div>
+                <h2>{item.title.vi}</h2>
+                <small lang="en">{item.title.en}</small>
+              </div>
+            </>
+          );
+          return unlocked(list, runs, item.id) ? (
+            <Link className="chapter" key={item.id} to={"/episode/" + item.id}>
+              {label}
+              <b>
+                {r?.done.required && <Check size={17} />}
+                {r?.step === 13
+                  ? "Nhật ký ký ức"
+                  : r?.done.required
+                    ? "Đã xem · Luyện tiếp"
+                    : r
+                      ? "Tiếp tục"
+                      : "Bắt đầu"}{" "}
+                <ArrowUpRight size={19} />
+              </b>
+            </Link>
+          ) : (
+            <div className="chapter locked" key={item.id}>
+              {label}
+              <b>
+                <LockKeyhole size={15} />
+                Chưa mở
+              </b>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

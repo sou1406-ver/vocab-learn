@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { matches, normalize } from "./engine";
 import type { Episode } from "../../data/episode";
@@ -67,7 +68,7 @@ export function Fill({
             </p>
           )}
           <button type="button" className="primary" onClick={advance}>
-            Tiếp →
+            Tiếp <ChevronRight size={19} />
           </button>
         </>
       ) : (
@@ -143,7 +144,9 @@ export function Writing({
       {result ? (
         <>
           <p role="status">{result}</p>
-          <button onClick={advance}>Tiếp →</button>
+          <button className="primary" onClick={advance}>
+            Tiếp <ChevronRight size={19} />
+          </button>
         </>
       ) : (
         <button

@@ -1,13 +1,26 @@
+import {
+  ChevronLeft,
+  ChevronDown,
+  Volume2,
+  Gauge,
+  Layers3,
+  ChevronRight,
+  Clapperboard,
+  Check,
+  X,
+} from "lucide-react";
 import { useEffect, useState, lazy, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { encounter, grade, eligible } from "../../lib/srs";
 import { Pronounce } from "../dictionary/Dictionary";
 import type { Line } from "../../data/episode";
 import type { Book } from "./storage";
-import { next, restore, route, type Run } from "./engine";
+import { next, restore, route, tokens, type Run } from "./engine";
 import { silence, type Content } from "./content";
 import {
   Stage,
+  Portrait,
+  names,
   Talk,
   Guess,
   Translation,
@@ -58,6 +71,8 @@ export default function Player({
   const byId = (id: string) => e.script.find((n) => n.id === id) as Line;
   const first = (id: string) =>
     lines.find((l) => l.words.some((w) => w.senseId === id))!;
+  const [expanded, expand] = useState(false);
+  const position = lines.findIndex((l) => l.id === lineId);
   const key = [step, lineId, index, review, scene?.id].join("/");
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -149,13 +164,15 @@ export default function Player({
     const { word, sense } = dict[id];
     const line = first(id);
     const phrase = sense.collocations?.[0];
+    const form = line.words.find((w) => w.senseId === id)?.form;
     return (
-      <article>
+      <article className="vocabCard">
         <small>
           {i + 1} / {e.newWords.length}
         </small>
         <h2>
-          {word.text} <small>{word.ipa?.us}</small> <Pronounce word={word} />
+          {word.text} <small>{word.ipa?.us}</small>{" "}
+          <Pronounce word={word} icon={<Volume2 size={18} />} />
         </h2>
         <h3>
           {sense.pos} · {sense.meaningVi}
@@ -165,11 +182,30 @@ export default function Player({
             {phrase.en} — {phrase.vi}
           </p>
         )}
-        <blockquote>
-          {line.en}
-          <br />
+        <blockquote className="excerpt">
+          <div className="quoteBody">
+            {line.speaker !== "narrator" && (
+              <Portrait
+                key={line.id}
+                who={line.speaker}
+                expression={line.expression || "neutral"}
+                active={false}
+              />
+            )}
+            <div>
+              <strong>{names[line.speaker]}</strong>
+              <p lang="en">
+                {tokens(line.en).map((part, n) =>
+                  part === form ? <em key={n}>{part}</em> : part,
+                )}
+              </p>
+            </div>
+          </div>
           <Translation text={line.vi} />
-          <button onClick={() => show(line)}>Xem lại cảnh</button>
+          <button onClick={() => show(line)}>
+            <Clapperboard size={18} />
+            Xem lại cảnh
+          </button>
         </blockquote>
         {!!word.family?.length && (
           <details>
@@ -206,7 +242,13 @@ export default function Player({
             move(8, 0, { done: { ...done, required: true } });
           }}
         >
-          {i + 1 === e.newWords.length ? "Hoàn thành" : "Thẻ tiếp theo →"}
+          {i + 1 === e.newWords.length ? (
+            "Hoàn thành"
+          ) : (
+            <>
+              Thẻ tiếp theo <ChevronRight size={19} />
+            </>
+          )}
         </button>
       </article>
     );
@@ -232,7 +274,7 @@ export default function Player({
           <article>
             <p>{e.previously}</p>
             <button className="primary" onClick={() => move(2)}>
-              Xem tập →
+              Xem tập <ChevronRight size={19} />
             </button>
           </article>
         );
@@ -242,8 +284,11 @@ export default function Player({
             <Stage e={e} node={node}>
               <p>{node.promptVi}</p>
               {node.options.map((o, i) => (
-                <div key={i}>
-                  <button onClick={() => advance(i)}>{o.en}</button>
+                <div className="choice" key={i}>
+                  <button onClick={() => advance(i)}>
+                    <b aria-hidden="true">{String.fromCharCode(65 + i)}</b>
+                    {o.en}
+                  </button>
                   <Translation text={o.vi} />
                 </div>
               ))}
@@ -298,11 +343,29 @@ export default function Player({
             <Translation text={q.qVi} />
             {q.options.map((o, i) => (
               <button
-                className="option"
+                className={
+                  "option " +
+                  (result
+                    ? i === q.answer
+                      ? "correct"
+                      : i === Number(result)
+                        ? "incorrect"
+                        : ""
+                    : "")
+                }
                 disabled={!!result}
                 key={i}
                 onClick={() => update({ result: String(i) })}
               >
+                <b aria-hidden="true">
+                  {result && i === q.answer ? (
+                    <Check size={17} />
+                  ) : result && Number(result) === i ? (
+                    <X size={17} />
+                  ) : (
+                    String.fromCharCode(i + 65)
+                  )}
+                </b>
                 {o}
               </button>
             ))}
@@ -319,7 +382,7 @@ export default function Player({
                     index + 1 < qs.length ? move(6, index + 1) : move(7)
                   }
                 >
-                  Tiếp →
+                  Tiếp <ChevronRight size={20} />
                 </button>
               </>
             )}
@@ -446,17 +509,31 @@ export default function Player({
               </button>
             )}
             <blockquote>{e.nextTeaser.vi}</blockquote>
-            <Link to="/episodes">Danh sách tập →</Link>
+            <Link className="backToList" to="/episodes">
+              Danh sách tập <ChevronRight size={19} />
+            </Link>
           </>
         );
       }
     }
   }
   return (
-    <div className="episode">
+    <div className="episode player" data-step={step}>
       <div className="episodeTop">
-        <Link to="/episodes">← Tập {e.number}</Link>
-        <span>{review >= 0 ? "Ôn từ" : titles[step]}</span>
+        <Link to="/episodes" aria-label="Danh sách tập">
+          <ChevronLeft />
+        </Link>
+        <div className="sceneTitle" role="heading" aria-level={1}>
+          <strong>
+            {step === 2 ? e.title.vi : review >= 0 ? "Ôn từ" : titles[step]}
+          </strong>
+          <small>
+            Tập {String(e.number).padStart(2, "0")}{" "}
+            {step === 2 && position >= 0
+              ? " · Câu " + (position + 1) + " / " + lines.length
+              : " · " + e.title.en}
+          </small>
+        </div>
         <button
           onClick={() => {
             const r = rate === 1 ? 0.75 : 1;
@@ -465,19 +542,65 @@ export default function Player({
           }}
           aria-label="Tốc độ phát"
         >
+          <Gauge size={18} />
           {rate === 1 ? "1×" : "0,75×"}
         </button>
       </div>
+      {step === 2 && (
+        <progress
+          className="storyProgress"
+          aria-label="Tiến độ xem tập"
+          value={
+            position >= 0
+              ? position + 1
+              : lines.filter(
+                  (l) => e.script.indexOf(l) < e.script.indexOf(node),
+                ).length
+          }
+          max={lines.length}
+        />
+      )}
       {step !== 13 && (
-        <div className="collection" aria-label="Bộ sưu tập">
-          {e.newWords.map((id) => (
-            <span key={id}>
-              {run.flipped.includes(id) ? dict[id].word.text : "?"}
-            </span>
-          ))}
+        <div className="collectionBar">
+          <button
+            aria-expanded={expanded}
+            className="collectToggle"
+            aria-controls="collected"
+            onClick={() => expand(!expanded)}
+          >
+            <Layers3 size={17} />
+            Bộ sưu tập{" "}
+            <strong>
+              {run.flipped.length}/{e.newWords.length}
+            </strong>
+            <ChevronDown size={15} />
+          </button>
+          <div
+            id="collected"
+            className={"collection" + (expanded ? " expanded" : "")}
+            aria-label="Bộ sưu tập"
+          >
+            {e.newWords.map((id) => (
+              <span
+                className={run.flipped.includes(id) ? "found" : ""}
+                key={id}
+              >
+                {run.flipped.includes(id) ? (
+                  <>
+                    <Check size={13} />
+                    <b>{dict[id].word.text}</b>
+                  </>
+                ) : (
+                  "?"
+                )}
+              </span>
+            ))}
+          </div>
         </div>
       )}
-      <div key={key}>{render()}</div>
+      <div className="pagePanel" key={key}>
+        {render()}
+      </div>
       {step >= 8 && step <= 12 && !scene && (
         <div className="later">
           <span>Đã xem tập · Luyện thêm tùy chọn</span>
