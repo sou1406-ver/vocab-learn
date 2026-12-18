@@ -8,3 +8,4 @@ public/dictionary/
 *.log
 .firebase/
 .vercel/
+gha-creds-*.json
