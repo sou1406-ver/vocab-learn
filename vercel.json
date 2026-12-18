@@ -1,11 +1,8 @@
 {
   "buildCommand": "npm run build",
-  "rewrites": [
-    { "source": "/episode/:id", "destination": "/index.html" },
-    { "source": "/word/:id", "destination": "/index.html" },
-    {
-      "source": "/(review|library|games|episodes)",
-      "destination": "/index.html"
-    }
+  "routes": [
+    { "src": "^/(episodes|review|library|games)/?$", "dest": "/index.html" },
+    { "src": "^/(episode|word)/[^/]+/?$", "dest": "/index.html" },
+    { "handle": "filesystem" }
   ]
 }
