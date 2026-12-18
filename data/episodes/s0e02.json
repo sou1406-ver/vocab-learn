@@ -1,0 +1,621 @@
+{
+ "id": "s0e02",
+ "season": 0,
+ "number": 2,
+ "title": {
+  "en": "What Does It Eat?",
+  "vi": "Nó ăn gì?"
+ },
+ "setting": "ngo-nha",
+ "previously": "Tập trước: cả nhóm tìm thấy một thứ nhỏ màu xanh trong ngõ. Nó chạm vào quyển sketchbook của Linh và trang giấy phát sáng.",
+ "cast": [
+  "giap",
+  "phuc",
+  "hien",
+  "linh",
+  "pet"
+ ],
+ "newWords": [
+  "en:day#n1",
+  "en:need#v1",
+  "en:water#n1",
+  "en:give#v1",
+  "en:know#v1",
+  "en:love#v2",
+  "en:take#v1",
+  "en:help#v1",
+  "en:time#n1"
+ ],
+ "reviewWords": [
+  "en:little#adj1",
+  "en:see#v1",
+  "en:thing#n1"
+ ],
+ "script": [
+  {
+   "id": "n01",
+   "speaker": "narrator",
+   "expression": null,
+   "en": "Morning. The little green thing is still here.",
+   "vi": "Buổi sáng. Thứ nhỏ màu xanh vẫn còn ở đây.",
+   "words": [
+    {
+     "senseId": "en:little#adj1",
+     "form": "little"
+    },
+    {
+     "senseId": "en:thing#n1",
+     "form": "thing"
+    }
+   ]
+  },
+  {
+   "id": "l01",
+   "speaker": "phuc",
+   "expression": "worried",
+   "en": "It doesn't eat. Not one thing, all day!",
+   "vi": "Nó không ăn. Không ăn gì cả ngày luôn!",
+   "words": [
+    {
+     "senseId": "en:thing#n1",
+     "form": "thing"
+    },
+    {
+     "senseId": "en:day#n1",
+     "form": "day"
+    }
+   ]
+  },
+  {
+   "id": "l02",
+   "speaker": "hien",
+   "expression": "thinking",
+   "en": "Maybe it needs water.",
+   "vi": "Có khi nó cần nước.",
+   "words": [
+    {
+     "senseId": "en:need#v1",
+     "form": "needs"
+    },
+    {
+     "senseId": "en:water#n1",
+     "form": "water"
+    }
+   ]
+  },
+  {
+   "id": "l03",
+   "speaker": "linh",
+   "expression": "happy",
+   "en": "I can give it some water!",
+   "vi": "Tớ cho nó ít nước nhé!",
+   "words": [
+    {
+     "senseId": "en:give#v1",
+     "form": "give"
+    },
+    {
+     "senseId": "en:water#n1",
+     "form": "water"
+    }
+   ],
+   "guess": {
+    "senseId": "en:water#n1",
+    "form": "water"
+   }
+  },
+  {
+   "id": "n02",
+   "speaker": "narrator",
+   "expression": null,
+   "en": "Linh gives it a little water.",
+   "vi": "Linh cho nó một ít nước.",
+   "words": [
+    {
+     "senseId": "en:give#v1",
+     "form": "gives"
+    },
+    {
+     "senseId": "en:little#adj1",
+     "form": "little"
+    },
+    {
+     "senseId": "en:water#n1",
+     "form": "water"
+    }
+   ]
+  },
+  {
+   "id": "l04",
+   "speaker": "pet",
+   "expression": "annoyed",
+   "en": "Hmph.",
+   "vi": "Hừm.",
+   "words": []
+  },
+  {
+   "id": "l05",
+   "speaker": "giap",
+   "expression": "neutral",
+   "en": "It doesn't want water. You see?",
+   "vi": "Nó không muốn nước. Thấy chưa?",
+   "words": [
+    {
+     "senseId": "en:water#n1",
+     "form": "water"
+    },
+    {
+     "senseId": "en:see#v1",
+     "form": "see"
+    }
+   ]
+  },
+  {
+   "id": "l06",
+   "speaker": "hien",
+   "expression": "thinking",
+   "en": "Then what does it need? I don't know.",
+   "vi": "Vậy nó cần gì? Tớ chịu.",
+   "words": [
+    {
+     "senseId": "en:need#v1",
+     "form": "need"
+    },
+    {
+     "senseId": "en:know#v1",
+     "form": "know"
+    }
+   ],
+   "guess": {
+    "senseId": "en:need#v1",
+    "form": "need"
+   }
+  },
+  {
+   "id": "l07",
+   "speaker": "phuc",
+   "expression": "happy",
+   "en": "I know! Cats love fish.",
+   "vi": "Tớ biết! Mèo mê cá lắm.",
+   "words": [
+    {
+     "senseId": "en:know#v1",
+     "form": "know"
+    },
+    {
+     "senseId": "en:love#v2",
+     "form": "love"
+    }
+   ]
+  },
+  {
+   "id": "l08",
+   "speaker": "phuc",
+   "expression": "happy",
+   "en": "Here. Take it, little guy.",
+   "vi": "Đây. Cầm lấy đi, nhóc.",
+   "words": [
+    {
+     "senseId": "en:take#v1",
+     "form": "Take"
+    },
+    {
+     "senseId": "en:little#adj1",
+     "form": "little"
+    }
+   ]
+  },
+  {
+   "id": "l09",
+   "speaker": "pet",
+   "expression": "annoyed",
+   "en": "Mew!",
+   "vi": "Meo!",
+   "words": []
+  },
+  {
+   "id": "l10",
+   "speaker": "linh",
+   "expression": "thinking",
+   "en": "Can I help? Let me try my snack.",
+   "vi": "Để tớ giúp nhé? Thử bánh của tớ xem.",
+   "words": [
+    {
+     "senseId": "en:help#v1",
+     "form": "help"
+    }
+   ]
+  },
+  {
+   "id": "l11",
+   "speaker": "pet",
+   "expression": "worried",
+   "en": "...",
+   "vi": "...",
+   "words": []
+  },
+  {
+   "id": "l12",
+   "speaker": "giap",
+   "expression": "thinking",
+   "en": "Wait. It looks at Linh's sketchbook all the time.",
+   "vi": "Khoan. Nó cứ nhìn quyển sketchbook của Linh suốt.",
+   "words": [
+    {
+     "senseId": "en:time#n1",
+     "form": "time"
+    }
+   ]
+  },
+  {
+   "id": "l13",
+   "speaker": "hien",
+   "expression": "surprised",
+   "en": "You're right. It loves the sketchbook!",
+   "vi": "Đúng rồi. Nó mê quyển sketchbook!",
+   "words": [
+    {
+     "senseId": "en:love#v2",
+     "form": "loves"
+    }
+   ]
+  },
+  {
+   "id": "l14",
+   "speaker": "linh",
+   "expression": "worried",
+   "en": "It needs my drawings?",
+   "vi": "Nó cần tranh của tớ á?",
+   "words": [
+    {
+     "senseId": "en:need#v1",
+     "form": "needs"
+    }
+   ]
+  },
+  {
+   "id": "b01",
+   "type": "choice",
+   "speaker": "linh",
+   "promptVi": "Chọn câu Linh nói:",
+   "options": [
+    {
+     "en": "OK. Take one drawing.",
+     "vi": "Thôi được. Lấy một bức đi.",
+     "goto": "b01a"
+    },
+    {
+     "en": "No! My drawings are not food!",
+     "vi": "Không! Tranh của tớ đâu phải đồ ăn!",
+     "goto": "b01b"
+    }
+   ]
+  },
+  {
+   "id": "b01a",
+   "speaker": "pet",
+   "expression": "happy",
+   "en": "Mew!",
+   "vi": "Meo!",
+   "words": [],
+   "goto": "n03"
+  },
+  {
+   "id": "b01b",
+   "speaker": "pet",
+   "expression": "worried",
+   "en": "...mew.",
+   "vi": "...meo.",
+   "words": [],
+   "goto": "b01c"
+  },
+  {
+   "id": "b01c",
+   "speaker": "linh",
+   "expression": "annoyed",
+   "en": "Ugh. Fine. Take one.",
+   "vi": "Haizz. Thôi được. Lấy một bức đi.",
+   "words": [
+    {
+     "senseId": "en:take#v1",
+     "form": "Take"
+    }
+   ],
+   "goto": "n03"
+  },
+  {
+   "id": "n03",
+   "speaker": "narrator",
+   "expression": null,
+   "en": "It eats the drawing. Then it starts to glow.",
+   "vi": "Nó ăn bức tranh. Rồi nó bắt đầu phát sáng.",
+   "words": []
+  },
+  {
+   "id": "l15",
+   "speaker": "phuc",
+   "expression": "surprised",
+   "en": "It eats paper?!",
+   "vi": "Nó ăn giấy á?!",
+   "words": []
+  },
+  {
+   "id": "l16",
+   "speaker": "giap",
+   "expression": "neutral",
+   "en": "Not paper. Look, the page is white now. It eats the colors.",
+   "vi": "Không phải giấy. Nhìn đi, trang giấy trắng trơn rồi. Nó ăn màu.",
+   "words": []
+  },
+  {
+   "id": "l17",
+   "speaker": "hien",
+   "expression": "happy",
+   "en": "So we can help it! One drawing every day.",
+   "vi": "Vậy là mình giúp được nó rồi! Mỗi ngày một bức.",
+   "words": [
+    {
+     "senseId": "en:help#v1",
+     "form": "help"
+    },
+    {
+     "senseId": "en:day#n1",
+     "form": "day"
+    }
+   ],
+   "guess": {
+    "senseId": "en:help#v1",
+    "form": "help"
+   }
+  },
+  {
+   "id": "l18",
+   "speaker": "linh",
+   "expression": "annoyed",
+   "en": "Every day?! I need time to draw!",
+   "vi": "Mỗi ngày?! Tớ cần thời gian để vẽ chứ!",
+   "words": [
+    {
+     "senseId": "en:day#n1",
+     "form": "day"
+    },
+    {
+     "senseId": "en:need#v1",
+     "form": "need"
+    },
+    {
+     "senseId": "en:time#n1",
+     "form": "time"
+    }
+   ]
+  },
+  {
+   "id": "l19",
+   "speaker": "pet",
+   "expression": "happy",
+   "en": "Mew~",
+   "vi": "Meo~",
+   "words": []
+  }
+ ],
+ "nextTeaser": {
+  "vi": "Tập sau: Linh vẽ một cánh cửa lên tường. Và nó mở ra."
+ },
+ "part2": {
+  "questions": [
+   {
+    "q": "Does the little thing want water?",
+    "qVi": "Con vật có muốn uống nước không?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "answer": 1
+   },
+   {
+    "q": "What does Phúc give it?",
+    "qVi": "Phúc đưa cho nó cái gì?",
+    "options": [
+     "Fish",
+     "Water",
+     "A drawing"
+    ],
+    "answer": 0
+   },
+   {
+    "q": "What does it eat?",
+    "qVi": "Nó ăn gì?",
+    "options": [
+     "Paper",
+     "The colors in a drawing",
+     "Snacks"
+    ],
+    "answer": 1
+   },
+   {
+    "q": "Why is Linh annoyed at the end?",
+    "qVi": "Vì sao cuối tập Linh bực?",
+    "options": [
+     "She needs time to draw",
+     "She has no water",
+     "She loses her sketchbook"
+    ],
+    "answer": 0
+   }
+  ],
+  "grammar": {
+   "pattern": "He / She / It + động từ thêm -s",
+   "explainVi": "Khi chủ ngữ là he, she, it (hoặc một người, một con vật), động từ thêm -s: It needs water. Linh gives it water. Với I, you, we, they thì không thêm: Cats love fish.",
+   "examples": [
+    "l02",
+    "l07",
+    "l13"
+   ],
+   "exercises": [
+    {
+     "promptVi": "It ___ (need) water.",
+     "answer": "needs"
+    },
+    {
+     "promptVi": "Cats ___ (love) fish.",
+     "answer": "love"
+    },
+    {
+     "promptVi": "Linh ___ (give) it a drawing.",
+     "answer": "gives"
+    }
+   ]
+  }
+ },
+ "part3": {
+  "dictation": [
+   "l02",
+   "l07",
+   "l17",
+   "l18"
+  ],
+  "writing": {
+   "promptVi": "Viết 1–2 câu: mỗi ngày bạn cần gì?",
+   "useWords": [
+    "en:need#v1",
+    "en:day#n1"
+   ],
+   "exampleEn": "I need coffee every day."
+  },
+  "game": "hoi-tuong",
+  "memory": {
+   "quoteLine": "l18",
+   "image": "/backgrounds/ngo-nha.png"
+  }
+ },
+ "supportWords": [
+  {
+   "text": "morning",
+   "vi": "buổi sáng"
+  },
+  {
+   "text": "still",
+   "vi": "vẫn"
+  },
+  {
+   "text": "eat",
+   "vi": "ăn"
+  },
+  {
+   "text": "fish",
+   "vi": "cá"
+  },
+  {
+   "text": "guy",
+   "vi": "anh bạn, nhóc"
+  },
+  {
+   "text": "try",
+   "vi": "thử"
+  },
+  {
+   "text": "snack",
+   "vi": "đồ ăn vặt"
+  },
+  {
+   "text": "drawing",
+   "vi": "bức tranh"
+  },
+  {
+   "text": "food",
+   "vi": "đồ ăn"
+  },
+  {
+   "text": "fine",
+   "vi": "được thôi"
+  },
+  {
+   "text": "paper",
+   "vi": "giấy"
+  },
+  {
+   "text": "white",
+   "vi": "trắng"
+  },
+  {
+   "text": "color",
+   "vi": "màu"
+  },
+  {
+   "text": "right",
+   "vi": "đúng"
+  },
+  {
+   "text": "every",
+   "vi": "mỗi"
+  },
+  {
+   "text": "draw",
+   "vi": "vẽ"
+  },
+  {
+   "text": "start",
+   "vi": "bắt đầu"
+  },
+  {
+   "text": "glow",
+   "vi": "phát sáng"
+  },
+  {
+   "text": "ugh",
+   "vi": "haizz"
+  },
+  {
+   "text": "cat",
+   "vi": "con mèo"
+  },
+  {
+   "text": "green",
+   "vi": "màu xanh lá"
+  },
+  {
+   "text": "maybe",
+   "vi": "có lẽ"
+  },
+  {
+   "text": "now",
+   "vi": "bây giờ"
+  },
+  {
+   "text": "page",
+   "vi": "trang giấy"
+  },
+  {
+   "text": "sketchbook",
+   "vi": "sổ vẽ"
+  },
+  {
+   "text": "then",
+   "vi": "vậy thì"
+  },
+  {
+   "text": "wait",
+   "vi": "khoan, chờ"
+  },
+  {
+   "text": "one",
+   "vi": "một"
+  },
+  {
+   "text": "hmph",
+   "vi": "hừm"
+  },
+  {
+   "text": "mew",
+   "vi": "meo"
+  },
+  {
+   "text": "ok",
+   "vi": "được, ừ"
+  },
+  {
+   "text": "let's",
+   "vi": "cùng… đi"
+  }
+ ]
+}

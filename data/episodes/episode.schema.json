@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Episode",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id","season","number","title","setting","previously","cast","newWords","reviewWords","supportWords","script","part2","part3","nextTeaser"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^s\\d+e\\d{2}$"},
+    "season": {"type": "integer", "minimum": 0},
+    "number": {"type": "integer", "minimum": 1},
+    "title": {"$ref": "#/$defs/bi"},
+    "setting": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "previously": {"type": ["string","null"]},
+    "cast": {"type": "array", "items": {"$ref": "#/$defs/speaker"}},
+    "newWords": {"type": "array", "minItems": 8, "maxItems": 10, "items": {"$ref": "#/$defs/senseId"}},
+    "reviewWords": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/senseId"}},
+    "supportWords": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["text","vi"], "properties": {"text": {"type": "string"}, "vi": {"type": "string"}}}},
+    "script": {"type": "array", "minItems": 15, "items": {"oneOf": [{"$ref": "#/$defs/line"}, {"$ref": "#/$defs/choice"}]}},
+    "part2": {"type": "object", "additionalProperties": false, "required": ["questions","grammar"], "properties": {
+      "questions": {"type": "array", "minItems": 3, "maxItems": 4, "items": {"type": "object", "additionalProperties": false, "required": ["q","qVi","options","answer"], "properties": {
+        "q": {"type": "string"}, "qVi": {"type": "string"}, "options": {"type": "array", "minItems": 2, "items": {"type": "string"}}, "answer": {"type": "integer", "minimum": 0}}}},
+      "grammar": {"type": "object", "additionalProperties": false, "required": ["pattern","explainVi","examples","exercises"], "properties": {
+        "pattern": {"type": "string"}, "explainVi": {"type": "string"}, "examples": {"type": "array", "items": {"$ref": "#/$defs/lineId"}},
+        "exercises": {"type": "array", "minItems": 2, "items": {"type": "object", "additionalProperties": false, "required": ["promptVi","answer"], "properties": {
+          "promptVi": {"type": "string"}, "answer": {"type": "string"}, "accept": {"type": "array", "items": {"type": "string"}}}}}}}}},
+    "part3": {"type": "object", "additionalProperties": false, "required": ["dictation","writing","game","memory"], "properties": {
+      "dictation": {"type": "array", "minItems": 3, "maxItems": 5, "items": {"$ref": "#/$defs/lineId"}},
+      "writing": {"type": "object", "additionalProperties": false, "required": ["promptVi","useWords","exampleEn"], "properties": {
+        "promptVi": {"type": "string"}, "useWords": {"type": "array", "items": {"$ref": "#/$defs/senseId"}}, "exampleEn": {"type": "string"}}},
+      "game": {"enum": ["hoi-tuong"]},
+      "memory": {"type": "object", "additionalProperties": false, "required": ["quoteLine","image"], "properties": {"quoteLine": {"$ref": "#/$defs/lineId"}, "image": {"type": "string"}}}}},
+    "nextTeaser": {"type": "object", "additionalProperties": false, "required": ["vi"], "properties": {"vi": {"type": "string"}}}
+  },
+  "$defs": {
+    "bi": {"type": "object", "additionalProperties": false, "required": ["en","vi"], "properties": {"en": {"type": "string"}, "vi": {"type": "string"}}},
+    "speaker": {"enum": ["giap","phuc","hien","linh","pet"]},
+    "senseId": {"type": "string", "pattern": "^en:[a-zé0-9' -]+#[a-z]+\\d+$"},
+    "lineId": {"type": "string", "pattern": "^[a-z]\\d{2}[a-z]?$"},
+    "expression": {"enum": ["neutral","happy","surprised","worried","annoyed","thinking"]},
+    "line": {"type": "object", "additionalProperties": false, "required": ["id","speaker","expression","en","vi","words"], "properties": {
+      "id": {"$ref": "#/$defs/lineId"},
+      "speaker": {"oneOf": [{"$ref": "#/$defs/speaker"}, {"const": "narrator"}]},
+      "expression": {"oneOf": [{"$ref": "#/$defs/expression"}, {"type": "null"}]},
+      "en": {"type": "string"}, "vi": {"type": "string"},
+      "words": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["senseId","form"], "properties": {"senseId": {"$ref": "#/$defs/senseId"}, "form": {"type": "string"}}}},
+      "guess": {"type": "object", "additionalProperties": false, "required": ["senseId","form"], "properties": {"senseId": {"$ref": "#/$defs/senseId"}, "form": {"type": "string"}}},
+      "goto": {"$ref": "#/$defs/lineId"},
+      "audio": {"type": "string"}}},
+    "choice": {"type": "object", "additionalProperties": false, "required": ["id","type","speaker","promptVi","options"], "properties": {
+      "id": {"$ref": "#/$defs/lineId"}, "type": {"const": "choice"}, "speaker": {"$ref": "#/$defs/speaker"}, "promptVi": {"type": "string"},
+      "options": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "object", "additionalProperties": false, "required": ["en","vi","goto"], "properties": {"en": {"type": "string"}, "vi": {"type": "string"}, "goto": {"$ref": "#/$defs/lineId"}}}}}}
+  }
+}

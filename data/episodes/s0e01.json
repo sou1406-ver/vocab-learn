@@ -1,0 +1,566 @@
+{
+ "id": "s0e01",
+ "season": 0,
+ "number": 1,
+ "title": {
+  "en": "A Little Green Thing",
+  "vi": "Một thứ nhỏ màu xanh"
+ },
+ "setting": "ngo-nha",
+ "previously": null,
+ "cast": [
+  "giap",
+  "phuc",
+  "hien",
+  "linh",
+  "pet"
+ ],
+ "newWords": [
+  "en:look#v1",
+  "en:new#adj1",
+  "en:see#v1",
+  "en:think#v1",
+  "en:little#adj1",
+  "en:thing#n1",
+  "en:want#v1",
+  "en:home#n1",
+  "en:find#v1",
+  "en:name#n1"
+ ],
+ "reviewWords": [],
+ "script": [
+  {
+   "id": "n01",
+   "speaker": "narrator",
+   "expression": null,
+   "en": "An afternoon in the little alley.",
+   "vi": "Một buổi chiều trong con ngõ nhỏ.",
+   "words": [
+    {
+     "senseId": "en:little#adj1",
+     "form": "little"
+    }
+   ]
+  },
+  {
+   "id": "l01",
+   "speaker": "linh",
+   "expression": "happy",
+   "en": "Look! I have a new sketchbook.",
+   "vi": "Nhìn này! Tớ có quyển sketchbook mới.",
+   "words": [
+    {
+     "senseId": "en:look#v1",
+     "form": "Look"
+    },
+    {
+     "senseId": "en:new#adj1",
+     "form": "new"
+    }
+   ]
+  },
+  {
+   "id": "l02",
+   "speaker": "phuc",
+   "expression": "happy",
+   "en": "Cool! Can I see?",
+   "vi": "Hay đấy! Cho tớ xem với?",
+   "words": [
+    {
+     "senseId": "en:see#v1",
+     "form": "see"
+    }
+   ]
+  },
+  {
+   "id": "l03",
+   "speaker": "linh",
+   "expression": "annoyed",
+   "en": "Not now. It's a secret.",
+   "vi": "Chưa được. Bí mật mà.",
+   "words": []
+  },
+  {
+   "id": "l04",
+   "speaker": "giap",
+   "expression": "thinking",
+   "en": "Shh. I think I see something.",
+   "vi": "Suỵt. Tớ nghĩ tớ thấy cái gì đó.",
+   "words": [
+    {
+     "senseId": "en:think#v1",
+     "form": "think"
+    },
+    {
+     "senseId": "en:see#v1",
+     "form": "see"
+    }
+   ],
+   "guess": {
+    "senseId": "en:see#v1",
+    "form": "see"
+   }
+  },
+  {
+   "id": "l05",
+   "speaker": "hien",
+   "expression": "surprised",
+   "en": "Where?",
+   "vi": "Đâu cơ?",
+   "words": []
+  },
+  {
+   "id": "l06",
+   "speaker": "giap",
+   "expression": "neutral",
+   "en": "There. A little green thing.",
+   "vi": "Kia kìa. Một thứ nhỏ nhỏ màu xanh lá.",
+   "words": [
+    {
+     "senseId": "en:little#adj1",
+     "form": "little"
+    },
+    {
+     "senseId": "en:thing#n1",
+     "form": "thing"
+    }
+   ]
+  },
+  {
+   "id": "l07",
+   "speaker": "phuc",
+   "expression": "surprised",
+   "en": "Is it a cat?",
+   "vi": "Mèo à?",
+   "words": []
+  },
+  {
+   "id": "l08",
+   "speaker": "hien",
+   "expression": "thinking",
+   "en": "It's like a cat. But cats are not green.",
+   "vi": "Nó giống mèo. Nhưng mèo đâu có màu xanh lá.",
+   "words": []
+  },
+  {
+   "id": "l09",
+   "speaker": "pet",
+   "expression": "neutral",
+   "en": "Mew.",
+   "vi": "Meo.",
+   "words": []
+  },
+  {
+   "id": "l10",
+   "speaker": "linh",
+   "expression": "happy",
+   "en": "It's so little! And so cute!",
+   "vi": "Nó bé xíu! Dễ thương quá!",
+   "words": [
+    {
+     "senseId": "en:little#adj1",
+     "form": "little"
+    }
+   ],
+   "guess": {
+    "senseId": "en:little#adj1",
+    "form": "little"
+   }
+  },
+  {
+   "id": "l11",
+   "speaker": "phuc",
+   "expression": "happy",
+   "en": "I want it! I want a cat like this at home.",
+   "vi": "Tớ muốn nó! Tớ muốn ở nhà có một con mèo như này.",
+   "words": [
+    {
+     "senseId": "en:want#v1",
+     "form": "want"
+    },
+    {
+     "senseId": "en:home#n1",
+     "form": "home"
+    }
+   ]
+  },
+  {
+   "id": "l12",
+   "speaker": "hien",
+   "expression": "worried",
+   "en": "Wait. Maybe it has a family.",
+   "vi": "Khoan. Biết đâu nó có gia đình.",
+   "words": []
+  },
+  {
+   "id": "l13",
+   "speaker": "giap",
+   "expression": "neutral",
+   "en": "I don't think so. It's alone.",
+   "vi": "Tớ không nghĩ vậy. Nó có một mình.",
+   "words": [
+    {
+     "senseId": "en:think#v1",
+     "form": "think"
+    }
+   ]
+  },
+  {
+   "id": "l14",
+   "speaker": "linh",
+   "expression": "thinking",
+   "en": "Then let's find a name for it!",
+   "vi": "Vậy mình tìm tên cho nó đi!",
+   "words": [
+    {
+     "senseId": "en:find#v1",
+     "form": "find"
+    },
+    {
+     "senseId": "en:name#n1",
+     "form": "name"
+    }
+   ]
+  },
+  {
+   "id": "b01",
+   "type": "choice",
+   "speaker": "linh",
+   "promptVi": "Chọn tên Linh đặt cho con vật:",
+   "options": [
+    {
+     "en": "Its name is Bông! Like a little cotton ball.",
+     "vi": "Tên nó là Bông! Như cục bông nhỏ.",
+     "goto": "b01a"
+    },
+    {
+     "en": "Its name is Matcha! Because it's green.",
+     "vi": "Tên nó là Matcha! Vì nó màu xanh.",
+     "goto": "b01b"
+    }
+   ]
+  },
+  {
+   "id": "b01a",
+   "speaker": "pet",
+   "expression": "annoyed",
+   "en": "Hmph.",
+   "vi": "Hừm.",
+   "words": [],
+   "goto": "l15"
+  },
+  {
+   "id": "b01b",
+   "speaker": "pet",
+   "expression": "annoyed",
+   "en": "Hmph!",
+   "vi": "Hừm!",
+   "words": [],
+   "goto": "l15"
+  },
+  {
+   "id": "l15",
+   "speaker": "hien",
+   "expression": "happy",
+   "en": "Ha! It doesn't want that name.",
+   "vi": "Ha! Nó không thích cái tên đó.",
+   "words": [
+    {
+     "senseId": "en:want#v1",
+     "form": "want"
+    },
+    {
+     "senseId": "en:name#n1",
+     "form": "name"
+    }
+   ],
+   "guess": {
+    "senseId": "en:name#n1",
+    "form": "name"
+   }
+  },
+  {
+   "id": "l16",
+   "speaker": "giap",
+   "expression": "neutral",
+   "en": "OK. We can find a good name later.",
+   "vi": "Thôi. Tìm tên hay sau cũng được.",
+   "words": [
+    {
+     "senseId": "en:find#v1",
+     "form": "find"
+    },
+    {
+     "senseId": "en:name#n1",
+     "form": "name"
+    }
+   ]
+  },
+  {
+   "id": "l17",
+   "speaker": "phuc",
+   "expression": "surprised",
+   "en": "Hey, look! It wants the sketchbook.",
+   "vi": "Ê, nhìn kìa! Nó muốn quyển sketchbook.",
+   "words": [
+    {
+     "senseId": "en:look#v1",
+     "form": "look"
+    },
+    {
+     "senseId": "en:want#v1",
+     "form": "wants"
+    }
+   ]
+  },
+  {
+   "id": "n02",
+   "speaker": "narrator",
+   "expression": null,
+   "en": "The little thing puts its paw on the new page.",
+   "vi": "Thứ nhỏ ấy đặt chân lên trang giấy mới.",
+   "words": [
+    {
+     "senseId": "en:little#adj1",
+     "form": "little"
+    },
+    {
+     "senseId": "en:thing#n1",
+     "form": "thing"
+    },
+    {
+     "senseId": "en:new#adj1",
+     "form": "new"
+    }
+   ]
+  },
+  {
+   "id": "n03",
+   "speaker": "narrator",
+   "expression": null,
+   "en": "The page begins to glow.",
+   "vi": "Trang giấy bắt đầu phát sáng.",
+   "words": []
+  }
+ ],
+ "nextTeaser": {
+  "vi": "Tập sau: Nó ăn gì? Cả nhóm thử đủ thứ, nhưng nó chỉ nhìn quyển sketchbook."
+ },
+ "part2": {
+  "questions": [
+   {
+    "q": "What does Linh have?",
+    "qVi": "Linh có gì?",
+    "options": [
+     "A new sketchbook",
+     "A cat",
+     "A ball"
+    ],
+    "answer": 0
+   },
+   {
+    "q": "What color is the little thing?",
+    "qVi": "Thứ nhỏ đó màu gì?",
+    "options": [
+     "White",
+     "Green",
+     "Orange"
+    ],
+    "answer": 1
+   },
+   {
+    "q": "What does Phúc want?",
+    "qVi": "Phúc muốn gì?",
+    "options": [
+     "A new name",
+     "The sketchbook",
+     "The little thing at home"
+    ],
+    "answer": 2
+   },
+   {
+    "q": "What happens to the page at the end?",
+    "qVi": "Cuối tập, trang giấy bị làm sao?",
+    "options": [
+     "It glows",
+     "It falls",
+     "It is white"
+    ],
+    "answer": 0
+   }
+  ],
+  "grammar": {
+   "pattern": "It's + tính từ / It's a + danh từ",
+   "explainVi": "Mô tả một thứ: It's + tính từ (It's little). Nói nó là cái gì: It's a + danh từ (It's a cat). It's = It is.",
+   "examples": [
+    "l03",
+    "l10"
+   ],
+   "exercises": [
+    {
+     "promptVi": "Nó mới. → It's ___.",
+     "answer": "new"
+    },
+    {
+     "promptVi": "Nó là một con mèo. → It's ___ cat.",
+     "answer": "a"
+    }
+   ]
+  }
+ },
+ "part3": {
+  "dictation": [
+   "l01",
+   "l04",
+   "l06",
+   "l11"
+  ],
+  "writing": {
+   "promptVi": "Viết 1–2 câu: ở nhà bạn muốn có gì?",
+   "useWords": [
+    "en:want#v1",
+    "en:home#n1"
+   ],
+   "exampleEn": "I want a little dog at home."
+  },
+  "game": "hoi-tuong",
+  "memory": {
+   "quoteLine": "l10",
+   "image": "/backgrounds/ngo-nha.png"
+  }
+ },
+ "supportWords": [
+  {
+   "text": "afternoon",
+   "vi": "buổi chiều"
+  },
+  {
+   "text": "alley",
+   "vi": "con ngõ"
+  },
+  {
+   "text": "sketchbook",
+   "vi": "sổ vẽ"
+  },
+  {
+   "text": "cool",
+   "vi": "hay, ngầu"
+  },
+  {
+   "text": "secret",
+   "vi": "bí mật"
+  },
+  {
+   "text": "something",
+   "vi": "cái gì đó"
+  },
+  {
+   "text": "green",
+   "vi": "màu xanh lá"
+  },
+  {
+   "text": "cat",
+   "vi": "con mèo"
+  },
+  {
+   "text": "like",
+   "vi": "giống như"
+  },
+  {
+   "text": "cute",
+   "vi": "dễ thương"
+  },
+  {
+   "text": "maybe",
+   "vi": "có lẽ"
+  },
+  {
+   "text": "family",
+   "vi": "gia đình"
+  },
+  {
+   "text": "alone",
+   "vi": "một mình"
+  },
+  {
+   "text": "good",
+   "vi": "hay, tốt"
+  },
+  {
+   "text": "later",
+   "vi": "lát nữa, sau"
+  },
+  {
+   "text": "cotton ball",
+   "vi": "cục bông"
+  },
+  {
+   "text": "page",
+   "vi": "trang giấy"
+  },
+  {
+   "text": "paw",
+   "vi": "bàn chân (thú)"
+  },
+  {
+   "text": "put",
+   "vi": "đặt"
+  },
+  {
+   "text": "begin",
+   "vi": "bắt đầu"
+  },
+  {
+   "text": "glow",
+   "vi": "phát sáng"
+  },
+  {
+   "text": "wait",
+   "vi": "khoan, chờ"
+  },
+  {
+   "text": "now",
+   "vi": "bây giờ"
+  },
+  {
+   "text": "then",
+   "vi": "vậy thì"
+  },
+  {
+   "text": "shh",
+   "vi": "suỵt"
+  },
+  {
+   "text": "hmph",
+   "vi": "hừm"
+  },
+  {
+   "text": "mew",
+   "vi": "meo"
+  },
+  {
+   "text": "ball",
+   "vi": "quả bóng"
+  },
+  {
+   "text": "hey",
+   "vi": "ê"
+  },
+  {
+   "text": "ha",
+   "vi": "ha"
+  },
+  {
+   "text": "ok",
+   "vi": "được, ừ"
+  },
+  {
+   "text": "let's",
+   "vi": "cùng… đi"
+  },
+  {
+   "text": "its",
+   "vi": "của nó"
+  }
+ ]
+}

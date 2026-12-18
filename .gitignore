@@ -9,3 +9,4 @@ public/dictionary/
 .firebase/
 .vercel/
 gha-creds-*.json
+public/episodes/

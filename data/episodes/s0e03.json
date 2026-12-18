@@ -1,0 +1,619 @@
+{
+ "id": "s0e03",
+ "season": 0,
+ "number": 3,
+ "title": {
+  "en": "The Door in the Wall",
+  "vi": "Cánh cửa trên tường"
+ },
+ "setting": "ngo-nha",
+ "previously": "Tập trước: con vật nhỏ không ăn gì, chỉ ăn màu trong tranh của Linh. Mỗi ngày nó cần một bức.",
+ "cast": [
+  "giap",
+  "phuc",
+  "hien",
+  "linh",
+  "pet"
+ ],
+ "newWords": [
+  "en:big#adj1",
+  "en:real#adj1",
+  "en:feel#v1",
+  "en:different#adj1",
+  "en:world#n1",
+  "en:go#v1",
+  "en:stop#v1",
+  "en:way#n2",
+  "en:back#adv1",
+  "en:come#v1"
+ ],
+ "reviewWords": [
+  "en:know#v1",
+  "en:need#v1",
+  "en:help#v1"
+ ],
+ "script": [
+  {
+   "id": "n01",
+   "speaker": "narrator",
+   "expression": null,
+   "en": "Afternoon. Linh draws on the old wall with chalk.",
+   "vi": "Buổi chiều. Linh vẽ phấn lên bức tường cũ.",
+   "words": []
+  },
+  {
+   "id": "l01",
+   "speaker": "phuc",
+   "expression": "neutral",
+   "en": "What is it? A big box?",
+   "vi": "Cái gì vậy? Một cái hộp to à?",
+   "words": [
+    {
+     "senseId": "en:big#adj1",
+     "form": "big"
+    }
+   ]
+  },
+  {
+   "id": "l02",
+   "speaker": "linh",
+   "expression": "annoyed",
+   "en": "It's a door! A big door.",
+   "vi": "Là cánh cửa! Một cánh cửa to.",
+   "words": [
+    {
+     "senseId": "en:big#adj1",
+     "form": "big"
+    }
+   ],
+   "guess": {
+    "senseId": "en:big#adj1",
+    "form": "big"
+   }
+  },
+  {
+   "id": "l03",
+   "speaker": "pet",
+   "expression": "surprised",
+   "en": "Mew!!",
+   "vi": "Meo!!",
+   "words": []
+  },
+  {
+   "id": "n02",
+   "speaker": "narrator",
+   "expression": null,
+   "en": "The pet jumps at the door. The door glows.",
+   "vi": "Con vật nhảy vào cánh cửa. Cánh cửa phát sáng.",
+   "words": []
+  },
+  {
+   "id": "l04",
+   "speaker": "hien",
+   "expression": "surprised",
+   "en": "Is it... real?",
+   "vi": "Nó... là thật à?",
+   "words": [
+    {
+     "senseId": "en:real#adj1",
+     "form": "real"
+    }
+   ]
+  },
+  {
+   "id": "l05",
+   "speaker": "giap",
+   "expression": "thinking",
+   "en": "I don't know. Let me feel it.",
+   "vi": "Không biết. Để tớ sờ thử.",
+   "words": [
+    {
+     "senseId": "en:know#v1",
+     "form": "know"
+    },
+    {
+     "senseId": "en:feel#v1",
+     "form": "feel"
+    }
+   ]
+  },
+  {
+   "id": "l06",
+   "speaker": "giap",
+   "expression": "surprised",
+   "en": "It's cold. It feels real.",
+   "vi": "Lạnh. Sờ như thật.",
+   "words": [
+    {
+     "senseId": "en:feel#v1",
+     "form": "feels"
+    },
+    {
+     "senseId": "en:real#adj1",
+     "form": "real"
+    }
+   ],
+   "guess": {
+    "senseId": "en:real#adj1",
+    "form": "real"
+   }
+  },
+  {
+   "id": "n03",
+   "speaker": "narrator",
+   "expression": null,
+   "en": "The door opens. Inside, there is a different world.",
+   "vi": "Cánh cửa mở ra. Bên trong là một thế giới khác.",
+   "words": [
+    {
+     "senseId": "en:different#adj1",
+     "form": "different"
+    },
+    {
+     "senseId": "en:world#n1",
+     "form": "world"
+    }
+   ]
+  },
+  {
+   "id": "l07",
+   "speaker": "phuc",
+   "expression": "happy",
+   "en": "Whoa! A new world! Let's go!",
+   "vi": "Ồ! Một thế giới mới! Đi thôi!",
+   "words": [
+    {
+     "senseId": "en:world#n1",
+     "form": "world"
+    },
+    {
+     "senseId": "en:go#v1",
+     "form": "go"
+    }
+   ]
+  },
+  {
+   "id": "l08",
+   "speaker": "hien",
+   "expression": "worried",
+   "en": "Stop! Don't go. We don't know the way back.",
+   "vi": "Dừng lại! Đừng đi. Mình đâu biết đường về.",
+   "words": [
+    {
+     "senseId": "en:stop#v1",
+     "form": "Stop"
+    },
+    {
+     "senseId": "en:go#v1",
+     "form": "go"
+    },
+    {
+     "senseId": "en:know#v1",
+     "form": "know"
+    },
+    {
+     "senseId": "en:way#n2",
+     "form": "way"
+    },
+    {
+     "senseId": "en:back#adv1",
+     "form": "back"
+    }
+   ]
+  },
+  {
+   "id": "l09",
+   "speaker": "linh",
+   "expression": "thinking",
+   "en": "The pet knows the way. Right?",
+   "vi": "Con vật biết đường mà. Đúng không?",
+   "words": [
+    {
+     "senseId": "en:know#v1",
+     "form": "knows"
+    },
+    {
+     "senseId": "en:way#n2",
+     "form": "way"
+    }
+   ],
+   "guess": {
+    "senseId": "en:way#n2",
+    "form": "way"
+   }
+  },
+  {
+   "id": "l10",
+   "speaker": "pet",
+   "expression": "happy",
+   "en": "Mew!",
+   "vi": "Meo!",
+   "words": []
+  },
+  {
+   "id": "b01",
+   "type": "choice",
+   "speaker": "giap",
+   "promptVi": "Chọn câu Giáp nói:",
+   "options": [
+    {
+     "en": "OK. Let's go, but stay together.",
+     "vi": "Được. Đi thì đi, nhưng đi cùng nhau.",
+     "goto": "b01a"
+    },
+    {
+     "en": "I'm not going. Too much work.",
+     "vi": "Tớ không đi. Mệt lắm.",
+     "goto": "b01b"
+    }
+   ]
+  },
+  {
+   "id": "b01a",
+   "speaker": "phuc",
+   "expression": "happy",
+   "en": "That's the spirit!",
+   "vi": "Thế mới đúng chứ!",
+   "words": [],
+   "goto": "l11"
+  },
+  {
+   "id": "b01b",
+   "speaker": "linh",
+   "expression": "annoyed",
+   "en": "Giáp! Don't be lazy.",
+   "vi": "Giáp! Đừng có lười.",
+   "words": [],
+   "goto": "l11"
+  },
+  {
+   "id": "l11",
+   "speaker": "hien",
+   "expression": "thinking",
+   "en": "If we need help, we come back. OK?",
+   "vi": "Nếu cần giúp thì mình quay về. Được chứ?",
+   "words": [
+    {
+     "senseId": "en:need#v1",
+     "form": "need"
+    },
+    {
+     "senseId": "en:help#v1",
+     "form": "help"
+    },
+    {
+     "senseId": "en:come#v1",
+     "form": "come"
+    },
+    {
+     "senseId": "en:back#adv1",
+     "form": "back"
+    }
+   ]
+  },
+  {
+   "id": "l12",
+   "speaker": "phuc",
+   "expression": "happy",
+   "en": "Come on! Let's go!",
+   "vi": "Nhanh lên! Đi thôi!",
+   "words": [
+    {
+     "senseId": "en:come#v1",
+     "form": "Come"
+    },
+    {
+     "senseId": "en:go#v1",
+     "form": "go"
+    }
+   ]
+  },
+  {
+   "id": "n04",
+   "speaker": "narrator",
+   "expression": null,
+   "en": "They go in. Everything is different: the sky, the trees, even their clothes.",
+   "vi": "Cả nhóm bước vào. Mọi thứ đều khác: bầu trời, cây cối, cả quần áo của họ.",
+   "words": [
+    {
+     "senseId": "en:go#v1",
+     "form": "go"
+    },
+    {
+     "senseId": "en:different#adj1",
+     "form": "different"
+    }
+   ]
+  },
+  {
+   "id": "l13",
+   "speaker": "linh",
+   "expression": "surprised",
+   "en": "Giáp... your headphones! They're big and gold!",
+   "vi": "Giáp... tai nghe của cậu! To và vàng chóe!",
+   "words": [
+    {
+     "senseId": "en:big#adj1",
+     "form": "big"
+    }
+   ]
+  },
+  {
+   "id": "l14",
+   "speaker": "giap",
+   "expression": "neutral",
+   "en": "I feel different too.",
+   "vi": "Tớ cũng thấy mình khác khác.",
+   "words": [
+    {
+     "senseId": "en:feel#v1",
+     "form": "feel"
+    },
+    {
+     "senseId": "en:different#adj1",
+     "form": "different"
+    }
+   ]
+  },
+  {
+   "id": "n05",
+   "speaker": "narrator",
+   "expression": null,
+   "en": "Behind them, the door closes.",
+   "vi": "Phía sau họ, cánh cửa đóng lại.",
+   "words": []
+  },
+  {
+   "id": "l15",
+   "speaker": "hien",
+   "expression": "worried",
+   "en": "Wait... where is the way back?",
+   "vi": "Khoan... đường về đâu rồi?",
+   "words": [
+    {
+     "senseId": "en:way#n2",
+     "form": "way"
+    },
+    {
+     "senseId": "en:back#adv1",
+     "form": "back"
+    }
+   ]
+  }
+ ],
+ "nextTeaser": {
+  "vi": "Tập sau: một thế giới mới, và mỗi người trong nhóm là một phiên bản khác của chính mình."
+ },
+ "part2": {
+  "questions": [
+   {
+    "q": "What does Linh draw on the wall?",
+    "qVi": "Linh vẽ gì lên tường?",
+    "options": [
+     "A box",
+     "A door",
+     "A cat"
+    ],
+    "answer": 1
+   },
+   {
+    "q": "How does the door feel?",
+    "qVi": "Sờ vào cánh cửa thấy thế nào?",
+    "options": [
+     "Hot",
+     "Cold",
+     "Soft"
+    ],
+    "answer": 1
+   },
+   {
+    "q": "Why does Hiền say \"Stop\"?",
+    "qVi": "Vì sao Hiền nói \"Stop\"?",
+    "options": [
+     "They don't know the way back",
+     "The door is small",
+     "The pet is sick"
+    ],
+    "answer": 0
+   },
+   {
+    "q": "What happens at the end?",
+    "qVi": "Cuối tập chuyện gì xảy ra?",
+    "options": [
+     "They go home",
+     "The door closes",
+     "The pet sleeps"
+    ],
+    "answer": 1
+   }
+  ],
+  "grammar": {
+   "pattern": "Let's + động từ / Don't + động từ",
+   "explainVi": "Rủ cùng làm: Let's + động từ (Let's go). Bảo ai đừng làm: Don't + động từ (Don't go). Động từ giữ nguyên, không thêm -s.",
+   "examples": [
+    "l07",
+    "l08",
+    "l12"
+   ],
+   "exercises": [
+    {
+     "promptVi": "Mình đi thôi! → ___ go!",
+     "answer": "Let's",
+     "accept": [
+      "lets",
+      "let's",
+      "let us"
+     ]
+    },
+    {
+     "promptVi": "Đừng dừng lại! → ___ stop!",
+     "answer": "Don't",
+     "accept": [
+      "dont",
+      "don't",
+      "do not"
+     ]
+    }
+   ]
+  }
+ },
+ "part3": {
+  "dictation": [
+   "l06",
+   "l08",
+   "l11",
+   "l15"
+  ],
+  "writing": {
+   "promptVi": "Viết 1–2 câu: bạn muốn đi đến thế giới nào? Ở đó khác gì?",
+   "useWords": [
+    "en:go#v1",
+    "en:different#adj1"
+   ],
+   "exampleEn": "I want to go to a world with no exams. It is very different."
+  },
+  "game": "hoi-tuong",
+  "memory": {
+   "quoteLine": "l08",
+   "image": "/backgrounds/ngo-nha.png"
+  }
+ },
+ "supportWords": [
+  {
+   "text": "chalk",
+   "vi": "phấn"
+  },
+  {
+   "text": "wall",
+   "vi": "bức tường"
+  },
+  {
+   "text": "old",
+   "vi": "cũ"
+  },
+  {
+   "text": "box",
+   "vi": "cái hộp"
+  },
+  {
+   "text": "door",
+   "vi": "cánh cửa"
+  },
+  {
+   "text": "jump",
+   "vi": "nhảy"
+  },
+  {
+   "text": "cold",
+   "vi": "lạnh"
+  },
+  {
+   "text": "open",
+   "vi": "mở"
+  },
+  {
+   "text": "inside",
+   "vi": "bên trong"
+  },
+  {
+   "text": "stay",
+   "vi": "ở"
+  },
+  {
+   "text": "together",
+   "vi": "cùng nhau"
+  },
+  {
+   "text": "lazy",
+   "vi": "lười"
+  },
+  {
+   "text": "spirit",
+   "vi": "tinh thần"
+  },
+  {
+   "text": "work",
+   "vi": "việc, công sức"
+  },
+  {
+   "text": "everything",
+   "vi": "mọi thứ"
+  },
+  {
+   "text": "sky",
+   "vi": "bầu trời"
+  },
+  {
+   "text": "tree",
+   "vi": "cây"
+  },
+  {
+   "text": "even",
+   "vi": "thậm chí"
+  },
+  {
+   "text": "clothes",
+   "vi": "quần áo"
+  },
+  {
+   "text": "headphones",
+   "vi": "tai nghe"
+  },
+  {
+   "text": "gold",
+   "vi": "vàng (màu)"
+  },
+  {
+   "text": "too",
+   "vi": "cũng"
+  },
+  {
+   "text": "behind",
+   "vi": "phía sau"
+  },
+  {
+   "text": "close",
+   "vi": "đóng"
+  },
+  {
+   "text": "whoa",
+   "vi": "ồ"
+  },
+  {
+   "text": "afternoon",
+   "vi": "buổi chiều"
+  },
+  {
+   "text": "draw",
+   "vi": "vẽ"
+  },
+  {
+   "text": "glow",
+   "vi": "phát sáng"
+  },
+  {
+   "text": "pet",
+   "vi": "thú cưng"
+  },
+  {
+   "text": "right",
+   "vi": "đúng"
+  },
+  {
+   "text": "wait",
+   "vi": "khoan, chờ"
+  },
+  {
+   "text": "mew",
+   "vi": "meo"
+  },
+  {
+   "text": "ok",
+   "vi": "được, ừ"
+  },
+  {
+   "text": "let's",
+   "vi": "cùng… đi"
+  }
+ ]
+}

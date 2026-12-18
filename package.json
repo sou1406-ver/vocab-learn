@@ -7,11 +7,12 @@
     "generate": "node scripts/generate.ts",
     "validate-dictionary": "node scripts/validate-dictionary.ts",
     "split-dictionary": "node scripts/split-dictionary.ts",
-    "data": "npm run generate && npm run split-dictionary",
+    "data": "npm run generate && npm run split-dictionary && npm run validate-episodes -- --copy",
     "lint": "eslint . && prettier --check .",
     "typecheck": "tsc",
     "test": "vitest run",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-vocab-learn \"node tests/firestore.rules.ts\""
+    "test:rules": "firebase emulators:exec --only firestore --project demo-vocab-learn \"node tests/firestore.rules.ts\"",
+    "validate-episodes": "node scripts/validate-episodes.ts"
   },
   "type": "module",
   "dependencies": {

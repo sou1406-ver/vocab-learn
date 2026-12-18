@@ -4,3 +4,4 @@ dist
 src/data/types.ts
 src/features/library/roots.json
 package-lock.json
+src/data/episode.ts

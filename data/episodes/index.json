@@ -1,0 +1,29 @@
+[
+ {
+  "id": "s0e01",
+  "season": 0,
+  "number": 1,
+  "title": {
+   "en": "A Little Green Thing",
+   "vi": "Một thứ nhỏ màu xanh"
+  }
+ },
+ {
+  "id": "s0e02",
+  "season": 0,
+  "number": 2,
+  "title": {
+   "en": "What Does It Eat?",
+   "vi": "Nó ăn gì?"
+  }
+ },
+ {
+  "id": "s0e03",
+  "season": 0,
+  "number": 3,
+  "title": {
+   "en": "The Door in the Wall",
+   "vi": "Cánh cửa trên tường"
+  }
+ }
+]
