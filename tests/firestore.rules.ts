@@ -11,21 +11,27 @@ const env = await initializeTestEnvironment({
 });
 try {
   const owner = env.authenticatedContext("a").firestore();
-  const path = "users/a/progress/en:time#n1";
-  const progress = { senseId: "en:time#n1", state: "seen" };
-  await assertSucceeds(setDoc(doc(owner, path), progress));
-  await assertSucceeds(getDoc(doc(owner, path)));
-  for (const db of [
-    env.unauthenticatedContext().firestore(),
-    env.authenticatedContext("b").firestore(),
+  for (const path of [
+    "users/a/progress/en:time#n1",
+    "users/a/episodes/s0e01",
+    "users/a/writings/sample",
   ]) {
-    const ref = doc(db, path);
-    await assertFails(getDoc(ref));
-    await assertFails(setDoc(ref, progress));
-    await assertFails(deleteDoc(ref));
+    const progress = { senseId: "en:time#n1", state: "seen" };
+    await assertSucceeds(setDoc(doc(owner, path), progress));
+    await assertSucceeds(getDoc(doc(owner, path)));
+    for (const db of [
+      env.unauthenticatedContext().firestore(),
+      env.authenticatedContext("b").firestore(),
+    ]) {
+      const ref = doc(db, path);
+      await assertFails(getDoc(ref));
+      await assertFails(setDoc(ref, progress));
+      await assertFails(deleteDoc(ref));
+    }
+
+    await assertSucceeds(deleteDoc(doc(owner, path)));
   }
-  await assertFails(setDoc(doc(owner, "dictionary/time"), progress));
-  await assertSucceeds(deleteDoc(doc(owner, path)));
+  await assertFails(setDoc(doc(owner, "dictionary/time"), { test: true }));
 } finally {
   await env.cleanup();
 }

@@ -16,7 +16,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run validate-dictionary
-      - run: npm run generate && git diff --exit-code -- src/data/types.ts
+      - run: npm run validate-episodes
+      - run: npm run generate && git diff --exit-code -- src/data/types.ts src/data/episode.ts
   emulator:
     needs: checks
     runs-on: ubuntu-latest
