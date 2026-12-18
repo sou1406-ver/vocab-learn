@@ -1,4 +1,5 @@
 {
+  "buildCommand": "npm run build",
   "rewrites": [
     { "source": "/word/:id", "destination": "/index.html" },
     { "source": "/(review|library|games)", "destination": "/index.html" }
