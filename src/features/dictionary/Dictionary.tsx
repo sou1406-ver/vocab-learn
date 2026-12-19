@@ -1,6 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, lazy, Suspense } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { batch, type Row, type Entry } from "../../data/load";
 import type { Sense, Progress } from "../../data/types";
 import { eligible, encounter, type History } from "../../lib/srs";
@@ -108,10 +108,15 @@ export function Meaning({
 type Props = { rows: Row[]; history: History; queue?: (p: Progress) => void };
 export function Detail(props: Props) {
   const { id } = useParams();
+  const { search } = useLocation();
   const row = props.rows.find((r) => r.id === id && !r.compact);
   return (
     <>
-      <Link className="dictionaryBack" to="/">
+      <Link
+        className="dictionaryBack"
+        state={{ word: id }}
+        to={{ pathname: "/", search }}
+      >
         <ArrowLeft size={20} aria-hidden="true" />
         Quay lại từ điển
       </Link>

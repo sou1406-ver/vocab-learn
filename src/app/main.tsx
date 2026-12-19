@@ -1,3 +1,4 @@
+import { WordList } from "../features/dictionary/WordList";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -112,7 +113,7 @@ function Search({ rows }: { rows: Row[] }) {
               matches.length &&
               !e.nativeEvent.isComposing
             )
-              navigate("/word/" + matches[0].id);
+              navigate("/word/" + matches[0].id + location.search);
           }}
         />
         <kbd>Ctrl K</kbd>
@@ -121,7 +122,7 @@ function Search({ rows }: { rows: Row[] }) {
         <div className="matches">
           {matches.length
             ? matches.map((r) => (
-                <Link key={r.id} to={"/word/" + r.id}>
+                <Link key={r.id} to={"/word/" + r.id + location.search}>
                   <b>{r.text}</b> {r.us} · {r.pos} · {r.meaning}
                 </Link>
               ))
@@ -240,20 +241,7 @@ function App() {
                         <ArrowUpRight />
                       </Link>
                     </div>
-                    <h2 className="wordHeading">Từ gợi ý</h2>
-                    <div className="grid">
-                      {rows
-                        .filter((r) => !r.compact && !r.functionWord)
-                        .slice(0, 9)
-                        .map((r) => (
-                          <Link key={r.id} to={"/word/" + r.id}>
-                            <strong>
-                              {r.text} <small lang="en">{r.us}</small>
-                            </strong>
-                            {r.meaning}
-                          </Link>
-                        ))}
-                    </div>
+                    <WordList rows={rows} />
                   </>
                 }
               />
