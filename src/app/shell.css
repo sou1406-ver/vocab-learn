@@ -553,3 +553,80 @@ section.arcade {
     filter: brightness(0.91);
   }
 }
+.study .reviewCard .reviewAnswer {
+  border: 0;
+  padding: 0;
+  margin-top: 12px;
+}
+.reviewCard .grade {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: white;
+  padding: 18px 22px;
+  border-radius: 8px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.grade.correct {
+  background: #09623e;
+}
+.grade.incorrect {
+  background: #a41030;
+}
+.grade > svg {
+  width: 42px;
+  height: 42px;
+  stroke-width: 2.5;
+  flex: none;
+}
+.grade strong {
+  display: block;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 900;
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+.grade b {
+  font-size: 1.2em;
+}
+.study .reviewCard .grade button {
+  background: white;
+  color: #16151a;
+  margin: 0 0 0 auto;
+}
+.reviewCard .letter-slot[data-correct="true"] {
+  background: #d7f6e6;
+  color: #065639;
+  border-color: #148052;
+}
+.reviewCard .letter-slot[data-correct="false"] {
+  background: #ffe3e5;
+  color: #9b0023;
+  border: 2px solid #bc1235;
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+.reviewCard .letter-slot[data-correct="false"]:empty:before {
+  content: "?";
+  font-size: 18px;
+}
+@media (max-width: 560px) {
+  .reviewCard .grade {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 10px;
+    padding: 14px;
+    font-size: 16px;
+  }
+  .grade > svg {
+    width: 30px;
+    height: 30px;
+    align-self: start;
+  }
+  .study .reviewCard .grade button {
+    grid-column: 2;
+    margin: 0;
+    justify-self: start;
+  }
+}

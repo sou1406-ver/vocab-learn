@@ -22,6 +22,7 @@ interface Props {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+  graded?: boolean;
   inputRef?: RefObject<HTMLInputElement | null>;
   revealed?: readonly number[];
 }
@@ -34,6 +35,7 @@ export function LetterSlotsInput({
   value,
   onChange,
   disabled,
+  graded,
   inputRef,
   revealed = [],
 }: Props) {
@@ -145,6 +147,11 @@ export function LetterSlotsInput({
             <span
               key={index}
               data-slot-index={index}
+              data-correct={
+                graded && !fixed
+                  ? char.toLowerCase() === expected.toLowerCase()
+                  : undefined
+              }
               className={`${gap ? "letter-gap" : "letter-slot"}${active ? " is-active" : ""}${selected ? " is-selected" : ""}${locked.has(index) ? " is-revealed" : ""}`}
             >
               {char}

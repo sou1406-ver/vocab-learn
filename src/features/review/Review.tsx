@@ -1,3 +1,4 @@
+import { CircleCheck, CircleX } from "lucide-react";
 import { useState, useRef } from "react";
 import { batch, type Row, type Entry } from "../../data/load";
 import type { Progress, Sense } from "../../data/types";
@@ -102,7 +103,9 @@ export function Review({
           );
         }}
       >
-        <label htmlFor="answer">Gõ từ tiếng Anh</label>
+        <label htmlFor="answer">
+          {result === undefined ? "Gõ từ tiếng Anh" : "Bạn đã nhập"}
+        </label>
         <LetterSlotsInput
           key={sense.id}
           id="answer"
@@ -111,6 +114,7 @@ export function Review({
           onChange={change}
           revealed={hints}
           inputRef={input}
+          graded={result !== undefined}
           disabled={result !== undefined}
         />
         {result === undefined && (
@@ -132,11 +136,25 @@ export function Review({
         )}
       </form>
       {result !== undefined && (
-        <section role="status">
-          <strong>
-            {result ? "Đúng rồi" : "Chưa đúng"} · {answer}
-          </strong>{" "}
-          {word.ipa?.us} <Pronounce word={word} />
+        <section className="reviewAnswer">
+          <div
+            role="status"
+            className={result ? "grade correct" : "grade incorrect"}
+          >
+            {result ? (
+              <CircleCheck aria-hidden="true" />
+            ) : (
+              <CircleX aria-hidden="true" />
+            )}
+            <div>
+              <strong>{result ? "Đúng rồi!" : "Chưa đúng!"}</strong>
+              <div>
+                {!result && "Đáp án đúng là "}
+                <b lang="en">{answer}</b> {word.ipa?.us}
+              </div>
+            </div>
+            <Pronounce word={word} />
+          </div>
           <Meaning sense={sense} short />
           <button
             className="primary"
