@@ -345,3 +345,64 @@ main:has(.arcade) > .search {
   background: transparent;
   text-decoration: underline;
 }
+.mode:nth-of-type(5):before {
+  background: #ff8850;
+}
+.cue {
+  margin: 16px 0;
+  padding: 14px 18px 20px;
+  border-radius: 6px;
+  background: #fffaf0;
+  color: #16151a;
+}
+.cueCast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cueCast img {
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.cueCast b {
+  background: #bc1235;
+  color: white;
+  padding: 3px 10px;
+  transform: rotate(-3deg);
+}
+.cue p {
+  font-size: 21px;
+  line-height: 1.45;
+  font-weight: 700;
+  margin: 10px 0;
+}
+.cue mark {
+  background: var(--gold);
+  padding: 0 8px;
+  display: inline-block;
+  min-width: 52px;
+  text-align: center;
+}
+.cloze .helpers {
+  margin-top: 12px;
+}
+.cloze .action:disabled {
+  opacity: 0.55;
+}
+.cloze .letter-slots-cells {
+  justify-content: center;
+  gap: 3px;
+}
+.cloze .letter-slots .letter-slot {
+  width: clamp(24px, 8vw, 34px);
+}
+.cloze label {
+  display: block;
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 8px;
+}

@@ -12,14 +12,8 @@ import { LetterSlotsInput } from "../../lib/LetterSlotsInput";
 import { projectRevealed } from "../../lib/letter-slots-edit";
 import { backgroundUrl, matches, tokens, type Node } from "./engine";
 import { play, silence, type Content } from "./content";
-export const names = {
-  giap: "Giáp",
-  phuc: "Phúc",
-  linh: "Linh",
-  hien: "Hiền",
-  pet: "Mực",
-  narrator: "Lời dẫn",
-};
+import { names } from "./content";
+export { names };
 export function Portrait({
   who,
   expression,

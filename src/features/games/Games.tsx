@@ -5,7 +5,8 @@ import type { Row } from "../../data/load";
 import { json, loadEpisode, type Content } from "../episode/content";
 import { unlocked, type Listing } from "../episode/engine";
 import type { Book } from "../episode/storage";
-import { playable, shuffle, points, type Card } from "./game";
+import { dialogueCards, playable, shuffle, points, type Card } from "./game";
+import Cloze from "./cloze/Cloze";
 import Catch from "./catch/Catch";
 import Memory from "./memory/Memory";
 import Listen from "./listen/Listen";
@@ -50,6 +51,15 @@ const modes = [
     label: "6 lượt",
     tip: "Nghe từ tiếng Anh rồi chọn nghĩa. Có thể nghe chậm.",
     Game: Listen,
+  },
+  {
+    id: "cloze",
+    name: "Thoại mất chữ",
+    pic: "phuc",
+    size: 5,
+    label: "5 câu",
+    tip: "Đọc bản dịch, gõ từ còn thiếu trong lời thoại.",
+    Game: Cloze,
   },
 ];
 function Replay(props: Omit<Parameters<typeof Play>[0], "restart">) {
@@ -144,10 +154,14 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
     window.scrollTo(0, 0);
   }, [mode, id]);
   const back = "/games?episode=" + id;
-  const pool =
+  const eligibleCards =
     open && data?.e.id === id
       ? playable(data.e, data.dict, book.history)
       : null;
+  const pool =
+    mode?.id === "cloze" && eligibleCards && data
+      ? dialogueCards(data.e, eligibleCards)
+      : eligibleCards;
   return (
     <section className="arcade">
       <nav>
@@ -165,7 +179,7 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
         <Link to="/games">Tập chưa mở. Quay lại chọn tập.</Link>
       ) : !pool ? (
         <p>Đang chuẩn bị từ…</p>
-      ) : pool.length < 6 ? (
+      ) : pool.length < (mode?.size ?? 6) ? (
         <p>Tập này chưa đủ từ để chơi.</p>
       ) : mode ? (
         <Replay key={id + mode.id} mode={mode} pool={pool} back={back} />

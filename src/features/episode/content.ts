@@ -80,3 +80,11 @@ export function play(e: Episode, line: Line, rate: number) {
     speechSynthesis.speak(speech);
   });
 }
+export const names = {
+  giap: "Giáp",
+  phuc: "Phúc",
+  linh: "Linh",
+  hien: "Hiền",
+  pet: "Mực",
+  narrator: "Lời dẫn",
+};

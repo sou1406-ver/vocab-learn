@@ -1,5 +1,13 @@
 import { it, expect } from "vitest";
-import { scramble, hint, pairs, questions, playable, points } from "./game";
+import {
+  dialogueCards,
+  scramble,
+  hint,
+  pairs,
+  questions,
+  playable,
+  points,
+} from "./game";
 import { readFileSync } from "node:fs";
 import type { Episode } from "../../data/episode";
 import type { Dictionary } from "../../data/types";
@@ -65,3 +73,30 @@ it("counts misses and assisted answers only once", () => {
   expect(points(4, 1)).toBe(300);
   expect(points(4, 4)).toBe(0);
 });
+
+it.each([1, 2, 3])(
+  "restores five distinct, eligible dialogue gaps in episode %i",
+  (i) => {
+    const e = episode(i);
+    const pool = playable(e, dict, {});
+    const deck = dialogueCards(e, pool);
+    expect(deck.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(deck.map((c) => c.id)).size).toBe(deck.length);
+    for (const { cue, id } of deck) {
+      const { before, after, form } = cue!;
+      expect(pool.some((c) => c.id === id)).toBe(true);
+      expect(
+        e.script.some(
+          (l) =>
+            "words" in l &&
+            !/^b/.test(l.id) &&
+            l.en === before + form + after &&
+            l.words.some((w) => w.senseId === id),
+        ),
+      ).toBe(true);
+      expect((before + " " + after).toLowerCase().split(/\W+/)).not.toContain(
+        form.toLowerCase(),
+      );
+    }
+  },
+);
