@@ -100,3 +100,41 @@ it.each([1, 2, 3])(
     }
   },
 );
+import { field, path, size } from "./hunt/deal";
+import { statements } from "./verdict/deal";
+import { pieces, dialogue } from "./sentence/deal";
+it.each([1, 2, 3])(
+  "deals all new games from unlocked senses of episode %i",
+  (i) => {
+    const e = episode(i);
+    const pool = playable(e, dict, {});
+    expect(pool.length).toBeGreaterThanOrEqual(8);
+    const verdict = pool.slice(0, 8);
+    const claims = statements(verdict);
+    expect(claims.filter((s, i) => s === verdict[i].meaning)).toHaveLength(4);
+    const hunt = pool.filter(
+      (c) => c.text.length >= 3 && c.text.length <= size,
+    );
+    expect(hunt.length).toBeGreaterThanOrEqual(5);
+    for (const c of hunt) {
+      const { cells, letters } = field(c.text);
+      expect(letters.length).toBe(36);
+      expect(cells.map((i) => letters[i]).join("")).toBe(c.text.toUpperCase());
+    }
+    const sentences = dialogueCards(e, pool)
+      .map(dialogue)
+      .filter((l) => l.split(/\s+/).length >= 3 && l.split(/\s+/).length <= 10);
+    expect(sentences.length).toBeGreaterThanOrEqual(4);
+    for (const l of sentences) {
+      const deck = pieces(l);
+      expect(deck.join(" ")).not.toBe(l);
+      expect(deck.sort()).toEqual(l.split(/\s+/).sort());
+    }
+  },
+);
+it("prevents wrapping across rows and accepts straight diagonals", () => {
+  expect(path(5, 6)).toEqual([]);
+  expect(path(0, 14)).toEqual([0, 7, 14]);
+  expect(path(1, 13)).toEqual([1, 7, 13]);
+  expect(path(1, 9)).toEqual([]);
+});

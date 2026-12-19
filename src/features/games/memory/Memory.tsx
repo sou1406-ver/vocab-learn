@@ -1,3 +1,4 @@
+import { useReaction } from "../reaction";
 import { useEffect, useState } from "react";
 import { Check, HelpCircle } from "lucide-react";
 import { pairs, type RoundProps } from "../game";
@@ -31,6 +32,10 @@ export default function Memory({ cards, finish }: RoundProps) {
     }
   }
   const done = solved.length === cards.length;
+  useReaction(
+    done || match ? "happy" : open.length === 2 ? "surprised" : "neutral",
+  );
+
   return (
     <>
       <div className="gameHud">

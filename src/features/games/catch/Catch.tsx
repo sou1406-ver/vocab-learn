@@ -1,3 +1,4 @@
+import { useReaction } from "../reaction";
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { Pause, Play, Timer, TimerOff } from "lucide-react";
 import { questions, type Card, type RoundProps } from "../game";
@@ -18,6 +19,16 @@ export default function Catch({ cards, finish }: RoundProps) {
   const field = useRef<HTMLDivElement>(null);
   const { answer, options } = rounds[index];
   const correct = options.findIndex((c) => c.id === answer.id);
+  useReaction(
+    choice === null
+      ? "neutral"
+      : choice === correct
+        ? "happy"
+        : choice === -1
+          ? "annoyed"
+          : "surprised",
+  );
+
   const state = useRef<FieldState>({ options, correct, choice, paused, slow });
   useLayoutEffect(() => {
     state.current = { options, correct, choice, paused, slow };

@@ -6,6 +6,12 @@ import { json, loadEpisode, type Content } from "../episode/content";
 import { unlocked, type Listing } from "../episode/engine";
 import type { Book } from "../episode/storage";
 import { dialogueCards, playable, shuffle, points, type Card } from "./game";
+import { Reaction, type Face } from "./reaction";
+import Hunt from "./hunt/Hunt";
+import Verdict from "./verdict/Verdict";
+import Sentence from "./sentence/Sentence";
+import { dialogue } from "./sentence/deal";
+import { size } from "./hunt/deal";
 import Cloze from "./cloze/Cloze";
 import Catch from "./catch/Catch";
 import Memory from "./memory/Memory";
@@ -61,6 +67,33 @@ const modes = [
     tip: "Đọc bản dịch, gõ từ còn thiếu trong lời thoại.",
     Game: Cloze,
   },
+  {
+    id: "sentence",
+    name: "Xếp câu",
+    pic: "linh",
+    size: 4,
+    label: "4 câu",
+    tip: "Ghép các từ theo đúng thứ tự trong lời thoại gốc.",
+    Game: Sentence,
+  },
+  {
+    id: "verdict",
+    name: "Đúng hay sai",
+    pic: "phuc",
+    size: 8,
+    label: "8 lượt",
+    tip: "Kiểm tra xem từ và nghĩa có khớp nhau không.",
+    Game: Verdict,
+  },
+  {
+    id: "hunt",
+    name: "Săn chữ",
+    pic: "hien",
+    size: 5,
+    label: "5 từ",
+    tip: "Tìm từ ẩn trong bảng chữ cái qua nghĩa tiếng Việt.",
+    Game: Hunt,
+  },
 ];
 function Replay(props: Omit<Parameters<typeof Play>[0], "restart">) {
   const [round, next] = useState(0);
@@ -80,6 +113,7 @@ function Play({
   const [cards] = useState(() => shuffle(pool).slice(0, mode.size));
   const [result, end] = useState<{ missed: Card[]; moves?: number }>();
   const Game = mode.Game;
+  const [face, react] = useState<Face>("neutral");
   if (!result)
     return (
       <div className="playLayout">
@@ -87,18 +121,19 @@ function Play({
           <h1>{mode.name}</h1>
           <p>{mode.tip}</p>
           <picture>
-            <source
-              media="(min-width:961px)"
-              srcSet={"/characters/" + mode.pic + "/happy.webp"}
+            <img
+              alt=""
+              src={"/characters/" + mode.pic + "/" + face + ".webp"}
             />
-            <img alt="" />
           </picture>
         </div>
         <div className="playBoard">
-          <Game
-            cards={cards}
-            finish={(missed, moves) => end({ missed, moves })}
-          />
+          <Reaction.Provider value={react}>
+            <Game
+              cards={cards}
+              finish={(missed, moves) => end({ missed, moves })}
+            />
+          </Reaction.Provider>
         </div>
       </div>
     );
@@ -170,10 +205,21 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
     open && data?.e.id === id
       ? playable(data.e, data.dict, book.history)
       : null;
-  const pool =
-    mode?.id === "cloze" && eligibleCards && data
-      ? dialogueCards(data.e, eligibleCards)
-      : eligibleCards;
+  let pool = eligibleCards;
+  if (eligibleCards && data) {
+    if (mode?.id === "cloze" || mode?.id === "sentence") {
+      pool = dialogueCards(data.e, eligibleCards);
+      if (mode.id === "sentence")
+        pool = pool.filter((c) => {
+          const count = dialogue(c).split(/\s+/).length;
+          return count >= 3 && count <= 10;
+        });
+    }
+    if (mode?.id === "hunt")
+      pool = eligibleCards.filter(
+        (c) => c.text.length >= 3 && c.text.length <= size,
+      );
+  }
   return (
     <section className="arcade">
       {mode && (

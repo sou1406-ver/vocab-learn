@@ -1,3 +1,4 @@
+import { useReaction } from "../reaction";
 import { useState, useEffect, useRef } from "react";
 import { Volume2, Radio } from "lucide-react";
 import { questions, type Card, type RoundProps } from "../game";
@@ -12,6 +13,16 @@ export default function Listen({ cards, finish }: RoundProps) {
   const [error, fail] = useState(false);
   const current = useRef<SpeechSynthesisUtterance | null>(null);
   const { answer, options } = rounds[index];
+  useReaction(
+    choice
+      ? choice === answer
+        ? "happy"
+        : "surprised"
+      : show
+        ? "annoyed"
+        : "neutral",
+  );
+
   const supported =
     !!window.speechSynthesis && !!window.SpeechSynthesisUtterance;
   function stop() {

@@ -1,3 +1,4 @@
+import { useReaction } from "../reaction";
 import { useEffect, useState } from "react";
 import { Delete, Lightbulb, Volume2 } from "lucide-react";
 import { hint, scramble, type Card, type RoundProps } from "../game";
@@ -15,6 +16,8 @@ function Puzzle({
   const [wrong, flag] = useState(false);
   const text = picked.map((i) => letters[i]).join("");
   const solved = answer === text;
+  useReaction(solved ? "happy" : wrong ? "surprised" : "neutral");
+
   function select(next: number[]) {
     if (solved) return;
     set(next);

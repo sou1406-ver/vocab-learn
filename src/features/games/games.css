@@ -540,3 +540,193 @@ main:has(.arcade) {
     margin-block: 36px;
   }
 }
+@media (max-width: 960px) {
+  .playIntro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 6px 0 16px;
+  }
+  .arcade .playIntro h1 {
+    margin: 0;
+    font-size: clamp(22px, 6.5vw, 32px);
+    padding: 6px 10px;
+  }
+  .playIntro picture {
+    display: block;
+    width: 68px;
+    height: 68px;
+    flex: none;
+  }
+  .playIntro img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    background: var(--gold);
+    border-radius: 50%;
+  }
+}
+.mode:nth-of-type(6):before {
+  background: #ff98af;
+}
+.mode:nth-of-type(7):before {
+  background: #76b9fb;
+}
+.mode:nth-of-type(8):before {
+  background: #beea63;
+}
+#root .arcade:has(.mode) > .message {
+  grid-column: 1/-1;
+  text-align: center;
+  max-width: none;
+}
+.challenge .turnResult {
+  padding: 12px 16px;
+  margin-top: 14px;
+  border-radius: 6px;
+  font-size: 16px;
+}
+.turnResult strong {
+  display: block;
+  font-size: 20px;
+}
+.turnResult.won {
+  background: #09623e;
+}
+.turnResult.lost {
+  background: #ab1032;
+}
+.huntGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  max-width: 360px;
+  margin: 12px auto;
+}
+.arcade .huntGrid button {
+  aspect-ratio: 1;
+  min-height: 0;
+  min-width: 0;
+  font-size: 20px;
+  background: #fffaf0;
+  color: #15141a;
+  padding: 0;
+}
+.arcade .huntGrid button.lit {
+  background: var(--gold);
+  box-shadow: inset 0 0 0 3px #e99e15;
+}
+.arcade .huntGrid:has(.lit:disabled) button:not(.lit) {
+  opacity: 0.56;
+}
+.claim {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  min-height: 190px;
+  color: #16151a;
+  font-size: clamp(18px, 4vw, 28px);
+  line-height: 1.35;
+}
+.claim strong {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: #ffda50;
+  padding: 24px 16px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.claim strong:last-child {
+  background: #fffaf0;
+}
+.claim b {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  background: #c71134;
+  color: white;
+  padding: 5px 10px;
+  font-weight: 900;
+}
+.decide,
+.wordStrip {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 18px auto;
+}
+.arcade .decide button {
+  flex: 1;
+  font-size: 20px;
+  min-height: 58px;
+  background: #b31236;
+}
+.arcade .decide button:last-child {
+  background: #09623e;
+}
+.decide button:disabled {
+  opacity: 0.6;
+}
+.wordStrip.assembled {
+  background: #111015;
+  padding: 14px;
+  min-height: 78px;
+  align-items: center;
+  border: 2px dashed #78747d;
+}
+.arcade .wordStrip button {
+  padding-inline: 12px;
+}
+.arcade .available button {
+  background: #fffaf0;
+  color: #141318;
+}
+.available button:disabled {
+  opacity: 0.3;
+}
+.challenge .helpers button:last-child {
+  color: #17151b;
+  background: var(--gold);
+}
+.original {
+  background: #fffaf0;
+  color: #17151b;
+  padding: 14px;
+  font-weight: 700;
+}
+@media (max-width: 480px) {
+  .claim {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .claim strong {
+    padding: 26px 16px;
+  }
+  .huntGrid {
+    max-width: 310px;
+  }
+}
+
+.decide button[data-answer="true"] {
+  outline: 3px solid var(--gold);
+  opacity: 1;
+}
+@media (max-width: 960px) {
+  .playIntro picture {
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .playIntro picture img {
+    border-radius: 0;
+    transform: scale(1.4);
+    transform-origin: center 10%;
+  }
+  .playIntro picture img[src*="/pet/"] {
+    transform: scale(1.1);
+  }
+}

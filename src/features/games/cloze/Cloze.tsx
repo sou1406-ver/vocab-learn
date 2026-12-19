@@ -1,3 +1,4 @@
+import { useReaction } from "../reaction";
 import { useState } from "react";
 import { Lightbulb } from "lucide-react";
 import { LetterSlotsInput } from "../../../lib/LetterSlotsInput";
@@ -14,6 +15,16 @@ export default function Cloze({ cards, finish }: RoundProps) {
   const card = cards[index];
   const { before, after, form, vi, speaker } = card.cue!;
   const correct = result === "correct";
+  useReaction(
+    correct
+      ? "happy"
+      : result === "wrong"
+        ? "surprised"
+        : result === "skip"
+          ? "annoyed"
+          : "neutral",
+  );
+
   function next() {
     const errors = correct && !hint ? missed : [...missed, card];
     if (index + 1 === cards.length) return finish(errors);
@@ -38,7 +49,11 @@ export default function Cloze({ cards, finish }: RoundProps) {
             src={
               "/characters/" +
               (speaker === "narrator" ? "pet" : speaker) +
-              "/neutral.webp"
+              (correct
+                ? "/happy.webp"
+                : result
+                  ? "/surprised.webp"
+                  : "/neutral.webp")
             }
           />
           <b>{names[speaker]}</b>
