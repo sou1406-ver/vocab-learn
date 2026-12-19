@@ -82,13 +82,25 @@ function Play({
   const Game = mode.Game;
   if (!result)
     return (
-      <>
-        <h1>{mode.name}</h1>
-        <Game
-          cards={cards}
-          finish={(missed, moves) => end({ missed, moves })}
-        />
-      </>
+      <div className="playLayout">
+        <div className="playIntro">
+          <h1>{mode.name}</h1>
+          <p>{mode.tip}</p>
+          <picture>
+            <source
+              media="(min-width:961px)"
+              srcSet={"/characters/" + mode.pic + "/happy.webp"}
+            />
+            <img alt="" />
+          </picture>
+        </div>
+        <div className="playBoard">
+          <Game
+            cards={cards}
+            finish={(missed, moves) => end({ missed, moves })}
+          />
+        </div>
+      </div>
     );
   const { moves, missed } = result;
   return (

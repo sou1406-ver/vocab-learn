@@ -437,3 +437,106 @@ main:has(.arcade) {
     padding: 0 30px;
   }
 }
+.playIntro :is(p, picture) {
+  display: none;
+}
+@media (min-width: 961px) {
+  main:has(.playLayout),
+  .arcade:has(.playLayout) {
+    max-width: 1180px;
+    width: 100%;
+  }
+  .arcade:has(.playLayout) {
+    padding: 24px 4%;
+  }
+  .playLayout {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+    gap: 5%;
+    align-items: start;
+    margin-top: clamp(14px, 5vh, 64px);
+  }
+  .playIntro {
+    align-self: start;
+    position: relative;
+  }
+  .playIntro h1 {
+    font-size: clamp(32px, 3vw, 43px);
+    margin-top: 2px;
+  }
+  .playIntro p {
+    display: block;
+    max-width: 30ch;
+    line-height: 1.7;
+  }
+  .playIntro picture {
+    display: block;
+    position: relative;
+    isolation: isolate;
+    margin-top: 26px;
+  }
+  .playIntro picture::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: repeating-linear-gradient(
+      130deg,
+      #ffda50 0 12px,
+      #ffd440 12px 24px
+    );
+    clip-path: polygon(0 22%, 100% 0, 96% 96%, 5% 100%);
+  }
+  .playIntro img {
+    height: clamp(180px, 32vh, 350px);
+    width: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .playBoard {
+    background: #201f26;
+    padding: clamp(20px, 2vw, 34px);
+    border-radius: 8px;
+    min-width: 0;
+  }
+  .playBoard .pairBoard {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .playBoard .pairBoard button {
+    min-height: clamp(110px, 19vh, 190px);
+    flex-direction: column;
+    font-size: 17px;
+  }
+  .playBoard .pairBoard span {
+    max-width: 100%;
+  }
+  .playBoard .letters button {
+    min-height: 58px;
+    width: 54px;
+  }
+  .playBoard .alley {
+    width: min(100%, max(360px, 50vh));
+    margin: auto;
+  }
+  .playBoard .gameHud {
+    font-size: 16px;
+  }
+  .playBoard .lanes {
+    width: min(100%, max(360px, 50vh));
+    margin: 12px auto;
+  }
+  .playBoard .message {
+    font-size: 16px;
+    max-width: none;
+  }
+  .playBoard .cue p {
+    font-size: 26px;
+  }
+  .playBoard .radioOption {
+    min-height: 64px;
+  }
+  .playBoard .spellBoard h2 {
+    margin-block: 36px;
+  }
+}
