@@ -683,3 +683,16 @@ section.arcade {
     width: 100%;
   }
 }
+.dictionaryBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: -8px 0 10px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 15px;
+}

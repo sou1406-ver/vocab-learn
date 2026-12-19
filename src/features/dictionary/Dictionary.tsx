@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { Link, useParams } from "react-router-dom";
 import { batch, type Row, type Entry } from "../../data/load";
@@ -108,10 +109,18 @@ type Props = { rows: Row[]; history: History; queue?: (p: Progress) => void };
 export function Detail(props: Props) {
   const { id } = useParams();
   const row = props.rows.find((r) => r.id === id && !r.compact);
-  return row ? (
-    <Article key={row.id} row={row} {...props} />
-  ) : (
-    <p>Không tìm thấy từ.</p>
+  return (
+    <>
+      <Link className="dictionaryBack" to="/">
+        <ArrowLeft size={20} aria-hidden="true" />
+        Quay lại từ điển
+      </Link>
+      {row ? (
+        <Article key={row.id} row={row} {...props} />
+      ) : (
+        <p>Không tìm thấy từ.</p>
+      )}
+    </>
   );
 }
 function Article({ row, rows, history, queue }: Props & { row: Row }) {
