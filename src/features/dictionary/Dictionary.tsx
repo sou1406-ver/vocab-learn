@@ -1,6 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, lazy, Suspense } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { batch, type Row, type Entry } from "../../data/load";
 import type { Sense, Progress } from "../../data/types";
 import { eligible, encounter, type History } from "../../lib/srs";
@@ -31,7 +31,7 @@ export function Library({ rows }: { rows: Row[] }) {
           .filter((r) => r.functionWord && !r.compact)
           .sort((a, b) => a.text.localeCompare(b.text, "en"))
           .map((r) => (
-            <Link key={r.id} to={"/word/" + r.id}>
+            <Link key={r.id} state={{ from: "/library" }} to={"/word/" + r.id}>
               <strong>{r.text}</strong> {r.meaning}
             </Link>
           ))}
@@ -108,18 +108,23 @@ export function Meaning({
 type Props = { rows: Row[]; history: History; queue?: (p: Progress) => void };
 export function Detail(props: Props) {
   const { id } = useParams();
-  const { search } = useLocation();
+  const { state, search } = useLocation();
+  const navigate = useNavigate();
   const row = props.rows.find((r) => r.id === id && !r.compact);
   return (
     <>
-      <Link
+      <button
+        type="button"
         className="dictionaryBack"
-        state={{ word: id }}
-        to={{ pathname: "/", search }}
+        onClick={() =>
+          state?.from
+            ? navigate(-1)
+            : navigate({ pathname: "/", search }, { replace: true })
+        }
       >
         <ArrowLeft size={20} aria-hidden="true" />
-        Quay lại từ điển
-      </Link>
+        Quay lại
+      </button>
       {row ? (
         <Article key={row.id} row={row} {...props} />
       ) : (

@@ -683,7 +683,7 @@ section.arcade {
     width: 100%;
   }
 }
-.dictionaryBack {
+.study .dictionaryBack {
   display: inline-flex;
   align-items: center;
   gap: 8px;

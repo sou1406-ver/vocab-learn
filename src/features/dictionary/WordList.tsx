@@ -1,21 +1,11 @@
-import { useEffect, useMemo, useRef } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useMemo, useRef } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Row } from "../../data/load";
 
 const perPage = 24;
 export function WordList({ rows }: { rows: Row[] }) {
   const [params, setParams] = useSearchParams();
-  const { state } = useLocation();
-  const previous = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    if (!previous.current) return;
-    const frame = requestAnimationFrame(() => {
-      previous.current?.focus({ preventScroll: true });
-      previous.current?.scrollIntoView({ block: "center" });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [state]);
   const title = useRef<HTMLHeadingElement>(null);
   const words = useMemo(
     () =>
@@ -95,7 +85,7 @@ export function WordList({ rows }: { rows: Row[] }) {
         {group.slice(offset, offset + perPage).map((r) => (
           <Link
             key={r.id}
-            ref={state?.word === r.id ? previous : undefined}
+            state={{ from: "/" }}
             to={{ pathname: "/word/" + r.id, search: params.toString() }}
           >
             <strong>

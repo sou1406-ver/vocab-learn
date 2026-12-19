@@ -1,5 +1,13 @@
 import { WordList } from "../features/dictionary/WordList";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+  Activity,
+  useLayoutEffect,
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -8,6 +16,7 @@ import {
   Route,
   useLocation,
   useNavigate,
+  useNavigationType,
 } from "react-router-dom";
 import { index, type Row } from "../data/load";
 import { subscribe, login, logout, save, configured } from "../lib/firebase";
@@ -48,6 +57,11 @@ function Search({ rows }: { rows: Row[] }) {
   const input = useRef<HTMLInputElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  function wordState(id: string) {
+    return location.pathname === "/word/" + id
+      ? location.state
+      : { from: location.state?.from ?? location.pathname };
+  }
   useEffect(() => {
     set("");
   }, [location]);
@@ -113,7 +127,10 @@ function Search({ rows }: { rows: Row[] }) {
               matches.length &&
               !e.nativeEvent.isComposing
             )
-              navigate("/word/" + matches[0].id + location.search);
+              navigate("/word/" + matches[0].id + location.search, {
+                state: wordState(matches[0].id),
+                replace: location.pathname === "/word/" + matches[0].id,
+              });
           }}
         />
         <kbd>Ctrl K</kbd>
@@ -122,7 +139,11 @@ function Search({ rows }: { rows: Row[] }) {
         <div className="matches">
           {matches.length
             ? matches.map((r) => (
-                <Link key={r.id} to={"/word/" + r.id + location.search}>
+                <Link
+                  key={r.id}
+                  state={wordState(r.id)}
+                  to={"/word/" + r.id + location.search}
+                >
                   <b>{r.text}</b> {r.us} · {r.pos} · {r.meaning}
                 </Link>
               ))
@@ -133,13 +154,28 @@ function Search({ rows }: { rows: Row[] }) {
   );
 }
 function App() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname, key, state } = location;
+  const action = useNavigationType();
+  const positions = useRef(new Map<string, number>());
+  const background =
+    pathname.startsWith("/word/") &&
+    ["/library", "/review"].includes(state?.from)
+      ? state.from
+      : null;
   const home = pathname === "/";
   const lookup = home || pathname.startsWith("/word/");
   const study = lookup || pathname === "/review" || pathname === "/library";
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+  useLayoutEffect(() => {
+    const saved = positions.current;
+    if (action === "POP" && saved.has(key)) window.scrollTo(0, saved.get(key)!);
+    else if (!home || !location.search) window.scrollTo(0, 0);
+    function remember() {
+      saved.set(key, window.scrollY);
+    }
+    window.addEventListener("scroll", remember);
+    return () => window.removeEventListener("scroll", remember);
+  }, [key, action, home, location.search]);
 
   const [rows, setRows] = useState<Row[]>([]);
   const [error, report] = useState("");
@@ -220,85 +256,94 @@ function App() {
         )}
         {!!rows.length && (
           <Suspense fallback="Đang tải…">
-            <Routes>
-              <Route
-                path="/"
-                element={
-                  <>
-                    <div className="shortcuts">
-                      <Link to="/episodes">
-                        <img src="/backgrounds/nhom.webp" alt="" />
-                        <span>
-                          Học theo tập<strong>Chuyện trong ngõ</strong>
-                        </span>
-                        <ArrowUpRight />
-                      </Link>
-                      <Link to="/games">
-                        <img src="/characters/giap/happy.webp" alt="" />
-                        <span>
-                          Luyện từ<strong>Phòng chơi</strong>
-                        </span>
-                        <ArrowUpRight />
-                      </Link>
-                    </div>
-                    <WordList rows={rows} />
-                  </>
-                }
-              />
-              <Route path="/library" element={<Library rows={rows} />} />
-              <Route
-                path="/word/:id"
-                element={
-                  <Detail
-                    rows={rows}
-                    history={history}
-                    queue={uid ? write : undefined}
-                  />
-                }
-              />
-              <Route
-                path="/review"
-                element={
-                  uid ? (
-                    <Review
-                      key={uid}
-                      rows={rows}
-                      history={history}
-                      write={write}
-                    />
-                  ) : (
-                    <div className="reviewStart">
-                      <img src="/characters/linh/happy.webp" alt="" />
-                      <div>
-                        <h1>Ôn tập</h1>
-                        <p>
-                          {configured
-                            ? "Gõ lại 10 từ theo nghĩa tiếng Việt. Đăng nhập để lưu tiến độ và ôn đúng lịch."
-                            : "Cần cấu hình Firebase để đăng nhập và ôn thử."}
-                        </p>
-                        {account}
+            {/* Keep the lesson or library mounted while a word is open. */}
+            <Activity mode={background ? "hidden" : "visible"}>
+              <Routes location={background ?? location}>
+                <Route path="/word/:id" element={null} />
+                <Route
+                  path="/"
+                  element={
+                    <>
+                      <div className="shortcuts">
+                        <Link to="/episodes">
+                          <img src="/backgrounds/nhom.webp" alt="" />
+                          <span>
+                            Học theo tập<strong>Chuyện trong ngõ</strong>
+                          </span>
+                          <ArrowUpRight />
+                        </Link>
                         <Link to="/games">
-                          Chơi thử không cần đăng nhập{" "}
-                          <ArrowUpRight size={18} />
+                          <img src="/characters/giap/happy.webp" alt="" />
+                          <span>
+                            Luyện từ<strong>Phòng chơi</strong>
+                          </span>
+                          <ArrowUpRight />
                         </Link>
                       </div>
-                    </div>
-                  )
-                }
-              />
-              <Route
-                path="/episodes"
-                element={<Episodes rows={rows} book={book} />}
-              />
-              <Route
-                path="/episode/:id"
-                element={<Episodes rows={rows} book={book} />}
-              />
-              <Route
-                path="/games"
-                element={<Games rows={rows} book={book} />}
-              />
-            </Routes>
+                      <WordList rows={rows} />
+                    </>
+                  }
+                />
+                <Route path="/library" element={<Library rows={rows} />} />
+                <Route
+                  path="/review"
+                  element={
+                    uid ? (
+                      <Review
+                        key={uid}
+                        rows={rows}
+                        history={history}
+                        write={write}
+                      />
+                    ) : (
+                      <div className="reviewStart">
+                        <img src="/characters/linh/happy.webp" alt="" />
+                        <div>
+                          <h1>Ôn tập</h1>
+                          <p>
+                            {configured
+                              ? "Gõ lại 10 từ theo nghĩa tiếng Việt. Đăng nhập để lưu tiến độ và ôn đúng lịch."
+                              : "Cần cấu hình Firebase để đăng nhập và ôn thử."}
+                          </p>
+                          {account}
+                          <Link to="/games">
+                            Chơi thử không cần đăng nhập{" "}
+                            <ArrowUpRight size={18} />
+                          </Link>
+                        </div>
+                      </div>
+                    )
+                  }
+                />
+                <Route
+                  path="/episodes"
+                  element={<Episodes rows={rows} book={book} />}
+                />
+                <Route
+                  path="/episode/:id"
+                  element={<Episodes rows={rows} book={book} />}
+                />
+                <Route
+                  path="/games"
+                  element={<Games rows={rows} book={book} />}
+                />
+              </Routes>
+            </Activity>
+            {pathname.startsWith("/word/") && (
+              <Routes>
+                {" "}
+                <Route
+                  path="/word/:id"
+                  element={
+                    <Detail
+                      rows={rows}
+                      history={history}
+                      queue={uid ? write : undefined}
+                    />
+                  }
+                />
+              </Routes>
+            )}
           </Suspense>
         )}
       </main>
