@@ -8,6 +8,7 @@ import type { Book } from "../episode/storage";
 import { playable, shuffle, points, type Card } from "./game";
 import Catch from "./catch/Catch";
 import Memory from "./memory/Memory";
+import Listen from "./listen/Listen";
 import Spell from "./spell/Spell";
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/700.css";
@@ -40,6 +41,15 @@ const modes = [
     label: "5 từ",
     tip: "Ghép chữ thành từ. Bí thì nghe hoặc mở gợi ý.",
     Game: Spell,
+  },
+  {
+    id: "listen",
+    name: "Bắt sóng",
+    pic: "hien",
+    size: 6,
+    label: "6 lượt",
+    tip: "Nghe từ tiếng Anh rồi chọn nghĩa. Có thể nghe chậm.",
+    Game: Listen,
   },
 ];
 function Replay(props: Omit<Parameters<typeof Play>[0], "restart">) {

@@ -287,3 +287,61 @@ main:has(.arcade) > .search {
     font-size: 12px;
   }
 }
+.mode:nth-of-type(4):before {
+  background: #50d4be;
+}
+.radioPanel {
+  margin: 18px 0;
+  text-align: center;
+  padding: 18px 12px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #b01131 0 10px,
+    #ba1234 10px 20px
+  );
+  border-radius: 10px;
+}
+.radioPanel > svg {
+  color: var(--gold);
+}
+.radioPanel h2 {
+  margin-top: 4px;
+}
+.radioPanel button {
+  background: #151419;
+}
+.radioPanel button:first-child {
+  background: var(--gold);
+  color: #151419;
+}
+.arcade .radioOption {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  margin-bottom: 10px;
+  gap: 12px;
+  padding: 12px;
+}
+.radioOption b {
+  background: #151419;
+  color: var(--gold);
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+.radioOption:disabled {
+  opacity: 0.65;
+}
+.radioGame .right {
+  background: #246147;
+  opacity: 1;
+}
+.radioGame .wrong {
+  background: #ac1231;
+  opacity: 1;
+}
+.arcade .peek {
+  width: 100%;
+  font-size: 14px;
+  background: transparent;
+  text-decoration: underline;
+}
