@@ -630,3 +630,56 @@ section.arcade {
     justify-self: start;
   }
 }
+.reviewPrompt {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+.reviewPrompt > div {
+  min-width: 0;
+}
+.reviewPrompt img {
+  width: clamp(76px, 10vw, 118px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: top;
+  background: var(--gold);
+  border-radius: 50%;
+  flex: none;
+}
+.reviewPrompt img[src$="/happy.webp"] {
+  background: #98e8bd;
+}
+.reviewPrompt img[src$="/surprised.webp"] {
+  background: #ffafad;
+}
+.study .reviewPrompt h2 {
+  margin: 6px 0 0;
+}
+@media (max-width: 560px) {
+  .reviewPrompt {
+    gap: 10px;
+  }
+  .study .reviewPrompt h2 {
+    font-size: 21px;
+  }
+  .reviewPrompt small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .reviewAnswer > h3 {
+    display: none;
+  }
+  .reviewAnswer blockquote {
+    margin: 12px 0;
+    padding: 12px;
+  }
+  .reviewAnswer p {
+    margin: 8px 0;
+  }
+  .study .reviewAnswer > .primary {
+    width: 100%;
+  }
+}

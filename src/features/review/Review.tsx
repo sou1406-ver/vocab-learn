@@ -81,6 +81,11 @@ export function Review({
       </div>
     );
   const { word, sense } = card;
+  const guide = ["linh", "giap", "hien", "phuc", "pet"][
+    (10 - cards.length) % 5
+  ];
+  const expression =
+    result === undefined ? "neutral" : result ? "happy" : "surprised";
   const answer = word.text;
   const shown = projectRevealed(value, answer, hints);
   const free = Array.from(answer).flatMap((c, i) =>
@@ -88,10 +93,15 @@ export function Review({
   );
   return (
     <article className="reviewCard">
-      <small>Tự nhớ · Còn {cards.length} nghĩa</small>
-      <h2>
-        {sense.meaningVi} ({sense.pos})
-      </h2>
+      <div className="reviewPrompt">
+        <img alt="" src={"/characters/" + guide + "/" + expression + ".webp"} />
+        <div>
+          <small>Tự nhớ · Còn {cards.length} nghĩa</small>
+          <h2>
+            {sense.meaningVi} ({sense.pos})
+          </h2>
+        </div>
+      </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
