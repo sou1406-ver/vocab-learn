@@ -6,6 +6,7 @@ import {
   Routes,
   Route,
   useLocation,
+  useNavigate,
 } from "react-router-dom";
 import { index, type Row } from "../data/load";
 import { subscribe, login, logout, save, configured } from "../lib/firebase";
@@ -13,15 +14,38 @@ import type { History } from "../lib/srs";
 import type { Progress } from "../data/types";
 import { Library, Detail } from "../features/dictionary/Dictionary";
 import { Review } from "../features/review/Review";
+import {
+  BookOpen,
+  Gamepad2,
+  LibraryBig,
+  Search as Magnifier,
+  RotateCcw,
+  ArrowUpRight,
+  LogOut,
+  LogIn,
+  BookOpenText,
+} from "lucide-react";
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/700.css";
+import "@fontsource/be-vietnam-pro/900.css";
 import "./style.css";
+import "./shell.css";
 import "../lib/slots.css";
 import { useBook } from "../features/episode/storage";
 const Episodes = lazy(() => import("../features/episode/Episodes"));
 const Games = lazy(() => import("../features/games/Games"));
+const pages = [
+  { path: "/episodes", label: "Tập học", Icon: BookOpen },
+  { path: "/", label: "Tra từ", Icon: Magnifier },
+  { path: "/review", label: "Ôn tập", Icon: RotateCcw },
+  { path: "/games", label: "Trò chơi", Icon: Gamepad2 },
+  { path: "/library", label: "Thư viện", Icon: LibraryBig },
+];
 function Search({ rows }: { rows: Row[] }) {
   const [query, set] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const location = useLocation();
+  const navigate = useNavigate();
   useEffect(() => {
     set("");
   }, [location]);
@@ -29,6 +53,7 @@ function Search({ rows }: { rows: Row[] }) {
     function keydown(e: KeyboardEvent) {
       if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
+        input.current?.focus();
         input.current?.select();
       }
     }
@@ -44,18 +69,30 @@ function Search({ rows }: { rows: Row[] }) {
     : [];
   return (
     <div className="search">
-      <input
-        type="search"
-        aria-label="Tra từ"
-        aria-keyshortcuts="Control+k Meta+k"
-        placeholder="Tra từ tiếng Anh     Ctrl + K"
-        ref={input}
-        value={query}
-        onChange={(e) => set(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") set("");
-        }}
-      />
+      <div className="lookup">
+        <Magnifier aria-hidden="true" />
+        <input
+          type="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          aria-label="Tra từ"
+          aria-keyshortcuts="Control+k Meta+k"
+          placeholder="Nhập từ tiếng Anh…"
+          ref={input}
+          value={query}
+          onChange={(e) => set(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") set("");
+            if (
+              e.key === "Enter" &&
+              matches.length &&
+              !e.nativeEvent.isComposing
+            )
+              navigate("/word/" + matches[0].id);
+          }}
+        />
+        <kbd>Ctrl K</kbd>
+      </div>
       {q && (
         <div className="matches">
           {matches.length
@@ -71,6 +108,14 @@ function Search({ rows }: { rows: Row[] }) {
   );
 }
 function App() {
+  const { pathname } = useLocation();
+  const home = pathname === "/";
+  const lookup = home || pathname.startsWith("/word/");
+  const study = lookup || pathname === "/review" || pathname === "/library";
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   const [rows, setRows] = useState<Row[]>([]);
   const [error, report] = useState("");
   const [{ uid, history, pending }, session] = useState({
@@ -93,99 +138,159 @@ function App() {
       report("Không lưu được tiến độ. Kiểm tra đăng nhập và quyền ghi."),
     );
   };
+  const account = (
+    <button
+      className="account"
+      disabled={!configured}
+      onClick={() => {
+        report("");
+        (uid ? logout() : login()).catch((e) =>
+          report("Lỗi xác thực Google · " + e.code),
+        );
+      }}
+    >
+      {uid ? <LogOut size={17} /> : <LogIn size={17} />}
+      {uid ? "Đăng xuất" : "Đăng nhập Google"}
+    </button>
+  );
   return (
-    <main>
-      <header>
-        <Link to="/">
-          <strong>Vocab Learn</strong>
+    <>
+      <header className="siteBar">
+        <Link className="brand" to="/">
+          <BookOpenText aria-hidden="true" />
+          Vocab Learn
         </Link>
-        <Link to="/episodes">Tập học</Link>
-        <Link to="/library">Thư viện</Link>
-        <Link to="/games">Trò chơi</Link>
-        <Link to="/review">Ôn thử</Link>
-        <button
-          disabled={!configured}
-          onClick={() => {
-            report("");
-            (uid ? logout() : login()).catch((e) =>
-              report("Lỗi xác thực Google · " + e.code),
-            );
-          }}
-        >
-          {uid ? "Đăng xuất" : "Đăng nhập Google"}
-        </button>
+        <nav aria-label="Điều hướng chính">
+          {pages.map(({ path, Icon, label }) => (
+            <Link
+              key={path}
+              to={path}
+              aria-current={
+                (path === "/" ? lookup : pathname === path) ? "page" : undefined
+              }
+            >
+              <Icon size={19} aria-hidden="true" />
+              {label}
+            </Link>
+          ))}
+        </nav>
+        {account}
       </header>
-      {pending && <p>Đang chờ đồng bộ…</p>}
-      {error && <p role="alert">{error}</p>}
-      {book.error && <p role="alert">{book.error}</p>}
-      <Search rows={rows} />
-      {!!rows.length && (
-        <Suspense fallback="Đang tải…">
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <>
-                  <h1>Tra từ tiếng Anh</h1>
-                  <p>Chọn một từ để xem cách dùng, ví dụ và họ từ.</p>
-                  <div className="grid">
-                    {rows
-                      .filter((r) => !r.compact && !r.functionWord)
-                      .slice(0, 9)
-                      .map((r) => (
-                        <Link key={r.id} to={"/word/" + r.id}>
-                          <b>{r.text}</b>
-                          <br />
-                          {r.meaning}
-                        </Link>
-                      ))}
-                  </div>
-                </>
-              }
-            />
-            <Route path="/library" element={<Library rows={rows} />} />
-            <Route
-              path="/word/:id"
-              element={
-                <Detail
-                  rows={rows}
-                  history={history}
-                  queue={uid ? write : undefined}
-                />
-              }
-            />
-            <Route
-              path="/review"
-              element={
-                uid ? (
-                  <Review
-                    key={uid}
+      <main className={study ? "study" : undefined}>
+        {pending && <p>Đang chờ đồng bộ…</p>}
+        {error && <p role="alert">{error}</p>}
+        {book.error && <p role="alert">{book.error}</p>}
+        {home ? (
+          <div className="lookupHero">
+            <img src="/characters/pet/happy.webp" alt="" />
+            <div>
+              <h1>
+                Tra từ <em>tiếng Anh</em>
+              </h1>
+              <Search rows={rows} />
+            </div>
+          </div>
+        ) : (
+          study && <Search rows={rows} />
+        )}
+        {!!rows.length && (
+          <Suspense fallback="Đang tải…">
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <>
+                    <div className="shortcuts">
+                      <Link to="/episodes">
+                        <img src="/backgrounds/nhom.webp" alt="" />
+                        <span>
+                          Học theo tập<strong>Chuyện trong ngõ</strong>
+                        </span>
+                        <ArrowUpRight />
+                      </Link>
+                      <Link to="/games">
+                        <img src="/characters/giap/happy.webp" alt="" />
+                        <span>
+                          Luyện từ<strong>Phòng chơi</strong>
+                        </span>
+                        <ArrowUpRight />
+                      </Link>
+                    </div>
+                    <h2 className="wordHeading">Từ gợi ý</h2>
+                    <div className="grid">
+                      {rows
+                        .filter((r) => !r.compact && !r.functionWord)
+                        .slice(0, 9)
+                        .map((r) => (
+                          <Link key={r.id} to={"/word/" + r.id}>
+                            <strong>
+                              {r.text} <small lang="en">{r.us}</small>
+                            </strong>
+                            {r.meaning}
+                          </Link>
+                        ))}
+                    </div>
+                  </>
+                }
+              />
+              <Route path="/library" element={<Library rows={rows} />} />
+              <Route
+                path="/word/:id"
+                element={
+                  <Detail
                     rows={rows}
                     history={history}
-                    write={write}
+                    queue={uid ? write : undefined}
                   />
-                ) : (
-                  <p>
-                    {configured
-                      ? "Đăng nhập Google để ôn và lưu tiến độ."
-                      : "Cần cấu hình Firebase để đăng nhập và ôn thử."}
-                  </p>
-                )
-              }
-            />
-            <Route
-              path="/episodes"
-              element={<Episodes rows={rows} book={book} />}
-            />
-            <Route
-              path="/episode/:id"
-              element={<Episodes rows={rows} book={book} />}
-            />
-            <Route path="/games" element={<Games rows={rows} book={book} />} />
-          </Routes>
-        </Suspense>
-      )}
-    </main>
+                }
+              />
+              <Route
+                path="/review"
+                element={
+                  uid ? (
+                    <Review
+                      key={uid}
+                      rows={rows}
+                      history={history}
+                      write={write}
+                    />
+                  ) : (
+                    <div className="reviewStart">
+                      <img src="/characters/linh/happy.webp" alt="" />
+                      <div>
+                        <h1>Ôn tập</h1>
+                        <p>
+                          {configured
+                            ? "Gõ lại 10 từ theo nghĩa tiếng Việt. Đăng nhập để lưu tiến độ và ôn đúng lịch."
+                            : "Cần cấu hình Firebase để đăng nhập và ôn thử."}
+                        </p>
+                        {account}
+                        <Link to="/games">
+                          Chơi thử không cần đăng nhập{" "}
+                          <ArrowUpRight size={18} />
+                        </Link>
+                      </div>
+                    </div>
+                  )
+                }
+              />
+              <Route
+                path="/episodes"
+                element={<Episodes rows={rows} book={book} />}
+              />
+              <Route
+                path="/episode/:id"
+                element={<Episodes rows={rows} book={book} />}
+              />
+              <Route
+                path="/games"
+                element={<Games rows={rows} book={book} />}
+              />
+            </Routes>
+          </Suspense>
+        )}
+      </main>
+    </>
   );
 }
 createRoot(document.getElementById("root")!).render(

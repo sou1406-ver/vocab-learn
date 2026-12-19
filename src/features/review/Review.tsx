@@ -48,29 +48,36 @@ export function Review({
   const card = cards[0];
   if (!card)
     return (
-      <section>
-        <h1>Ôn thử 10 nghĩa</h1>
-        <p>{message}</p>
-        <button
-          disabled={message === "Đang tải…"}
-          onClick={async () => {
-            status("Đang tải…");
-            try {
-              const picked = await deck(rows, history);
-              set(picked);
-              status(
-                picked.length
-                  ? "Đã hoàn thành lượt ôn."
-                  : "Không có nghĩa phù hợp.",
-              );
-            } catch {
-              status("Không tải được lô từ. Thử lại khi có mạng.");
-            }
-          }}
-        >
-          Bắt đầu
-        </button>
-      </section>
+      <div className="reviewStart">
+        <img src="/characters/linh/happy.webp" alt="" />
+        <div>
+          <h1>Ôn tập</h1>
+          <p>
+            Gõ từ tiếng Anh cho 10 nghĩa tiếng Việt. Các từ đến hạn được ưu tiên
+            trước.
+          </p>
+          <p>{message}</p>
+          <button
+            disabled={message === "Đang tải…"}
+            onClick={async () => {
+              status("Đang tải…");
+              try {
+                const picked = await deck(rows, history);
+                set(picked);
+                status(
+                  picked.length
+                    ? "Đã hoàn thành lượt ôn."
+                    : "Không có nghĩa phù hợp.",
+                );
+              } catch {
+                status("Không tải được lô từ. Thử lại khi có mạng.");
+              }
+            }}
+          >
+            Bắt đầu
+          </button>
+        </div>
+      </div>
     );
   const { word, sense } = card;
   const answer = word.text;
@@ -79,7 +86,7 @@ export function Review({
     /\p{L}/u.test(c) && !hints.includes(i) && !shown[i]?.trim() ? [i] : [],
   );
   return (
-    <article>
+    <article className="reviewCard">
       <small>Tự nhớ · Còn {cards.length} nghĩa</small>
       <h2>
         {sense.meaningVi} ({sense.pos})

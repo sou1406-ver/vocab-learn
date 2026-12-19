@@ -9,7 +9,7 @@ export function Library({ rows }: { rows: Row[] }) {
   return (
     <>
       <h1>Thư viện</h1>
-      <label>
+      <label className="rootSwitch">
         <input
           type="checkbox"
           checked={roots}
@@ -26,9 +26,10 @@ export function Library({ rows }: { rows: Row[] }) {
       <div className="grid">
         {rows
           .filter((r) => r.functionWord && !r.compact)
+          .sort((a, b) => a.text.localeCompare(b.text, "en"))
           .map((r) => (
             <Link key={r.id} to={"/word/" + r.id}>
-              {r.text} · {r.meaning}
+              <strong>{r.text}</strong> {r.meaning}
             </Link>
           ))}
       </div>
@@ -75,7 +76,7 @@ export function Meaning({
       {!short && <p>{s.definitionEn}</p>}
       {s.examples?.slice(0, short ? 1 : undefined).map((x) => (
         <blockquote key={x.en}>
-          {x.en}
+          <strong lang="en">{x.en}</strong>
           <br />
           {x.vi}
         </blockquote>
@@ -125,7 +126,7 @@ function Article({ row, rows, history, queue }: Props & { row: Row }) {
   if (!entry) return <p>Đang tải…</p>;
   const { word: w, senses } = entry;
   return (
-    <article>
+    <article className="entry">
       <h2>
         {w.text} <small>{w.ipa?.us}</small> <Pronounce word={w} />
       </h2>

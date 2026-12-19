@@ -21,40 +21,13 @@ main:has(.episode) {
     400 16px/1.55 "Be Vietnam Pro",
     sans-serif;
 }
-main:has(.episode) > .search,
-main:has(.player) > header {
-  display: none;
-}
 main:has(.episode) > p {
   margin: 0;
   padding: 8px 4%;
   background: var(--gold);
   color: var(--coal);
 }
-main:has(.shelf) > header {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 10px 4%;
-  gap: 18px;
-  font-size: 14px;
-  font-weight: 700;
-}
-main:has(.shelf) header a {
-  color: var(--paper);
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-}
-main:has(.shelf) header a:first-child {
-  width: auto;
-  font-weight: 900;
-  font-style: italic;
-  letter-spacing: -0.04em;
-}
-main:has(.shelf) header a[href="/episodes"] {
-  color: var(--gold);
-}
-main:has(.shelf) header button,
+
 .episode button:not(.token) {
   display: inline-flex;
   align-items: center;
@@ -971,22 +944,6 @@ main:has(.shelf) header button,
   }
 }
 @media (max-width: 620px) {
-  main:has(.shelf) > header {
-    padding: 8px 4%;
-    gap: 12px;
-    font-size: 13px;
-  }
-  main:has(.shelf) header a[href="/episodes"] {
-    display: none;
-  }
-  main:has(.shelf) header a:first-child {
-    font-size: 16px;
-  }
-  main:has(.shelf) header button {
-    font-size: 12px;
-    padding: 8px;
-    margin: 0;
-  }
   .collection:not(.expanded) {
     flex: 1;
     gap: 3px;
@@ -1091,14 +1048,7 @@ main:has(.shelf) header button,
     display: none;
   }
 }
-@media (max-width: 420px) {
-  main:has(.shelf) > header {
-    gap: 10px;
-  }
-  main:has(.shelf) header a[href="/library"] {
-    display: none;
-  }
-}
+
 @media (max-width: 380px) {
   .collectionBar {
     padding-inline: 10px;
@@ -1177,10 +1127,5 @@ main:has(.shelf) header button,
 @media (prefers-reduced-motion: reduce) {
   .portrait.speaking {
     animation: none;
-  }
-}
-@media (max-width: 520px) {
-  main:has(.shelf) header a[href="/review"] {
-    display: none;
   }
 }

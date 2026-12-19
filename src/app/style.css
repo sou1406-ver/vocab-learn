@@ -1,13 +1,5 @@
 :root {
-  --line: #d7dad7;
   --surface: white;
-  --ink: #242823;
-  --green: #276246;
-  --muted: #666;
-  --soft-green: #edf5ef;
-  font: 17px/1.55 system-ui;
-  color: var(--ink);
-  background: #f7f8f6;
 }
 * {
   box-sizing: border-box;
@@ -17,20 +9,13 @@ main {
   margin: auto;
   padding: 2vw 3vw 10vh;
 }
-header,
-.grid {
+header {
   display: flex;
   align-items: center;
   gap: 1rem;
   flex-wrap: wrap;
 }
-header {
-  margin-bottom: 2rem;
-}
-header a:first-child {
-  margin-right: auto;
-  font-size: 1.25rem;
-}
+
 a {
   color: var(--green);
   text-decoration: none;
@@ -113,15 +98,10 @@ details {
   color: #962b23;
 }
 @media (max-width: 520px) {
-  header {
-    gap: 0.6rem;
-  }
   h1 {
     font-size: 1.6rem;
   }
-  header a:first-child {
-    width: 100%;
-  }
+
   .letter-slots .letter-slot {
     width: 24px;
     font-size: 18px;

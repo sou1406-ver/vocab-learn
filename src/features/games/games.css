@@ -7,10 +7,6 @@ body:has(.arcade) {
 main:has(.arcade) {
   padding: 0;
 }
-main:has(.arcade) > header,
-main:has(.arcade) > .search {
-  display: none;
-}
 .arcade {
   font:
     400 16px/1.5 "Be Vietnam Pro",
@@ -121,6 +117,9 @@ main:has(.arcade) > .search {
 .mode img {
   position: absolute;
   width: 36%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
   bottom: 0;
   left: -4%;
   pointer-events: none;
@@ -405,4 +404,36 @@ main:has(.arcade) > .search {
   text-align: center;
   font-weight: 700;
   margin-bottom: 8px;
+}
+
+@media (min-width: 800px) {
+  main:has(.arcade .mode) {
+    max-width: 1100px;
+  }
+  .arcade:has(.mode) {
+    display: grid;
+    max-width: none;
+    padding: 12px 4% 50px;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .arcade:has(.mode) h1 {
+    margin-bottom: 12px;
+  }
+  .arcade:has(.mode) .sources {
+    align-self: center;
+  }
+  .arcade:has(.mode) p:not(.message) {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .arcade .mode {
+    margin: 0;
+    min-height: 154px;
+  }
+  .arcade:has(.mode) .message {
+    align-self: center;
+    text-align: left;
+    padding: 0 30px;
+  }
 }

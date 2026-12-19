@@ -164,13 +164,15 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
       : eligibleCards;
   return (
     <section className="arcade">
-      <nav>
-        <Link to={mode && open ? back : "/episodes"}>
-          <ArrowLeft />
-          {mode && open ? "Đổi trò" : "Tập học"}
-        </Link>
-        <Link to="/">Vocab Learn</Link>
-      </nav>
+      {mode && (
+        <nav>
+          <Link to={mode && open ? back : "/episodes"}>
+            <ArrowLeft />
+            {mode && open ? "Đổi trò" : "Tập học"}
+          </Link>
+          <Link to="/">Vocab Learn</Link>
+        </nav>
+      )}
       {error ? (
         <p>Không tải được từ. Kiểm tra mạng rồi tải lại nhé.</p>
       ) : !list.length || !book.runs ? (
