@@ -30,6 +30,7 @@ import "@fontsource/be-vietnam-pro/700.css";
 import "@fontsource/be-vietnam-pro/900.css";
 import "./style.css";
 import "./shell.css";
+import "./desktop.css";
 import "../lib/slots.css";
 import { useBook } from "../features/episode/storage";
 const Episodes = lazy(() => import("../features/episode/Episodes"));
@@ -68,7 +69,31 @@ function Search({ rows }: { rows: Row[] }) {
         .slice(0, 12)
     : [];
   return (
-    <div className="search">
+    <div
+      className="search"
+      onKeyDown={(e) => {
+        if (e.nativeEvent.isComposing) return;
+        if (e.key === "Escape") {
+          set("");
+          input.current?.focus();
+          return;
+        }
+        if (!matches.length || !["ArrowDown", "ArrowUp"].includes(e.key))
+          return;
+        e.preventDefault();
+        const links = Array.from(e.currentTarget.querySelectorAll("a"));
+        const current = links.indexOf(
+          document.activeElement as HTMLAnchorElement,
+        );
+        const next =
+          current < 0
+            ? e.key === "ArrowDown"
+              ? 0
+              : links.length - 1
+            : current + (e.key === "ArrowDown" ? 1 : -1);
+        (links[next] ?? input.current)?.focus();
+      }}
+    >
       <div className="lookup">
         <Magnifier aria-hidden="true" />
         <input
@@ -82,7 +107,6 @@ function Search({ rows }: { rows: Row[] }) {
           value={query}
           onChange={(e) => set(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Escape") set("");
             if (
               e.key === "Enter" &&
               matches.length &&

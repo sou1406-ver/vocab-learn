@@ -8,15 +8,17 @@ export function Library({ rows }: { rows: Row[] }) {
   const [roots, toggle] = useState(false);
   return (
     <>
-      <h1>Thư viện</h1>
-      <label className="rootSwitch">
-        <input
-          type="checkbox"
-          checked={roots}
-          onChange={() => toggle(!roots)}
-        />{" "}
-        Xem cấu tạo từ
-      </label>
+      <div className="libraryTools">
+        <h1>Thư viện</h1>
+        <label className="rootSwitch">
+          <input
+            type="checkbox"
+            checked={roots}
+            onChange={() => toggle(!roots)}
+          />{" "}
+          Xem cấu tạo từ
+        </label>
+      </div>{" "}
       {roots && (
         <Suspense fallback="Đang tải…">
           <Roots />
@@ -127,55 +129,59 @@ function Article({ row, rows, history, queue }: Props & { row: Row }) {
   const { word: w, senses } = entry;
   return (
     <article className="entry">
-      <h2>
-        {w.text} <small>{w.ipa?.us}</small> <Pronounce word={w} />
-      </h2>
-      <p>
-        {w.ipa?.uk && "Anh Anh " + w.ipa.uk} {w.forms?.join(" · ")}
-      </p>
-      {senses.map((s) => (
-        <section key={s.id}>
-          <Meaning sense={s} />
-          {queue && eligible(w, s, history) && !history[s.id] && (
-            <button onClick={() => queue(encounter(s.id))}>
-              Thêm vào hàng chờ
-            </button>
-          )}
-          {history[s.id]?.state === "seen" && <small>Trong hàng chờ</small>}
-        </section>
-      ))}
-      {!!w.family?.length && (
-        <>
-          <h3>Họ từ</h3>
-          {w.family.map((f, i) => {
-            const child = f.compact && rows.find((r) => r.id === f.wordId);
-            const unlocked = ["learning", "stable"].includes(
-              history[w.senseIds[0]]?.state ?? "",
-            );
-            return (
-              <div key={i}>
-                {child ? (
-                  <>
-                    <button
-                      disabled={!unlocked}
-                      onClick={() => show(open === child.id ? "" : child.id)}
-                    >
-                      {child.text} {unlocked ? "▾" : "· Học nghĩa đầu để mở"}
-                    </button>
-                    {open === child.id && unlocked && (
-                      <Article {...{ rows, history, queue }} row={child} />
-                    )}
-                  </>
-                ) : (
-                  <p>
-                    {f.text} ({f.pos}) · {f.meaning}
-                  </p>
-                )}
-              </div>
-            );
-          })}
-        </>
-      )}
+      <div className="wordTitle">
+        <h2>
+          {w.text} <small>{w.ipa?.us}</small> <Pronounce word={w} />
+        </h2>
+        <p>
+          {w.ipa?.uk && "Anh Anh " + w.ipa.uk} {w.forms?.join(" · ")}
+        </p>
+      </div>
+      <div className="definitions">
+        {senses.map((s) => (
+          <section key={s.id}>
+            <Meaning sense={s} />
+            {queue && eligible(w, s, history) && !history[s.id] && (
+              <button onClick={() => queue(encounter(s.id))}>
+                Thêm vào hàng chờ
+              </button>
+            )}
+            {history[s.id]?.state === "seen" && <small>Trong hàng chờ</small>}
+          </section>
+        ))}
+        {!!w.family?.length && (
+          <>
+            <h3>Họ từ</h3>
+            {w.family.map((f, i) => {
+              const child = f.compact && rows.find((r) => r.id === f.wordId);
+              const unlocked = ["learning", "stable"].includes(
+                history[w.senseIds[0]]?.state ?? "",
+              );
+              return (
+                <div key={i}>
+                  {child ? (
+                    <>
+                      <button
+                        disabled={!unlocked}
+                        onClick={() => show(open === child.id ? "" : child.id)}
+                      >
+                        {child.text} {unlocked ? "▾" : "· Học nghĩa đầu để mở"}
+                      </button>
+                      {open === child.id && unlocked && (
+                        <Article {...{ rows, history, queue }} row={child} />
+                      )}
+                    </>
+                  ) : (
+                    <p>
+                      {f.text} ({f.pos}) · {f.meaning}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </>
+        )}
+      </div>
     </article>
   );
 }

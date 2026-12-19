@@ -1,0 +1,274 @@
+@media (min-width: 961px) {
+  #root:not(:has(.player, .arcade > nav)) {
+    display: grid;
+    grid-template-columns: clamp(208px, 17vw, 258px) minmax(0, 1fr);
+    min-height: 100dvh;
+  }
+  .siteBar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100dvh;
+    overflow-y: auto;
+    margin: 0;
+    padding: clamp(22px, 3vw, 48px) 16px 24px;
+    background: #201e25;
+    border-right: 1px solid #39353e;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: clamp(25px, 7vh, 80px);
+  }
+  .siteBar .brand {
+    font-size: clamp(19px, 1.5vw, 24px);
+    gap: 11px;
+  }
+  .siteBar nav {
+    display: grid;
+    gap: 10px;
+    justify-content: stretch;
+  }
+  .siteBar nav a {
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 13px 22px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .siteBar nav a[aria-current] {
+    background: var(--red);
+    color: var(--paper);
+    clip-path: polygon(0 5%, 100% 0, 94% 100%, 0 95%);
+    font-weight: 900;
+  }
+  .siteBar nav a:focus-visible {
+    outline-offset: -4px;
+  }
+  .siteBar .account {
+    margin-top: auto;
+    padding-inline: 6px;
+    flex-shrink: 0;
+  }
+  #root > main.study,
+  #root > main:has(.arcade .mode),
+  #root > main:has(.shelf) {
+    width: 100%;
+    max-width: 1340px;
+    margin: 0 auto;
+    min-width: 0;
+    padding: clamp(28px, 3.3vw, 60px) clamp(26px, 3.4vw, 64px) 60px;
+  }
+  .study:has(.lookupHero) {
+    display: grid;
+    grid-template-columns: minmax(0, 2.15fr) minmax(224px, 1fr);
+    align-content: start;
+    gap: 0 clamp(18px, 2vw, 32px);
+  }
+  .study:has(.lookupHero) > p {
+    grid-column: 1/-1;
+  }
+  .lookupHero,
+  .wordHeading,
+  .study:has(.lookupHero) .grid {
+    grid-column: 1;
+  }
+  .lookupHero {
+    margin: 0;
+    padding: clamp(24px, 2.6vw, 44px) 5%;
+    align-self: start;
+  }
+  .lookupHero h1 {
+    font-size: clamp(42px, 4.3vw, 76px);
+    line-height: 1.03;
+    margin-bottom: 30px;
+  }
+  .lookupHero em {
+    display: block;
+  }
+  .lookupHero > div {
+    width: 100%;
+  }
+  .lookupHero > img {
+    height: 78%;
+    bottom: 22%;
+    max-width: 45%;
+    right: 1%;
+  }
+  .lookupHero:after {
+    clip-path: polygon(70% 0, 100% 0, 100% 100%, 48% 100%);
+  }
+  .lookupHero .lookup {
+    padding-inline: 20px;
+  }
+  .lookupHero input[type="search"] {
+    font-size: 18px;
+  }
+  .shortcuts {
+    grid-column: 2;
+    grid-row: span 3;
+    grid-template-columns: 1fr;
+    align-self: start;
+    align-content: start;
+    gap: 24px;
+  }
+  .shortcuts a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0;
+    position: relative;
+  }
+  .shortcuts img {
+    grid-column: 1/-1;
+    clip-path: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.55;
+  }
+  .shortcuts a:last-child img {
+    object-fit: contain;
+    object-position: center bottom;
+    background: linear-gradient(120deg, #9879ef 60%, #b39cf6 60%);
+  }
+  .shortcuts span {
+    padding: 16px 0 20px 18px;
+  }
+  .shortcuts strong {
+    margin-top: 4px;
+    font-size: clamp(18px, 1.48vw, 25px);
+  }
+  .shortcuts svg {
+    margin-right: 14px;
+  }
+  .shortcuts a:hover {
+    text-decoration: none;
+  }
+  .shortcuts a:is(:hover, :focus-visible) svg {
+    transform: translate(3px, -3px);
+  }
+  .study .grid a {
+    padding: 18px;
+  }
+  .study .grid strong {
+    font-size: 21px;
+  }
+  .study .grid a:is(:hover, :focus-visible) {
+    box-shadow: inset 4px 0 var(--gold);
+  }
+  .study .grid a:focus-visible {
+    outline-offset: -3px;
+  }
+  .study:has(.lookupHero) .grid small {
+    display: block;
+    margin-bottom: 5px;
+  }
+  .study > .entry {
+    display: grid;
+    grid-template-columns: minmax(200px, 30%) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(24px, 3vw, 60px);
+    padding: clamp(24px, 3vw, 48px);
+    max-width: none;
+  }
+  .entry > .wordTitle h2 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .entry > .wordTitle h2 button {
+    margin: 6px 0;
+  }
+  .study > .entry > .wordTitle {
+    position: sticky;
+    top: 32px;
+  }
+  .study > .entry > .definitions {
+    padding-left: clamp(20px, 3vw, 54px);
+    border-left: 2px dashed var(--line);
+  }
+  .study > .entry > .definitions > section:first-child {
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+  .definitions > section:first-child > h3 {
+    margin-top: 0;
+  }
+  .definitions h3 {
+    font-size: 23px;
+  }
+  .definitions blockquote {
+    line-height: 1.85;
+  }
+  .libraryTools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .study:has(.libraryTools) .grid {
+    grid-template-columns: repeat(auto-fit, minmax(218px, 1fr));
+  }
+  .study:has(.libraryTools) section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+    align-items: start;
+  }
+  .study:has(.libraryTools) section h2 {
+    grid-column: 1/-1;
+  }
+  .study .reviewStart {
+    padding: clamp(28px, 4vw, 78px) 6% 0;
+    gap: 8%;
+    background: linear-gradient(115deg, #cd1238 34%, #28252f 34%);
+  }
+  .study .reviewStart img {
+    margin: 0;
+    max-height: 520px;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+  .study .reviewStart > div {
+    padding-bottom: 48px;
+    font-size: 18px;
+  }
+  .study .reviewStart h1 {
+    margin-top: 0;
+  }
+  .study .reviewCard {
+    max-width: 960px;
+    margin-top: 32px;
+  }
+  #root .shelf {
+    padding: 0;
+    min-height: min(78dvh, 860px);
+  }
+  #root .shelf .cover h1 {
+    font-size: clamp(38px, 4vw, 64px);
+  }
+  #root .arcade:has(.mode) {
+    padding: 0;
+    gap: 22px;
+  }
+  #root .arcade .mode {
+    min-height: clamp(156px, 13vw, 210px);
+    font-size: clamp(14px, 1.04vw, 17px);
+  }
+  #root .arcade .mode h2 {
+    font-size: clamp(22px, 1.9vw, 32px);
+  }
+}
+@media (min-width: 961px) and (max-width: 1180px) {
+  .study:has(.lookupHero) .grid a {
+    padding: 12px;
+  }
+  .study:has(.lookupHero) .grid strong {
+    font-size: 18px;
+  }
+  #root .arcade:has(.mode) {
+    gap: 12px;
+  }
+  #root .arcade .mode {
+    grid-template-columns: 27% 1fr 18px;
+  }
+}

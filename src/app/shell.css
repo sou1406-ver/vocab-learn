@@ -108,6 +108,7 @@ body {
   font-size: clamp(30px, 4vw, 44px);
 }
 .study > h1,
+.libraryTools h1,
 .reviewStart h1 {
   background: var(--red);
   width: fit-content;
