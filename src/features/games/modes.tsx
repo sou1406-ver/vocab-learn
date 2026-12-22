@@ -395,9 +395,9 @@ export const modes: Mode[] = [
     pic: "giap",
     size: 4,
     label: "Chơi tới khi đầy",
-    tip: "Khối từ rơi. Xếp mỗi hàng thành một câu thì hàng nổ, xếp sai thì thành đá.",
+    tip: "Xếp khối ăn hàng như Tetris thật, nhưng phải chọn đúng từ tiếp theo của câu mới có khối.",
     Game: Tetris,
-    pool: phrases(3, 5),
+    pool: phrases(3, 7),
   },
   {
     id: "beat",

@@ -106,6 +106,9 @@ export function useRun({
         news: { right: false, text: text ?? card.text + " · " + card.meaning },
       }));
     },
+    /** Points for play that no word stands behind. */
+    bonus: (worth: number) =>
+      set((t) => ({ ...t, score: t.score + worth * times(t.combo) })),
     tell: (text: string, right = true) =>
       set((t) => ({ ...t, news: { right, text } })),
   };

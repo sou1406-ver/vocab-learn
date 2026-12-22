@@ -7,13 +7,13 @@
   background: #34323d;
   color: inherit;
 }
-.arcade :is(.air, .holes, .bins, .tiles, .well b, .stageLight).right,
-.arcade :is(.air, .holes, .bins, .tiles, .well, .stageLight) .right {
+.arcade :is(.air, .holes, .bins, .tiles, .stageLight).right,
+.arcade :is(.air, .holes, .bins, .tiles, .stageLight) .right {
   background: #246147;
   color: #fffaf0;
   opacity: 1;
 }
-.arcade :is(.holes, .bins, .tiles, .well, .stageLight) .wrong {
+.arcade :is(.holes, .bins, .tiles, .stageLight) .wrong {
   background: #ac1231;
   color: #fffaf0;
   opacity: 1;
@@ -281,56 +281,6 @@
   }
 }
 /* Tetris */
-.well {
-  position: relative;
-  display: flex;
-  height: clamp(230px, 40svh, 420px);
-  margin-bottom: 12px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: #100f14;
-  container-type: size;
-}
-.arcade .well > button {
-  align-items: flex-end;
-  height: 100%;
-  padding: 0 3px 6px;
-  border-radius: 0;
-  border-right: 1px dashed #45424f;
-  background: none;
-}
-.arcade .well > button.aim {
-  background: #ffda501f;
-}
-.arcade .well > button:enabled:active {
-  transform: none;
-}
-.well b,
-.well > strong {
-  display: grid;
-  box-sizing: border-box;
-  place-items: center;
-  width: 100%;
-  height: 52px;
-  border-radius: 6px;
-  background: #34323d;
-  font-size: clamp(12px, 3.6cqw, 24px);
-  overflow-wrap: anywhere;
-  line-height: 1.15;
-}
-.well > strong {
-  position: absolute;
-  top: 0;
-  border: 3px solid #100f14;
-  background: var(--gold);
-  color: #16151a;
-  pointer-events: none;
-  animation: sink 7s linear both;
-  transition: left 0.12s;
-}
-.well.landed > strong {
-  animation: none;
-}
 @keyframes sink {
   to {
     transform: translateY(calc(100cqh - 110px));
