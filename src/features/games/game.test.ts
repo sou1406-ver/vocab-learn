@@ -166,7 +166,7 @@ it("furnishes a room with every wanted object from the dictionary", () => {
     batch: 0,
   }));
   const pool = roomCards(rows);
-  expect(pool).toHaveLength(Object.keys(objects).length);
+  expect(pool).toHaveLength(objects.length);
   const things = furnish(pool.slice(0, 6));
   expect(new Set(things).size).toBe(spots.length);
   for (const c of pool.slice(0, 6)) expect(things).toContain(c.text);

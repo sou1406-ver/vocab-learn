@@ -1040,9 +1040,10 @@ main:has(.arcade) {
   overflow: hidden;
   border-radius: 10px;
 }
-.room > svg {
+.room > img {
   display: block;
   width: 100%;
+  height: auto;
 }
 .arcade .room > button {
   position: absolute;
@@ -1054,13 +1055,10 @@ main:has(.arcade) {
   background: none;
   translate: -50% -100%;
 }
-.room > button svg {
-  width: 86%;
-  height: 86%;
-  stroke: #17151b;
-  stroke-width: 1.7;
-  filter: drop-shadow(0 0 1px #fffaf0) drop-shadow(0 0 1px #fffaf0)
-    drop-shadow(0 2px 0 #0006);
+.room > button img {
+  width: 94%;
+  height: 94%;
+  object-fit: contain;
 }
 .arcade .room > .right {
   background: #fffaf0;

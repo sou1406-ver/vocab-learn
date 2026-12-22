@@ -43,7 +43,8 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: /\/(characters|backgrounds|games)\/.*\.(png|webp)$/,
+            urlPattern:
+              /\/(characters|backgrounds|games|objects|memories|poses)\/.*\.(png|webp)$/,
             handler: "StaleWhileRevalidate",
             options: { cacheName: "episode-art" },
           },
