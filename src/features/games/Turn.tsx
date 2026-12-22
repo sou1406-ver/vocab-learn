@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { Flame } from "lucide-react";
 import type { Card } from "./game";
 type Mark = boolean | undefined;
 export function Dots({ marks, current }: { marks: Mark[]; current?: number }) {
@@ -21,6 +22,10 @@ export function Dots({ marks, current }: { marks: Mark[]; current?: number }) {
     </div>
   );
 }
+export function streak(marks: Mark[]) {
+  const played = marks.filter((m) => m !== undefined);
+  return played.length - 1 - played.lastIndexOf(false);
+}
 export function Hud({
   label = "Lượt",
   cards,
@@ -36,6 +41,10 @@ export function Hud({
   result: Mark;
   children?: ReactNode;
 }) {
+  const marks = cards.map((c, i) =>
+    i < index ? !missed.includes(c) : i === index ? result : undefined,
+  );
+  const combo = streak(marks);
   return (
     <>
       <div className="gameHud">
@@ -43,14 +52,15 @@ export function Hud({
           {label} {index + 1} / {cards.length}
         </strong>
         <span>{100 * (index - missed.length + Number(!!result))} điểm</span>
+        {combo > 1 && (
+          <b className="combo">
+            <Flame aria-hidden="true" />
+            Combo {combo}
+          </b>
+        )}
         {children}
       </div>
-      <Dots
-        current={index}
-        marks={cards.map((c, i) =>
-          i < index ? !missed.includes(c) : i === index ? result : undefined,
-        )}
-      />
+      <Dots current={index} marks={marks} />
     </>
   );
 }

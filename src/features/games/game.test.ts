@@ -138,3 +138,46 @@ it("prevents wrapping across rows and accepts straight diagonals", () => {
   expect(path(1, 13)).toEqual([1, 7, 13]);
   expect(path(1, 9)).toEqual([]);
 });
+import { flights } from "./fly/deal";
+import { furnish, objects, roomCards, spots } from "./room/objects";
+import { better } from "./best";
+import { streak } from "./Turn";
+import { deal } from "./game";
+it.each([1, 2, 3])("flies one heard word per line in episode %i", (i) => {
+  const e = episode(i);
+  const deck = dialogueCards(e, playable(e, dict, {})).slice(0, 5);
+  flights(deck).forEach((options, n) => {
+    const heard = dialogue(deck[n])
+      .toLowerCase()
+      .split(/[^a-z']+/);
+    expect(options.length).toBeGreaterThanOrEqual(3);
+    expect(
+      options.filter((c) => heard.includes(c.cue!.form.toLowerCase())),
+    ).toEqual([deck[n]]);
+  });
+});
+it("furnishes a room with every wanted object from the dictionary", () => {
+  const rows = d.words.map((w) => ({
+    id: w.id,
+    text: w.text,
+    pos: "n",
+    meaning: "",
+    batch: 0,
+  }));
+  const pool = roomCards(rows);
+  expect(pool).toHaveLength(Object.keys(objects).length);
+  const things = furnish(pool.slice(0, 6));
+  expect(new Set(things).size).toBe(spots.length);
+  for (const c of pool.slice(0, 6)) expect(things).toContain(c.text);
+});
+it("deals due words first", () => {
+  const pool = cards.map((c, i) => ({ ...c, due: i > 7 }));
+  expect(deal(pool, 4).filter((c) => c.due)).toHaveLength(2);
+});
+it("tracks streaks and personal bests", () => {
+  expect(streak([true, false, true, true, undefined])).toBe(2);
+  expect(streak([undefined])).toBe(0);
+  expect(better(0, undefined, false)).toBe(false);
+  expect(better(300, 200, false)).toBe(true);
+  expect(better(6, 5, true)).toBe(false);
+});

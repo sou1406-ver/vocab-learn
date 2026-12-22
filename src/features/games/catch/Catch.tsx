@@ -1,7 +1,7 @@
 import { useReaction } from "../reaction";
 import { Hud, TurnEnd } from "../Turn";
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
-import { Pause, Play, Timer, TimerOff } from "lucide-react";
+import { ClockButtons, useClock } from "../clock";
 import { questions, type Card, type RoundProps } from "../game";
 import type { FieldState } from "./phaserField";
 export default function Catch({ cards, finish }: RoundProps) {
@@ -9,12 +9,8 @@ export default function Catch({ cards, finish }: RoundProps) {
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState<number | null>(null);
   const [missed, setMissed] = useState<Card[]>([]);
-  const [paused, pause] = useState(false);
-  const [slow, relax] = useState(
-    () =>
-      localStorage.getItem("muc.calm") === "true" ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  const clock = useClock();
+  const { paused, pause, slow } = clock;
   const [loaded, ready] = useState(false);
   const [failure, fail] = useState(false);
   const field = useRef<HTMLDivElement>(null);
@@ -53,14 +49,9 @@ export default function Catch({ cards, finish }: RoundProps) {
       .catch(() => {
         if (!closed) fail(true);
       });
-    function visibility() {
-      if (document.hidden) pause(true);
-    }
-    document.addEventListener("visibilitychange", visibility);
     return () => {
       closed = true;
       cleanup?.();
-      document.removeEventListener("visibilitychange", visibility);
     };
   }, []);
   useEffect(() => {
@@ -97,24 +88,11 @@ export default function Catch({ cards, finish }: RoundProps) {
         missed={missed}
         result={choice === null ? undefined : choice === correct}
       >
-        <button
+        <ClockButtons
+          clock={clock}
+          label="8,5 giây"
           disabled={choice !== null}
-          aria-pressed={slow}
-          onClick={() => {
-            localStorage.setItem("muc.calm", String(!slow));
-            relax(!slow);
-          }}
-        >
-          {slow ? <TimerOff /> : <Timer />}
-          {slow ? "Tắt giờ" : "8,5 giây"}
-        </button>
-        <button
-          aria-label={paused ? "Chơi tiếp" : "Tạm dừng"}
-          disabled={choice !== null}
-          onClick={() => pause(!paused)}
-        >
-          {paused ? <Play /> : <Pause />}
-        </button>
+        />
       </Hud>
       <h2>{answer.meaning}</h2>
       <div className="alley">

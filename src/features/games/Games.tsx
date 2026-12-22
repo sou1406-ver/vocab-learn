@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, LockKeyhole, Volume2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  LockKeyhole,
+  Trophy,
+  Volume2,
+} from "lucide-react";
 import type { Row } from "../../data/load";
 import { json, loadEpisode, type Content } from "../episode/content";
 import { unlocked, type Listing } from "../episode/engine";
 import type { Book } from "../episode/storage";
 import {
   dialogueCards,
+  deal,
   playable,
-  shuffle,
   speak,
   points,
   type Card,
@@ -24,11 +30,61 @@ import Catch from "./catch/Catch";
 import Memory from "./memory/Memory";
 import Listen from "./listen/Listen";
 import Spell from "./spell/Spell";
+import Fly from "./fly/Fly";
+import Rain from "./rain/Rain";
+import Room from "./room/Room";
+import { roomCards } from "./room/objects";
+import { bests, record } from "./best";
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/700.css";
 import "@fontsource/be-vietnam-pro/900.css";
 import "./games.css";
 const modes = [
+  {
+    id: "cloze",
+    name: "Hồi tưởng",
+    pic: "phuc",
+    size: 5,
+    label: "5 câu",
+    tip: "Nghe lại lời thoại, gõ từ còn thiếu trước khi hết giờ.",
+    Game: Cloze,
+  },
+  {
+    id: "fly",
+    name: "Nghe bắt từ",
+    pic: "hien",
+    size: 5,
+    label: "5 lượt",
+    tip: "Nghe câu thoại, bắt đúng từ trước khi thẻ bay mất.",
+    Game: Fly,
+  },
+  {
+    id: "rain",
+    name: "Mưa chữ",
+    pic: "pet",
+    size: 8,
+    label: "8 từ",
+    tip: "Nghĩa rơi xuống, gõ từ tiếng Anh trước khi chạm đáy.",
+    Game: Rain,
+  },
+  {
+    id: "sentence",
+    name: "Ráp câu thoại",
+    pic: "linh",
+    size: 4,
+    label: "4 câu",
+    tip: "Ghép các từ theo đúng thứ tự trong lời thoại gốc.",
+    Game: Sentence,
+  },
+  {
+    id: "room",
+    name: "Truy tìm",
+    pic: "linh",
+    size: 6,
+    label: "6 đồ vật",
+    tip: "Nghe câu hỏi, tìm đúng đồ vật trong căn phòng bừa bộn.",
+    Game: Room,
+  },
   {
     id: "catch",
     name: "Mực hứng từ",
@@ -66,24 +122,6 @@ const modes = [
     Game: Listen,
   },
   {
-    id: "cloze",
-    name: "Thoại mất chữ",
-    pic: "phuc",
-    size: 5,
-    label: "5 câu",
-    tip: "Đọc bản dịch, gõ từ còn thiếu trong lời thoại.",
-    Game: Cloze,
-  },
-  {
-    id: "sentence",
-    name: "Xếp câu",
-    pic: "linh",
-    size: 4,
-    label: "4 câu",
-    tip: "Ghép các từ theo đúng thứ tự trong lời thoại gốc.",
-    Game: Sentence,
-  },
-  {
     id: "verdict",
     name: "Đúng hay sai",
     pic: "phuc",
@@ -110,15 +148,21 @@ function Play({
   mode,
   pool,
   back,
+  bestId,
   restart,
 }: {
   restart: () => void;
   mode: (typeof modes)[number];
   pool: Card[];
   back: string;
+  bestId: string;
 }) {
-  const [cards] = useState(() => shuffle(pool).slice(0, mode.size));
-  const [result, end] = useState<{ missed: Card[]; moves?: number }>();
+  const [cards] = useState(() => deal(pool, mode.size));
+  const [result, end] = useState<{
+    missed: Card[];
+    moves?: number;
+    best: ReturnType<typeof record>;
+  }>();
   const Game = mode.Game;
   const [face, react] = useState<Face>("neutral");
   if (!result)
@@ -140,14 +184,23 @@ function Play({
               cards={cards}
               finish={(missed, moves) => {
                 window.scrollTo(0, 0);
-                end({ missed, moves });
+                end({
+                  missed,
+                  moves,
+                  best: record(
+                    bestId,
+                    moves ?? points(cards.length, missed.length),
+                    moves !== undefined,
+                  ),
+                });
               }}
             />
           </Reaction.Provider>
         </div>
       </div>
     );
-  const { moves, missed } = result;
+  const { moves, missed, best } = result;
+  const unit = moves ? " lượt lật" : " điểm";
   const right = cards.length - missed.length;
   return (
     <div className="playLayout">
@@ -177,6 +230,12 @@ function Play({
               ? right + " / " + cards.length + " đúng ngay từ đầu."
               : "Đúng hết " + cards.length + " / " + cards.length + "!"}
         </p>
+        {(best.fresh || best.old !== undefined) && (
+          <p className="best">
+            <Trophy size={20} aria-hidden="true" />
+            {best.fresh ? "Kỷ lục mới!" : "Kỷ lục: " + best.old + unit}
+          </p>
+        )}
         {[...missed, ...cards.filter((c) => !missed.includes(c))].map((c) => (
           <div key={c.id} className="recap">
             <button
@@ -236,13 +295,14 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
     window.scrollTo(0, 0);
   }, [mode, id]);
   const back = "/games?episode=" + id;
+  const best = bests();
   const eligibleCards =
     open && data?.e.id === id
       ? playable(data.e, data.dict, book.history)
       : null;
-  let pool = eligibleCards;
+  let pool: Card[] | null = eligibleCards;
   if (eligibleCards && data) {
-    if (mode?.id === "cloze" || mode?.id === "sentence") {
+    if (mode && ["cloze", "sentence", "fly"].includes(mode.id)) {
       pool = dialogueCards(data.e, eligibleCards);
       if (mode.id === "sentence")
         pool = pool.filter((c) => {
@@ -250,6 +310,7 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
           return count >= 3 && count <= 10;
         });
     }
+    if (mode?.id === "room") pool = roomCards(rows);
     if (mode?.id === "hunt")
       pool = eligibleCards.filter(
         (c) => c.text.length >= 3 && c.text.length <= size,
@@ -277,7 +338,13 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
       ) : pool.length < (mode?.size ?? 6) ? (
         <p>Tập này chưa đủ từ để chơi.</p>
       ) : mode ? (
-        <Replay key={id + mode.id} mode={mode} pool={pool} back={back} />
+        <Replay
+          key={id + mode.id}
+          mode={mode}
+          pool={pool}
+          back={back}
+          bestId={id + ":" + mode.id}
+        />
       ) : (
         <>
           <h1>Phòng chơi</h1>
@@ -306,6 +373,13 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
               <img src={"/characters/" + m.pic + "/happy.webp"} alt="" />
               <div>
                 <b>{m.label}</b>
+                {best[id + ":" + m.id] !== undefined && (
+                  <small className="record">
+                    <Trophy size={14} aria-hidden="true" />
+                    {best[id + ":" + m.id]}
+                    {m.id === "memory" ? " lượt" : " điểm"}
+                  </small>
+                )}
                 <h2>{m.name}</h2>
                 {m.tip}
               </div>

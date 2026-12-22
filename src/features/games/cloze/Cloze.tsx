@@ -1,9 +1,11 @@
 import { useReaction } from "../reaction";
 import { Hud, TurnEnd } from "../Turn";
-import { useState } from "react";
-import { Lightbulb } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Lightbulb, Volume2 } from "lucide-react";
 import { LetterSlotsInput } from "../../../lib/LetterSlotsInput";
-import type { Card, RoundProps } from "../game";
+import { foreign, speak, type Card, type RoundProps } from "../game";
+import { ClockButtons, useClock } from "../clock";
+import { dialogue } from "../sentence/deal";
 
 import { names } from "../../episode/content";
 
@@ -16,6 +18,13 @@ export default function Cloze({ cards, finish }: RoundProps) {
   const card = cards[index];
   const { before, after, form, vi, speaker } = card.cue!;
   const correct = result === "correct";
+  const clock = useClock();
+  const line = dialogue(card);
+  const lead = /\w/.test(before) ? before : after;
+  useEffect(() => {
+    speak(result ? line : lead);
+    return () => window.speechSynthesis?.cancel();
+  }, [result, line, lead]);
   useReaction(
     correct
       ? "happy"
@@ -43,7 +52,14 @@ export default function Cloze({ cards, finish }: RoundProps) {
         index={index}
         missed={missed}
         result={result && correct && !hint}
-      />
+      >
+        <ClockButtons clock={clock} label="15 giây" disabled={!!result} />
+      </Hud>
+      {!result && !hint && !clock.slow && (
+        <div className="fuse" data-paused={clock.paused} aria-hidden="true">
+          <i key={index} onAnimationEnd={() => help(true)} />
+        </div>
+      )}
       <div className="cue">
         <div className="cueCast">
           <img
@@ -59,6 +75,13 @@ export default function Cloze({ cards, finish }: RoundProps) {
             }
           />
           <b>{names[speaker]}</b>
+          <button
+            aria-label="Nghe lại câu thoại"
+            disabled={!window.speechSynthesis}
+            onClick={() => speak(result ? line : lead)}
+          >
+            <Volume2 />
+          </button>
         </div>
         <p lang="en">
           {before}
@@ -117,9 +140,11 @@ export default function Cloze({ cards, finish }: RoundProps) {
             </button>
           </div>
           <p className="message" role="status">
-            {hint
-              ? "Bắt đầu bằng “" + form[0] + "” · " + card.meaning
-              : "Dùng gợi ý hoặc xem đáp án sẽ không tính điểm câu này."}
+            {foreign(value)
+              ? "Bạn đang bật bộ gõ tiếng Việt. Tắt đi để gõ từ tiếng Anh nhé."
+              : hint
+                ? "Bắt đầu bằng “" + form[0] + "” · " + card.meaning
+                : "Hết giờ sẽ hiện gợi ý. Dùng gợi ý thì câu này không tính điểm."}
           </p>
         </form>
       )}

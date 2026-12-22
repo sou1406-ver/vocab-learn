@@ -859,3 +859,248 @@ main:has(.arcade) {
 .arcade [role="alert"] {
   color: #ffb8c5;
 }
+.combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #ffab7d;
+}
+.gameHud .combo svg {
+  width: 17px;
+}
+.playBoard .best {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  font-weight: 700;
+}
+.mode .record {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  color: #5d5868;
+  font-size: 13px;
+  font-weight: 700;
+}
+.mode:nth-of-type(9):before {
+  background: #f0a63a;
+}
+.mode:nth-of-type(10):before {
+  background: #5fc7d9;
+}
+.mode:nth-of-type(11):before {
+  background: #c58bea;
+}
+.gameTools {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+}
+.arcade .gameTools button {
+  padding-inline: 12px;
+}
+.arcade .gameTools button:first-child {
+  flex: 1;
+  background: var(--gold);
+  color: #16151a;
+}
+.gameTools button:disabled {
+  opacity: 0.5;
+}
+.gameTools svg {
+  width: 20px;
+}
+.playBoard .heard {
+  min-height: 48px;
+  margin: 14px 0;
+  text-align: center;
+  font-weight: 700;
+}
+.playBoard .heard small {
+  display: block;
+  color: #dedce5;
+  font-size: 14px;
+  font-weight: 400;
+}
+.sky,
+.rain {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: url("/backgrounds/ngo-nha.webp") center/cover;
+}
+.sky {
+  height: clamp(230px, 38svh, 380px);
+  container-type: inline-size;
+}
+.arcade .sky > button {
+  position: absolute;
+  left: 0;
+  height: 19%;
+  min-width: 124px;
+  padding: 8px 20px 8px 10px;
+  gap: 10px;
+  background: #fffaf0;
+  color: #16151a;
+  font-size: 20px;
+  box-shadow: 0 4px #16151a;
+  animation: fly 9s linear both;
+}
+.playBoard .sky small {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #cd1238;
+  color: #fffaf0;
+  font-size: 13px;
+}
+.arcade .sky.landed > button {
+  left: 50%;
+  translate: -50%;
+  width: min(80%, 320px);
+  animation: none;
+}
+.arcade .sky > .right {
+  background: #246147;
+  color: #fffaf0;
+}
+.arcade .sky > .wrong {
+  background: #ac1231;
+  color: #fffaf0;
+}
+.rain {
+  height: clamp(230px, 34svh, 420px);
+  container-type: size;
+  border-bottom: 5px solid #cd1238;
+}
+.rain > div:not(.veil) {
+  position: absolute;
+  top: 0;
+  width: 30%;
+  padding: 8px 6px;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #16151a;
+  text-align: center;
+  font-size: clamp(13px, 3.6vw, 18px);
+  line-height: 1.3;
+  box-shadow: 0 4px #16151a;
+  animation: fall 13s linear both;
+}
+.rain.landed > div:not(.veil) {
+  top: 35%;
+  animation: none;
+}
+.playBoard .rain small {
+  display: block;
+  color: #a50f2d;
+  font-size: 12px;
+  font-weight: 700;
+}
+[data-paused="true"] > * {
+  animation-play-state: paused !important;
+}
+.arcade .typeBox {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 12px;
+  padding: 8px 16px;
+  border: 3px solid var(--gold);
+  border-radius: 7px;
+  background: #fffaf0;
+  color: #16151a;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+}
+.fuse {
+  height: 8px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #45424f;
+}
+.fuse i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  animation: burn 15s linear forwards;
+}
+.arcade .cueCast button {
+  width: 44px;
+  margin-left: auto;
+  color: #fffaf0;
+}
+.room {
+  position: relative;
+  max-width: min(620px, 58svh);
+  margin: auto;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.room > svg {
+  display: block;
+  width: 100%;
+}
+.arcade .room > button {
+  position: absolute;
+  width: 15.5%;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 10px;
+  background: none;
+  translate: -50% -100%;
+}
+.room > button svg {
+  width: 86%;
+  height: 86%;
+  stroke: #17151b;
+  stroke-width: 1.7;
+  filter: drop-shadow(0 0 1px #fffaf0) drop-shadow(0 0 1px #fffaf0)
+    drop-shadow(0 2px 0 #0006);
+}
+.arcade .room > .right {
+  background: #fffaf0;
+  outline: 4px solid #5fd39a;
+}
+.arcade .room > .wrong {
+  background: #ffb8c5;
+  outline: 4px solid #ac1231;
+}
+.arcade .room > .rest {
+  opacity: 0.45;
+}
+@media (max-width: 960px) {
+  .room {
+    max-width: 520px;
+  }
+}
+@keyframes fly {
+  from {
+    transform: translateX(100cqw);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes fall {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100cqh);
+  }
+}
+@keyframes burn {
+  to {
+    transform: scaleX(0);
+  }
+}
+.arcade .sky > .wrong small {
+  background: #16151a;
+}

@@ -1,10 +1,12 @@
 import type { Episode, Line } from "../../data/episode";
 import type { Vocabulary } from "../episode/content";
 import { eligible, type History } from "../../lib/srs";
+import { day } from "../../lib/date";
 export type Card = {
   id: string;
   text: string;
   meaning: string;
+  due?: boolean;
   cue?: {
     before: string;
     after: string;
@@ -30,7 +32,15 @@ export function playable(e: Episode, dict: Vocabulary, history: History) {
       return [];
     used.add(word.text);
     used.add(sense.meaningVi);
-    return [{ id, text: word.text, meaning: sense.meaningVi }];
+    const due = history[id]?.recall?.due;
+    return [
+      {
+        id,
+        text: word.text,
+        meaning: sense.meaningVi,
+        due: !!due && due <= day(),
+      },
+    ];
   });
 }
 export function shuffle<T>(items: T[]) {
@@ -40,6 +50,15 @@ export function shuffle<T>(items: T[]) {
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
+}
+export function deal(pool: Card[], size: number) {
+  const mixed = shuffle(pool);
+  return shuffle(
+    [...mixed.filter((c) => c.due), ...mixed.filter((c) => !c.due)].slice(
+      0,
+      size,
+    ),
+  );
 }
 export function pairs(cards: Card[]) {
   return shuffle(
@@ -110,10 +129,15 @@ export function dialogueCards(e: Episode, pool: Card[]): Card[] {
   }
   return cards;
 }
-export function speak(text: string) {
+// Telex turns "see" into "sê", so typed answers never match.
+export function foreign(text: string) {
+  return /[^\x20-\x7e’]/.test(text);
+}
+export function speak(text: string, rate = 1) {
   window.speechSynthesis?.cancel();
   if (!window.speechSynthesis) return;
   const voice = new SpeechSynthesisUtterance(text);
   voice.lang = "en-US";
+  voice.rate = rate;
   window.speechSynthesis.speak(voice);
 }
