@@ -26,6 +26,7 @@ import "./games.css";
 import "./more.css";
 import "./arcade.css";
 import "./grammar.css";
+import "./scenes.css";
 const passed = (missed: number, total: number) =>
   (total - missed) / total >= goal;
 let lastRandom: string | undefined;

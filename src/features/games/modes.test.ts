@@ -17,11 +17,13 @@ const rows = read("public/dictionary/index.json");
 it.each([1, 2, 3])("has enough cards for every game in episode %i", (i) => {
   const e: Episode = read("data/episodes/s0e0" + i + ".json");
   const pool = playable(e, dict, {});
-  for (const m of modes)
-    expect(
-      (m.draw?.(pool) ?? m.pool?.({ e, rows, words: pool }) ?? pool).length,
-      m.id,
-    ).toBeGreaterThanOrEqual(m.size);
+  for (const m of modes) {
+    const from = m.pool?.({ e, rows, words: pool }) ?? pool;
+    expect(from.length, m.id).toBeGreaterThanOrEqual(m.size);
+    expect((m.draw?.(from) ?? from).length, m.id).toBeGreaterThanOrEqual(
+      m.size,
+    );
+  }
 });
 it("gives every game its own id and icon", () => {
   expect(new Set(modes.map((m) => m.id)).size).toBe(modes.length);

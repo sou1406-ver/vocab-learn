@@ -94,10 +94,10 @@ export function TurnEnd({
     </div>
   );
 }
-export function useKey(press: (key: string) => void) {
+export function useKey(press: (key: string, e: KeyboardEvent) => void) {
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) press(e.key);
+      if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) press(e.key, e);
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);

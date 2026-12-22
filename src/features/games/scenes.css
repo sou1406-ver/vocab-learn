@@ -1,0 +1,382 @@
+/* Scenes behind the reading and listening games */
+.stage {
+  display: grid;
+  place-items: center;
+  margin: 14px 0;
+  padding: 20px 14px;
+  border-radius: 10px;
+  background: center/cover;
+}
+.stage.office {
+  background-image: url("/games/office-bg.webp");
+}
+.stage.studio {
+  background-image: url("/games/studio-bg.webp");
+}
+.stage.cafe {
+  background-image: url("/games/cafe-bg.webp");
+}
+.stage.market {
+  background-image: url("/games/market-bg.webp");
+}
+.note {
+  box-sizing: border-box;
+  width: min(100%, 480px);
+  padding: 16px 20px;
+  border-top: 10px solid #cd1238;
+  background: #fffaf0;
+  color: #16151a;
+  box-shadow: 4px 5px #16151a66;
+  rotate: -0.6deg;
+}
+.arcade .note h2,
+.arcade .poster h2 {
+  margin: 0 0 6px;
+  text-align: left;
+}
+.note p {
+  margin: 0;
+  font-size: 18px;
+}
+.poster {
+  margin-bottom: 14px;
+  padding: 22px 18px;
+  border: 8px solid #16151a;
+  outline: 3px solid var(--gold);
+  background: repeating-linear-gradient(
+    130deg,
+    #ffda50 0 14px,
+    #fbd03a 14px 28px
+  );
+  color: #16151a;
+  text-align: center;
+}
+.arcade .poster h2 {
+  width: fit-content;
+  margin: 0 auto 12px;
+  padding: 2px 14px;
+  background: #bc1235;
+  color: #fffaf0;
+  rotate: -2deg;
+}
+.poster p {
+  margin: 0;
+  font-size: clamp(22px, 6vw, 32px);
+  font-weight: 900;
+  line-height: 1.4;
+}
+.poster mark {
+  display: inline-block;
+  min-width: 64px;
+  padding: 0 10px;
+  background: #fffaf0;
+}
+.onair {
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  padding: 14px;
+  border-radius: 8px;
+  background: #16151aee;
+}
+.onair > b {
+  padding: 3px 10px;
+  background: #bc1235;
+}
+.talk > div {
+  flex: 1;
+  min-width: 0;
+}
+.talk .heard {
+  margin: 8px 0;
+  color: inherit;
+  text-align: left;
+}
+.arcade .talk .helpers button {
+  color: #fffaf0;
+}
+.asked {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+.oops {
+  margin: 12px 0 0;
+  text-align: center;
+  color: var(--gold);
+}
+.arcade :is(.parade, .dishes, .warped) .right {
+  background: #246147;
+  color: #fffaf0;
+  opacity: 1;
+}
+.arcade :is(.parade, .dishes, .warped) .wrong {
+  background: #ac1231;
+  color: #fffaf0;
+  opacity: 1;
+}
+/* Detective */
+.notebook {
+  margin-bottom: 14px;
+  padding: 14px 18px;
+  border-left: 10px solid #cd1238;
+  border-radius: 6px;
+  background: #fffaf0;
+  color: #16151a;
+}
+.arcade .notebook h2 {
+  margin: 0;
+  text-align: left;
+}
+.notebook ol {
+  margin: 6px 0 0;
+  padding-left: 24px;
+  font-size: 18px;
+}
+.arcade .notebook small {
+  display: block;
+  color: #55525f;
+}
+.parade {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.arcade .parade button {
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px 2px;
+  background: #fffaf0;
+  color: #16151a;
+  font-size: 14px;
+}
+.parade img {
+  width: 100%;
+  height: auto;
+  max-height: 32svh;
+  object-fit: contain;
+}
+/* Café menu */
+.dishes {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.arcade .dishes button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 10px;
+  padding: 10px 14px;
+  background: #fffaf0;
+  color: #16151a;
+  text-align: left;
+}
+.dishes strong,
+.dishes b {
+  font-size: 18px;
+}
+.arcade .dishes small {
+  grid-column: 1/-1;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+/* Market */
+.goods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: min(100%, 520px);
+}
+.arcade .goods button {
+  position: relative;
+  min-width: 0;
+  background: #fffaf0;
+}
+.arcade .goods .chosen {
+  background: var(--gold);
+}
+.goods img {
+  width: auto;
+  max-width: 100%;
+  height: clamp(56px, 11svh, 96px);
+  object-fit: contain;
+}
+.goods b {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 26px;
+  border-radius: 13px;
+  background: #cd1238;
+  color: #fffaf0;
+}
+/* Shifted universe */
+.warped > div {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #16151a;
+}
+.warped div > b {
+  padding: 2px 8px;
+  background: #bc1235;
+  color: #fffaf0;
+  font-size: 13px;
+}
+.warped p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2px;
+  margin: 2px 0 0;
+}
+.arcade .warped button {
+  flex-direction: column;
+  gap: 0;
+  padding: 2px 5px;
+  background: none;
+  color: inherit;
+  font-size: 18px;
+  font-weight: 400;
+}
+.arcade .warped .late {
+  background: var(--gold);
+}
+.arcade .warped small {
+  color: inherit;
+  font-size: 12px;
+}
+/* Town map */
+.town {
+  display: block;
+  width: min(100%, 46svh);
+  margin: 12px auto;
+  border-radius: 10px;
+  background: #3f8f63;
+}
+.town.astray {
+  filter: hue-rotate(150deg);
+}
+.road {
+  fill: none;
+  stroke: #d9d5e2;
+  stroke-width: 24;
+  stroke-linecap: round;
+}
+.trail {
+  fill: none;
+  stroke: #cd1238;
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+.route {
+  fill: none;
+  stroke: #16151a;
+  stroke-width: 5;
+  stroke-dasharray: 9 8;
+}
+.town .goal {
+  fill: none;
+  stroke: #16151a;
+  stroke-width: 6;
+}
+.walker {
+  fill: #cd1238;
+  stroke: #fffaf0;
+  stroke-width: 3;
+  transition: transform 0.25s;
+}
+.steer {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.arcade .steer button {
+  flex-direction: column;
+  min-height: 64px;
+  font-size: 14px;
+}
+/* Locked room */
+.escape {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.escape > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.escape i {
+  position: absolute;
+  top: 9.4%;
+  width: 2.6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.escape i.lit {
+  background: #6cf0a4;
+}
+.arcade .escape button {
+  position: absolute;
+  align-items: flex-end;
+  padding: 0;
+  border: 3px dashed transparent;
+  background: none;
+}
+.escape span {
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: #16151a;
+  color: #fffaf0;
+  font-size: 13px;
+}
+.arcade .escape button:enabled {
+  border-color: var(--gold);
+}
+.escape button:enabled span {
+  background: var(--gold);
+  color: #16151a;
+}
+.arcade .escape .chosen {
+  border: 3px solid #fffaf0;
+}
+.escape .done span {
+  background: #246147;
+}
+.escape .at-desk {
+  inset: 48% 64% 12% 5%;
+}
+.escape .at-picture {
+  inset: 19% 62% 54% 17%;
+}
+.escape .at-shelf {
+  inset: 18% 7% 11% 67%;
+}
+.escape .at-door {
+  inset: 18% 40% 25%;
+}
+@media (min-width: 961px) {
+  .dishes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .goods {
+    grid-template-columns: repeat(6, 1fr);
+    width: 100%;
+  }
+  .escape {
+    max-width: 640px;
+    margin: auto;
+  }
+  .parade {
+    max-width: 680px;
+    margin: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .walker {
+    transition: none;
+  }
+}

@@ -58,6 +58,19 @@ import Order from "./match/Order";
 import Pictures from "./match/Pictures";
 import Odd from "./match/Odd";
 import Opposite from "./match/Opposite";
+import { adverts, broadcast, interviews, messages, notices } from "./bank/asks";
+import { escapeRoom, riddles } from "./bank/riddles";
+import { strange, strangeScene } from "./bank/shifts";
+import { guests, orders } from "./bank/shop";
+import { routes } from "./bank/streets";
+import { cases } from "./bank/suspects";
+import Detective from "./scenes/Detective";
+import Directions from "./scenes/Directions";
+import Escape from "./scenes/Escape";
+import Market from "./scenes/Market";
+import Menu from "./scenes/Menu";
+import Shift from "./scenes/Shift";
+import { Ad, Broadcast, Interpreter, Interview, Office } from "./scenes/Quiz";
 /** What a game can draw its cards from. */
 type Source = { e: Episode; words: Card[]; rows: Row[] };
 export type Mode = {
@@ -82,6 +95,7 @@ export const groupNames = {
   letters: "Giải đố chữ",
   build: "Ghép và xếp",
   explore: "Khám phá",
+  role: "Nhập vai",
   infer: "Suy luận",
   duel: "Đối kháng",
   story: "Truyện",
@@ -568,5 +582,129 @@ export const modes: Mode[] = [
     tip: "Gõ một từ hợp với câu. Có nhiều đáp án đúng.",
     Game: Frame,
     pool: () => frames,
+  },
+  {
+    id: "directions",
+    group: "explore",
+    name: "Chỉ đường",
+    pic: "linh",
+    size: 4,
+    label: "4 lối đi",
+    tip: "Nghe chỉ đường tiếng Anh, đưa Linh đi đúng lối trên bản đồ.",
+    Game: Directions,
+    draw: routes,
+  },
+  {
+    id: "shift",
+    group: "explore",
+    name: "Vũ trụ lệch",
+    pic: "giap",
+    size: 3,
+    label: "3 chỗ lệch",
+    tip: "Đoạn thoại cũ bị đổi 3 từ. Nhớ lại tập và tìm ra chúng.",
+    Game: Shift,
+    pool: ({ e }) =>
+      strange.filter((s) => s.episode === e.id).flatMap((s) => s.cards),
+    draw: strangeScene,
+  },
+  {
+    id: "escape",
+    group: "explore",
+    name: "Thoát phòng",
+    pic: "phuc",
+    size: 4,
+    label: "4 câu đố",
+    tip: "Giải câu đố tiếng Anh giấu trong phòng để mở cửa.",
+    Game: Escape,
+    pool: () => riddles,
+    draw: escapeRoom,
+  },
+  {
+    id: "detective",
+    group: "infer",
+    name: "Thám tử",
+    pic: "giap",
+    size: 4,
+    label: "4 vụ án",
+    tip: "Đọc manh mối tiếng Anh, loại dần nghi phạm, chỉ ra thủ phạm.",
+    Game: Detective,
+    draw: cases,
+  },
+  {
+    id: "market",
+    group: "role",
+    name: "Đi chợ",
+    pic: "linh",
+    size: 5,
+    label: "5 lần mua",
+    tip: "Nghe cần mua gì, bỏ đúng vào giỏ, rồi nghe giá để trả tiền.",
+    Game: Market,
+    draw: orders,
+  },
+  {
+    id: "menu",
+    group: "role",
+    name: "Gọi món",
+    pic: "phuc",
+    size: 5,
+    label: "5 khách",
+    tip: "Nghe khách muốn gì, đọc thực đơn, chọn món hợp nhất.",
+    Game: Menu,
+    draw: guests,
+  },
+  {
+    id: "office",
+    group: "role",
+    name: "Bảng tin văn phòng",
+    pic: "hien",
+    size: 5,
+    label: "5 thông báo",
+    tip: "Đọc thông báo và email ở văn phòng rồi trả lời.",
+    Game: Office,
+    pool: () => notices,
+  },
+  {
+    id: "interview",
+    group: "role",
+    name: "Phỏng vấn",
+    pic: "giap",
+    size: 5,
+    label: "5 câu hỏi",
+    tip: "Nghe câu hỏi phỏng vấn, chọn câu trả lời hợp lý.",
+    Game: Interview,
+    pool: () => interviews,
+  },
+  {
+    id: "interpreter",
+    group: "role",
+    name: "Phiên dịch viên",
+    pic: "hien",
+    size: 5,
+    label: "5 lượt khách",
+    tip: "Nghe khách nước ngoài nói, chọn ý chính bằng tiếng Việt.",
+    Game: Interpreter,
+    pool: () => messages,
+  },
+  {
+    id: "broadcast",
+    group: "role",
+    name: "Đài phát thanh",
+    pic: "phuc",
+    size: 3,
+    label: "3 câu hỏi",
+    tip: "Nghe một bản tin ngắn rồi trả lời 3 câu hỏi.",
+    Game: Broadcast,
+    draw: broadcast,
+  },
+  {
+    id: "ad",
+    group: "story",
+    name: "Quảng cáo khuyết từ",
+    pic: "linh",
+    size: 5,
+    label: "5 biển",
+    tip: "Biển báo và quảng cáo bị mất một từ. Chọn từ điền vào.",
+    Game: Ad,
+    pool: () => adverts,
   },
 ];
