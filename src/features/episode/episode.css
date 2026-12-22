@@ -83,9 +83,6 @@ main:has(.episode) > p {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
 }
-.player .guessForm strong {
-  font-variant-numeric: tabular-nums;
-}
 .player .pagePanel > article:has(.guessForm) .guessForm button.forward {
   background: var(--red);
   color: white;
@@ -923,22 +920,21 @@ main:has(.episode) > p {
   gap: 10px;
   margin: 12px 0 0;
 }
-.guessForm label,
-.guessForm strong {
-  font-size: 14px;
+.guessForm label {
+  font-size: 15px;
+  font-weight: 700;
 }
-.guessForm strong {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.guessForm .guessHint {
+  flex: 1 0 100%;
+  min-height: 1.6em;
+  margin: 0;
   color: var(--gold);
-  font-variant-numeric: tabular-nums;
 }
-.player article .guessForm strong {
+.player article .guessForm .guessHint {
   color: var(--red);
 }
-.guessForm .urgent {
-  color: #ff899b;
+.player .guessForm button.forward {
+  margin-left: auto;
 }
 .player .guessForm .letter-slots {
   flex: 1 0 100%;
@@ -1107,9 +1103,6 @@ main:has(.episode) > p {
   .player .dialogue button.forward {
     padding: 10px 20px;
   }
-  .player .dialogue .clockSwitch {
-    font-size: 12px;
-  }
   .player .episodeTop button:not(.token) {
     font-size: 13px;
     padding: 7px;
@@ -1187,9 +1180,6 @@ main:has(.episode) > p {
   }
   .guessForm {
     gap: 6px;
-  }
-  .player .guessForm .clockSwitch {
-    padding: 8px;
   }
 }
 @media (max-height: 640px) {

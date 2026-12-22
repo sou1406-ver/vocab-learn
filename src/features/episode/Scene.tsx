@@ -1,13 +1,15 @@
 import {
   Languages,
   Volume2,
-  Timer,
-  TimerOff,
+  Lightbulb,
+  SkipForward,
   ChevronRight,
   Check,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Episode, Line, Speaker } from "../../data/episode";
+import type { Sense } from "../../data/types";
+import { posLabel } from "../../data/labels";
 import { LetterSlotsInput } from "../../lib/LetterSlotsInput";
 import { projectRevealed } from "../../lib/letter-slots-edit";
 import { backgroundUrl, matches, tokens, type Node } from "./engine";
@@ -23,9 +25,7 @@ export function Portrait({
   expression: string;
   active: boolean;
 }) {
-  const [face, set] = useState(
-    ["worried", "thinking"].includes(expression) ? "neutral" : expression,
-  );
+  const [face, set] = useState(expression);
   return (
     <div className={"portrait " + who + (active ? " speaking" : "")}>
       {face ? (
@@ -223,50 +223,44 @@ export function Talk({
 }
 export function Guess({
   answer,
-  timed,
-  toggle,
+  sense,
   submit,
+  skip,
   result,
   advance,
+  prompted = false,
   initial = "",
   draft,
 }: {
   answer: string;
-  timed: boolean;
-  toggle: () => void;
+  sense: Sense;
   submit: (correct: boolean) => void;
+  skip: () => void;
   result?: string;
   advance: () => void;
+  /** Shows the meaning from the start, for words asked without a sentence. */
+  prompted?: boolean;
   initial?: string;
   draft?: (v: string) => void;
 }) {
   const [value, set] = useState(initial);
-  const [left, tick] = useState(25);
-  const [hint, reveal] = useState<number[]>([]);
+  // The first hint is the meaning. Later ones each reveal a letter.
+  const [meaning, showMeaning] = useState(prompted);
+  const [letters, reveal] = useState<number[]>([]);
+  const input = useRef<HTMLInputElement>(null);
   const submitted = useRef(false);
-
-  const shown = projectRevealed(value, answer, hint);
-  function finish(ok: boolean) {
-    if (submitted.current || result) return;
-    submitted.current = true;
-    submit(ok);
-  }
-  const timeout = useRef(() => finish(false));
+  const shown = projectRevealed(value, answer, letters);
+  const size = Array.from(answer).length;
+  const free = Array.from(answer).flatMap((_, i) =>
+    letters.includes(i) || shown[i]?.trim() ? [] : [i],
+  );
+  const hintsLeft =
+    !meaning || (letters.length < Math.floor(size / 2) && free.length > 0);
   useEffect(() => {
-    timeout.current = () => finish(false);
-  });
-  useEffect(() => {
-    if (!timed || result) return;
-    if (!left) {
-      timeout.current();
-      return;
-    }
-    const timer = setTimeout(() => {
-      if (left === 11) reveal([Math.floor(Math.random() * answer.length)]);
-      tick(left - 1);
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [left, timed, result, answer]);
+    // Focusing on a touch device would open the keyboard over the scene.
+    if (matchMedia("(hover: hover)").matches)
+      input.current?.focus({ preventScroll: true });
+  }, []);
   if (result)
     return (
       <div className="outcome" role="status">
@@ -284,31 +278,47 @@ export function Guess({
       className="guessForm"
       onSubmit={(ev) => {
         ev.preventDefault();
-        if (shown.trim()) finish(matches(shown, answer));
+        if (!shown.trim() || submitted.current) return;
+        submitted.current = true;
+        submit(matches(shown, answer));
       }}
     >
-      <label htmlFor="guess">Gõ từ còn thiếu</label>{" "}
-      {timed && (
-        <strong className={left <= 5 ? "urgent" : ""}>
-          <Timer size={16} />
-          {left > 10 ? left - 10 : left} giây {hint.length ? "· Đã gợi ý" : ""}
-        </strong>
-      )}
+      <label htmlFor="guess">
+        Điền {posLabel(sense.pos)}, {size} chữ cái
+      </label>
+      <p className="guessHint" role="status">
+        {meaning
+          ? "Nghĩa: " + sense.meaningVi
+          : "Chưa nhớ thì xem gợi ý hoặc bỏ qua."}
+      </p>
       <LetterSlotsInput
         id="guess"
         answer={answer}
-        revealed={hint}
+        revealed={letters}
         value={value}
+        inputRef={input}
         onChange={(v) => {
           set(v);
           draft?.(v);
         }}
       />
-      <button className="clockSwitch" type="button" onClick={toggle}>
-        {timed ? <TimerOff size={17} /> : <Timer size={17} />}
-        {timed ? "Tắt đếm ngược" : "Bật đếm ngược"}
+      <button
+        type="button"
+        disabled={!hintsLeft}
+        onClick={() => {
+          if (!meaning) showMeaning(true);
+          else reveal([...letters, free[0]]);
+          input.current?.focus({ preventScroll: true });
+        }}
+      >
+        <Lightbulb size={17} />
+        Gợi ý
       </button>
-      <button className="forward" disabled={!shown.trim() && !result}>
+      <button type="button" className="skip" onClick={skip}>
+        <SkipForward size={17} />
+        Bỏ qua
+      </button>
+      <button className="forward" disabled={!shown.trim()}>
         Kiểm tra
       </button>
     </form>
@@ -334,7 +344,8 @@ export function Missing({
         content={content}
         hidden={solved ? undefined : form}
       />
-      <Translation text={line.vi} />
+      {/* The translation gives the word away, so it waits for the answer. */}
+      {solved && <Translation text={line.vi} />}
       {children}
     </>
   );

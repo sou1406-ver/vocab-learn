@@ -75,9 +75,7 @@ export default function Player({
   const [scene, show] = useState<Line>();
   const [review, study] = useState(-1);
   const [roots, openRoots] = useState(false);
-  const [timed, setTimer] = useState(
-    localStorage.getItem("episode.timer") !== "off",
-  );
+  const [skipped, skipHead] = useState("");
   const [rate, speed] = useState(
     localStorage.getItem("episode.rate") === "0.75" ? 0.75 : 1,
   );
@@ -180,10 +178,6 @@ export default function Player({
     else finishOptional();
   }
   const draft = (v: string) => update({ draft: v });
-  const toggle = () => {
-    localStorage.setItem("episode.timer", timed ? "off" : "on");
-    setTimer(!timed);
-  };
   const common = { initial: run.draft, result, draft };
   function blank(line: Line, id: string, form: string, go: () => void) {
     return (
@@ -193,8 +187,8 @@ export default function Player({
           <Guess
             {...common}
             answer={form}
-            timed={timed}
-            toggle={toggle}
+            sense={dict[id].sense}
+            skip={go}
             advance={go}
             submit={(ok) => {
               recall(id, ok);
@@ -356,20 +350,20 @@ export default function Player({
           .map((w) => dict[w.senseId].sense.unlockAfter)
           .find(
             (id) =>
-              id && !["learning", "stable"].includes(history[id]?.state ?? ""),
+              id &&
+              id !== skipped &&
+              !["learning", "stable"].includes(history[id]?.state ?? ""),
           );
         if (head) {
           const { word, sense } = dict[head];
           return (
             <article>
               <h2>Ôn từ gốc để mở họ từ</h2>
-              <p>
-                {word.text} · {sense.meaningVi}
-              </p>
               <Guess
                 answer={word.text}
-                timed={timed}
-                toggle={toggle}
+                sense={sense}
+                prompted
+                skip={() => skipHead(head)}
                 submit={(ok) => recall(head, ok)}
                 advance={() => {}}
               />
@@ -616,7 +610,7 @@ export default function Player({
       : result === "ok";
   const face =
     !result || step === 11 || review >= 0
-      ? "neutral"
+      ? "thinking"
       : right
         ? "happy"
         : "surprised";

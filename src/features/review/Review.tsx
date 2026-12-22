@@ -140,7 +140,7 @@ export function Review({
     (total - cards.length) % 5
   ];
   const expression =
-    result === undefined ? "neutral" : result ? "happy" : "surprised";
+    result === undefined ? "thinking" : result ? "happy" : "surprised";
   const answer = word.text;
   const shown = projectRevealed(value, answer, hints);
   const free = Array.from(answer).flatMap((c, i) =>
