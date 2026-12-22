@@ -19,7 +19,10 @@ export type Card = {
 };
 export type RoundProps = {
   cards: Card[];
-  finish: (missed: Card[], moves?: number) => void;
+  /** Everything the cards were dealt from. */
+  pool: Card[];
+  /** `played` replaces the dealt cards when the player brought their own. */
+  finish: (missed: Card[], moves?: number, played?: Card[]) => void;
 };
 export function playable(e: Episode, dict: Vocabulary, history: History) {
   const used = new Set<string>();

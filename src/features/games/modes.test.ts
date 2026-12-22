@@ -19,7 +19,7 @@ it.each([1, 2, 3])("has enough cards for every game in episode %i", (i) => {
   const pool = playable(e, dict, {});
   for (const m of modes)
     expect(
-      (m.draw?.() ?? m.pool?.({ e, rows, words: pool }) ?? pool).length,
+      (m.draw?.(pool) ?? m.pool?.({ e, rows, words: pool }) ?? pool).length,
       m.id,
     ).toBeGreaterThanOrEqual(m.size);
 });

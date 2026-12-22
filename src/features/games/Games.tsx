@@ -25,6 +25,7 @@ import "@fontsource/be-vietnam-pro/900.css";
 import "./games.css";
 import "./more.css";
 import "./arcade.css";
+import "./grammar.css";
 const passed = (missed: number, total: number) =>
   (total - missed) / total >= goal;
 let lastRandom: string | undefined;
@@ -51,7 +52,7 @@ function Play({
   bestId: string;
 }) {
   const [cards] = useState(
-    () => mode.draw?.() ?? deal(pool, mode.size, lastWords),
+    () => mode.draw?.(pool) ?? deal(pool, mode.size, lastWords),
   );
   useEffect(() => {
     lastWords = cards.map((c) => c.id);
@@ -59,6 +60,7 @@ function Play({
   const [result, end] = useState<{
     missed: Card[];
     moves?: number;
+    played: Card[];
     best: ReturnType<typeof record>;
   }>();
   const Game = mode.Game;
@@ -85,15 +87,17 @@ function Play({
           <Reaction.Provider value={react}>
             <Game
               cards={cards}
-              finish={(missed, moves) => {
+              pool={pool}
+              finish={(missed, moves, played = cards) => {
                 window.scrollTo(0, 0);
-                if (today && passed(missed.length, cards.length)) pass();
+                if (today && passed(missed.length, played.length)) pass();
                 end({
                   missed,
                   moves,
+                  played,
                   best: record(
                     bestId,
-                    moves ?? points(cards.length, missed.length),
+                    moves ?? points(played.length, missed.length),
                     moves !== undefined,
                   ),
                 });
@@ -103,16 +107,16 @@ function Play({
         </div>
       </div>
     );
-  const { moves, missed, best } = result;
+  const { moves, missed, best, played } = result;
   const unit = moves ? " lượt lật" : " điểm";
-  const right = cards.length - missed.length;
+  const right = played.length - missed.length;
   return (
     <div className="playLayout">
       <div className="playIntro">
         <h1>
           {moves
             ? moves + " lượt lật"
-            : points(cards.length, missed.length) + " điểm"}
+            : points(played.length, missed.length) + " điểm"}
         </h1>
         <p>{mode.name}</p>
         <picture>
@@ -129,20 +133,20 @@ function Play({
       <div className="playBoard">
         <p className="summary">
           {moves
-            ? "Đã ghép đủ " + cards.length + " cặp. Càng ít lượt càng tốt."
+            ? "Đã ghép đủ " + played.length + " cặp. Càng ít lượt càng tốt."
             : missed.length
-              ? right + " / " + cards.length + " đúng ngay từ đầu."
-              : "Đúng hết " + cards.length + " / " + cards.length + "!"}
+              ? right + " / " + played.length + " đúng ngay từ đầu."
+              : "Đúng hết " + played.length + " / " + played.length + "!"}
         </p>
         {today && (
           <p className="best">
             <CalendarCheck size={20} aria-hidden="true" />
-            {passed(missed.length, cards.length)
+            {passed(missed.length, played.length)
               ? "Xong thử thách hôm nay! Chuỗi " + daily().streak + " ngày."
               : "Thử thách hôm nay cần đúng " +
-                Math.ceil(cards.length * goal) +
+                Math.ceil(played.length * goal) +
                 " / " +
-                cards.length +
+                played.length +
                 ". Chơi lại nhé!"}
           </p>
         )}
@@ -152,7 +156,7 @@ function Play({
             {best.fresh ? "Kỷ lục mới!" : "Kỷ lục: " + best.old + unit}
           </p>
         )}
-        {[...missed, ...cards.filter((c) => !missed.includes(c))].map((c) => (
+        {[...missed, ...played.filter((c) => !missed.includes(c))].map((c) => (
           <div key={c.id} className="recap">
             <button
               aria-label={"Nghe " + c.text}

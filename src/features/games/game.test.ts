@@ -117,11 +117,19 @@ it.each([1, 2, 3])(
       (c) => c.text.length >= 3 && c.text.length <= size,
     );
     expect(hunt.length).toBeGreaterThanOrEqual(5);
-    for (const c of hunt) {
-      const { cells, letters } = field(c.text);
-      expect(letters.length).toBe(36);
-      expect(cells.map((i) => letters[i]).join("")).toBe(c.text.toUpperCase());
-    }
+    const sought = hunt.slice(0, 5).map((c) => c.text);
+    const line = "Is it a cat?";
+    const { letters, spots, secret } = field(sought, [line]);
+    for (const word of sought)
+      expect(spots[word].map((i) => letters[i]).join("")).toBe(
+        word.toUpperCase(),
+      );
+    const used = Object.values(spots).flat();
+    expect(new Set(used).size).toBe(used.length);
+    expect(secret).toBe(line);
+    expect(letters.filter((_, i) => !used.includes(i)).join("")).toMatch(
+      /^ISITACAT★*$/,
+    );
     const sentences = dialogueCards(e, pool)
       .map(dialogue)
       .filter((l) => l.split(/\s+/).length >= 3 && l.split(/\s+/).length <= 10);
@@ -134,10 +142,10 @@ it.each([1, 2, 3])(
   },
 );
 it("prevents wrapping across rows and accepts straight diagonals", () => {
-  expect(path(5, 6)).toEqual([]);
-  expect(path(0, 14)).toEqual([0, 7, 14]);
-  expect(path(1, 13)).toEqual([1, 7, 13]);
-  expect(path(1, 9)).toEqual([]);
+  expect(path(6, 7)).toEqual([]);
+  expect(path(0, 16)).toEqual([0, 8, 16]);
+  expect(path(1, 15)).toEqual([1, 8, 15]);
+  expect(path(1, 10)).toEqual([]);
 });
 import { flights } from "./fly/deal";
 import { furnish, objects, roomCards, spots } from "./room/objects";

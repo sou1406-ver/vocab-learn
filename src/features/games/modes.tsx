@@ -6,6 +6,13 @@ import { size } from "./hunt/deal";
 import { dialogue } from "./sentence/deal";
 import { roomCards } from "./room/objects";
 import { groupCards, mixedWords, topicWords } from "./bank/groups";
+import { chains, walks } from "./bank/mazes";
+import { claims } from "./bank/claims";
+import { collocations } from "./bank/collocations";
+import { families } from "./bank/families";
+import { frames } from "./bank/frames";
+import { slips } from "./bank/errors";
+import { timeline } from "./bank/tenses";
 import { couples } from "./bank/opposites";
 import { scenes, scriptCards } from "./match/deal";
 import { dialogueCards, type Card, type RoundProps } from "./game";
@@ -20,6 +27,15 @@ import Spell from "./spell/Spell";
 import Fly from "./fly/Fly";
 import Rain from "./rain/Rain";
 import Room from "./room/Room";
+import Collocate from "./grammar/Collocate";
+import Family from "./grammar/Family";
+import Crossword, { crossing } from "./letters/Crossword";
+import Tense from "./grammar/Tense";
+import Maze from "./grammar/Maze";
+import Chain from "./grammar/Chain";
+import Slips from "./grammar/Slips";
+import Relay from "./grammar/Relay";
+import Frame from "./grammar/Frame";
 import Balloon from "./arcade/Balloon";
 import Mole from "./arcade/Mole";
 import Belt from "./arcade/Belt";
@@ -56,7 +72,7 @@ export type Mode = {
   /** Left out, the game plays with the words of the episode. */
   pool?: (source: Source) => Card[];
   /** Deals a whole round itself, for cards that belong together. */
-  draw?: () => Card[];
+  draw?: (pool: Card[]) => Card[];
   /** Fewest moves win, so there is no score to reach. */
   moves?: boolean;
 };
@@ -80,6 +96,22 @@ const pictureCards = (rows: Row[]) =>
   rows
     .filter((r) => r.pos === "n" && pictured.has(r.text))
     .map(({ id, text, meaning }) => ({ id, text, meaning }));
+/** Episode words, with their line of dialogue when there is one. */
+const withCues = (source: Source) => {
+  const cued = lines(source);
+  return source.words.map((c) => cued.find((l) => l.id === c.id) ?? c);
+};
+const plainWords = (rows: Row[]) =>
+  rows
+    .filter((r) => /^[a-z]{3,9}$/.test(r.text) && !r.functionWord)
+    .map(({ id, text, meaning }) => ({ id, text, meaning }));
+/** Lines short enough to hide in the spare letters of a word hunt. */
+const secrets = (e: Episode) =>
+  e.script.flatMap((l) =>
+    "en" in l && l.speaker !== "pet" && l.en.length > 8 && l.en.length < 32
+      ? [l]
+      : [],
+  );
 export const modes: Mode[] = [
   {
     id: "cloze",
@@ -183,19 +215,22 @@ export const modes: Mode[] = [
     pic: "phuc",
     size: 8,
     label: "8 lượt",
-    tip: "Kiểm tra xem từ và nghĩa có khớp nhau không.",
+    tip: "Đọc câu về tập đã xem, quẹt đúng hoặc sai trước khi hết giờ.",
+    pool: ({ e, words }) => claims[e.id] ?? words,
     Game: Verdict,
   },
   {
     id: "hunt",
     group: "letters",
-    pool: ({ words }) =>
-      words.filter((c) => c.text.length >= 3 && c.text.length <= size),
+    pool: ({ e, words }) =>
+      words
+        .filter((c) => c.text.length >= 3 && c.text.length <= size)
+        .map((c) => ({ ...c, lines: secrets(e) })),
     name: "Săn chữ",
     pic: "hien",
     size: 5,
     label: "5 từ",
-    tip: "Tìm từ ẩn trong bảng chữ cái qua nghĩa tiếng Việt.",
+    tip: "Tìm từ ẩn trong bảng chữ. Chữ thừa ghép thành câu bí mật.",
     Game: Hunt,
   },
   {
@@ -433,5 +468,105 @@ export const modes: Mode[] = [
     tip: "Nghe từ, đánh dấu ô. Đủ một hàng trước Phúc là thắng.",
     Game: Bingo,
     pool: ({ rows }) => pictureCards(rows),
+  },
+  {
+    id: "collocate",
+    group: "speed",
+    name: "Kết hợp từ",
+    pic: "giap",
+    size: 8,
+    label: "8 cụm",
+    tip: "Make, do hay take? Chọn động từ đi đúng cụm trước khi hết giờ.",
+    Game: Collocate,
+    pool: () => collocations,
+  },
+  {
+    id: "family",
+    group: "build",
+    name: "Cây họ từ",
+    pic: "hien",
+    size: 4,
+    label: "4 họ từ",
+    tip: "Đặt các dạng từ vào ô danh từ, động từ, tính từ.",
+    Game: Family,
+    pool: () => families,
+  },
+  {
+    id: "crossword",
+    group: "letters",
+    name: "Ô chữ",
+    pic: "hien",
+    size: 5,
+    label: "5 từ",
+    tip: "Giải ô chữ từ các từ trong tập, gợi ý bằng lời thoại.",
+    Game: Crossword,
+    draw: (pool) => crossing(pool, 5),
+    pool: withCues,
+  },
+  {
+    id: "tense",
+    group: "letters",
+    name: "Cần gạt thời gian",
+    pic: "giap",
+    size: 6,
+    label: "6 câu",
+    tip: "Gạt về quá khứ, hiện tại hay tương lai cho câu khớp thời gian.",
+    Game: Tense,
+    draw: timeline,
+  },
+  {
+    id: "maze",
+    group: "explore",
+    name: "Mê cung câu",
+    pic: "pet",
+    size: 4,
+    label: "4 mê cung",
+    tip: "Mỗi ngã rẽ chọn từ đúng ngữ pháp để đi tiếp.",
+    Game: Maze,
+    pool: () => walks,
+  },
+  {
+    id: "chain",
+    group: "explore",
+    name: "Chuỗi liên tưởng",
+    pic: "linh",
+    size: 4,
+    label: "4 chuỗi",
+    tip: "Đi từ từ này tới từ kia qua các từ có liên quan.",
+    Game: Chain,
+    pool: () => chains,
+  },
+  {
+    id: "error",
+    group: "infer",
+    name: "Săn lỗi sai",
+    pic: "giap",
+    size: 8,
+    label: "3 mạng",
+    tip: "Mỗi câu có một từ dùng sai. Bấm đúng từ đó, sai 3 lần là thua.",
+    Game: Slips,
+    pool: () => slips,
+  },
+  {
+    id: "relay",
+    group: "duel",
+    name: "Nối chuỗi từ",
+    pic: "phuc",
+    size: 8,
+    label: "8 lượt",
+    tip: "Đấu với Phúc: gõ từ bắt đầu bằng chữ cuối của từ trước.",
+    Game: Relay,
+    pool: ({ rows }) => plainWords(rows),
+  },
+  {
+    id: "frame",
+    group: "story",
+    name: "Câu khung",
+    pic: "linh",
+    size: 5,
+    label: "5 câu",
+    tip: "Gõ một từ hợp với câu. Có nhiều đáp án đúng.",
+    Game: Frame,
+    pool: () => frames,
   },
 ];
