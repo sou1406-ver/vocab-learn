@@ -7,11 +7,7 @@ import { dialogue } from "./sentence/deal";
 import { roomCards } from "./room/objects";
 import { groupCards, topicWords } from "./bank/groups";
 import { chains, walks } from "./bank/mazes";
-import { claims } from "./bank/claims";
-import { collocations } from "./bank/collocations";
 import { frames } from "./bank/frames";
-import { slips } from "./bank/errors";
-import { couples } from "./bank/opposites";
 import { scenes, scriptCards } from "./match/deal";
 import { dialogueCards, type Card, type RoundProps } from "./game";
 import Hunt from "./hunt/Hunt";
@@ -21,7 +17,6 @@ import Catch from "./catch/Catch";
 import Memory from "./memory/Memory";
 import Spell from "./spell/Spell";
 import Room from "./room/Room";
-import Collocate from "./grammar/Collocate";
 import Crossword, { crossing } from "./letters/Crossword";
 import Chain from "./grammar/Chain";
 import Slips from "./grammar/Slips";
@@ -37,18 +32,13 @@ import Sprint from "./arcade/Sprint";
 import Bingo from "./arcade/Bingo";
 import Bridge from "./order/Bridge";
 import Wordle from "./letters/Wordle";
-import Gate from "./letters/Gate";
 import Safe from "./letters/Safe";
 import Noise from "./ear/Noise";
 import Dictate from "./ear/Dictate";
-import Halves from "./match/Halves";
 import Order from "./match/Order";
-import Pictures from "./match/Pictures";
 import Odd from "./match/Odd";
-import Opposite from "./match/Opposite";
 import { adverts, broadcast, interviews, messages, notices } from "./bank/asks";
 import { escapeRoom, riddles } from "./bank/riddles";
-import { strange, strangeScene } from "./bank/shifts";
 import { guests, orders } from "./bank/shop";
 import { routes } from "./bank/streets";
 import { cases } from "./bank/suspects";
@@ -58,7 +48,6 @@ import Directions from "./scenes/Directions";
 import Escape from "./scenes/Escape";
 import Market from "./scenes/Market";
 import Menu from "./scenes/Menu";
-import Shift from "./scenes/Shift";
 import { Chat, Ending } from "./scenes/Write";
 import { Ad, Broadcast, Interpreter, Interview, Office } from "./scenes/Quiz";
 /** What a game can draw its cards from. */
@@ -85,12 +74,22 @@ export type Mode = {
   pool?: (source: Source) => Card[];
   /** Deals a whole round itself, for cards that belong together. */
   draw?: (pool: Card[]) => Card[];
-  /** Fewest moves win, so there is no score to reach. */
-  moves?: boolean;
   /** Games that live on inside this one. */
   was?: string[];
 };
 const wide = ({ wide }: Source) => wide;
+/** The same words, then the example sentences. */
+const withLines = ({ wide, lines }: Source) => [...wide, ...lines];
+/** Known words first, then the rest of the dictionary. */
+const everything = ({ wide, rows }: Source): Card[] => {
+  const have = new Set(wide.map((c) => c.text));
+  return [
+    ...wide,
+    ...rows
+      .filter((r) => !r.functionWord && !have.has(r.text))
+      .map(({ id, text, meaning, pos }) => ({ id, text, meaning, pos })),
+  ];
+};
 /** Whole sentences of the episode and the dictionary, short words only. */
 const phrases =
   (min: number, max: number) =>
@@ -188,14 +187,15 @@ export const modes: Mode[] = [
   },
   {
     id: "memory",
-    moves: true,
     group: "build",
     name: "Lật cặp",
     pic: "linh",
-    size: 4,
-    label: "4 cặp",
-    tip: "Lật hai thẻ để ghép từ với nghĩa tiếng Việt.",
+    size: 6,
+    label: "Bàn lớn dần",
+    tip: "Lật tìm cặp: từ với nghĩa, hình, trái nghĩa, nửa câu. Lật sai nhiều là hết năng lượng.",
     Game: Memory,
+    pool: withLines,
+    was: ["cards", "opposite", "halves"],
   },
   {
     id: "spell",
@@ -203,9 +203,10 @@ export const modes: Mode[] = [
     name: "Xếp chữ",
     pic: "giap",
     size: 5,
-    label: "5 từ",
-    tip: "Ghép chữ thành từ. Bí thì nghe hoặc mở gợi ý.",
+    label: "Đua giờ",
+    tip: "Một bát chữ giấu nhiều từ. Ghép ra càng nhiều từ càng được thêm giờ.",
     Game: Spell,
+    pool: everything,
   },
   {
     id: "verdict",
@@ -213,10 +214,11 @@ export const modes: Mode[] = [
     name: "Đúng hay sai",
     pic: "phuc",
     size: 8,
-    label: "8 lượt",
-    tip: "Đọc câu về tập đã xem, quẹt đúng hoặc sai trước khi hết giờ.",
-    pool: ({ e, words }) => claims[e.id] ?? words,
+    label: "Đua giờ",
+    tip: "Quẹt đúng hoặc sai thật nhanh. Đúng được thêm giờ, sai mất giờ, hết giờ là hết ván.",
     Game: Verdict,
+    pool: wide,
+    was: ["collocate"],
   },
   {
     id: "hunt",
@@ -238,21 +240,11 @@ export const modes: Mode[] = [
     name: "Wordle từ vựng",
     pic: "giap",
     size: 2,
-    label: "2 từ",
-    tip: "Đoán từ trong 6 lần. Màu ô cho biết chữ nào đúng, đúng chỗ hay chưa.",
+    label: "3 mạng",
+    tip: "Đoán từ trong 6 lần, xong từ này tới từ dài hơn. Màu ô cho biết chữ nào đúng.",
     Game: Wordle,
-    pool: ({ words }) =>
-      words.filter((c) => c.text.length >= 3 && c.text.length <= 8),
-  },
-  {
-    id: "gate",
-    group: "letters",
-    name: "Cánh cổng vũ trụ",
-    pic: "phuc",
-    size: 5,
-    label: "5 từ",
-    tip: "Đoán từng chữ cái của từ trước khi cổng khép lại.",
-    Game: Gate,
+    pool: wide,
+    was: ["gate"],
   },
   {
     id: "safe",
@@ -287,17 +279,6 @@ export const modes: Mode[] = [
     pool: sentences,
   },
   {
-    id: "halves",
-    group: "build",
-    name: "Ghép nửa câu",
-    pic: "phuc",
-    size: 4,
-    label: "4 câu",
-    tip: "Nối nửa đầu với nửa sau của câu thoại.",
-    Game: Halves,
-    pool: sentences,
-  },
-  {
     id: "order",
     group: "build",
     name: "Xếp lại hội thoại",
@@ -309,37 +290,15 @@ export const modes: Mode[] = [
     pool: ({ e }) => scenes(e),
   },
   {
-    id: "cards",
-    group: "build",
-    name: "Thẻ ảnh",
-    pic: "linh",
-    size: 6,
-    label: "6 cặp",
-    tip: "Ghép hình đồ vật với từ tiếng Anh.",
-    Game: Pictures,
-    pool: ({ rows }) => pictureCards(rows),
-  },
-  {
     id: "odd",
     group: "build",
-    name: "Kẻ lạ mặt",
+    name: "Bốn nhóm bí ẩn",
     pic: "giap",
     size: 6,
-    label: "6 lượt",
-    tip: "Bốn từ, một từ không cùng nhóm. Tìm ra nó.",
+    label: "4 mạng",
+    tip: "16 từ giấu 4 nhóm. Tìm từng nhóm 4 từ, coi chừng từ gài bẫy.",
     Game: Odd,
-    pool: () => groupCards,
-  },
-  {
-    id: "opposite",
-    group: "build",
-    name: "Đồng nghĩa, trái nghĩa",
-    pic: "hien",
-    size: 6,
-    label: "6 cặp",
-    tip: "Ghép các từ cùng nghĩa hoặc ngược nghĩa.",
-    Game: Opposite,
-    pool: () => couples,
+    pool: everything,
   },
   {
     id: "balloon",
@@ -445,17 +404,6 @@ export const modes: Mode[] = [
     pool: ({ rows }) => pictureCards(rows),
   },
   {
-    id: "collocate",
-    group: "speed",
-    name: "Kết hợp từ",
-    pic: "giap",
-    size: 8,
-    label: "8 cụm",
-    tip: "Make, do hay take? Chọn động từ đi đúng cụm trước khi hết giờ.",
-    Game: Collocate,
-    pool: () => collocations,
-  },
-  {
     id: "crossword",
     group: "letters",
     name: "Ô chữ",
@@ -485,9 +433,14 @@ export const modes: Mode[] = [
     pic: "giap",
     size: 8,
     label: "3 mạng",
-    tip: "Mỗi câu có một từ dùng sai. Bấm đúng từ đó, sai 3 lần là thua.",
+    tip: "Các câu trôi qua không ngừng. Chạm vào từ dùng sai trước khi câu trôi mất.",
     Game: Slips,
-    pool: () => slips,
+    pool: ({ e, wide, lines }) => [
+      { id: e.id + ":page", text: "", meaning: "" },
+      ...lines,
+      ...wide,
+    ],
+    was: ["shift"],
   },
   {
     id: "relay",
@@ -521,19 +474,6 @@ export const modes: Mode[] = [
     tip: "Nghe chỉ đường tiếng Anh, đưa Linh đi đúng lối trên bản đồ.",
     Game: Directions,
     draw: routes,
-  },
-  {
-    id: "shift",
-    group: "explore",
-    name: "Vũ trụ lệch",
-    pic: "giap",
-    size: 3,
-    label: "3 chỗ lệch",
-    tip: "Đoạn thoại cũ bị đổi 3 từ. Nhớ lại tập và tìm ra chúng.",
-    Game: Shift,
-    pool: ({ e }) =>
-      strange.filter((s) => s.episode === e.id).flatMap((s) => s.cards),
-    draw: strangeScene,
   },
   {
     id: "escape",

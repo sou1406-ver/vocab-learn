@@ -80,7 +80,6 @@ function Play({
   }, [cards]);
   const [result, end] = useState<{
     missed: Card[];
-    moves?: number;
     played: Card[];
     score: number;
     best: ReturnType<typeof record>;
@@ -112,7 +111,6 @@ function Play({
               pool={pool}
               finish={(
                 missed,
-                moves,
                 played = cards,
                 score = points(played.length, missed.length),
               ) => {
@@ -124,30 +122,21 @@ function Play({
                 )
                   pass();
                 remember(played, missed);
-                const best = record(
-                  bestIds,
-                  moves ?? score,
-                  moves !== undefined,
-                );
-                finale(
-                  // Finding every pair is a win, however many turns it took.
-                  moves ? 1 : 1 - missed.length / (played.length || 1),
-                  best.fresh,
-                );
-                end({ missed, moves, played, score, best });
+                const best = record(bestIds, score, false);
+                finale(1 - missed.length / (played.length || 1), best.fresh);
+                end({ missed, played, score, best });
               }}
             />
           </Reaction.Provider>
         </div>
       </div>
     );
-  const { moves, missed, best, played, score } = result;
-  const unit = moves ? " lượt lật" : " điểm";
+  const { missed, best, played, score } = result;
   const right = played.length - missed.length;
   return (
     <div className="playLayout">
       <div className="playIntro">
-        <h1>{moves ? moves + " lượt lật" : score + " điểm"}</h1>
+        <h1>{score + " điểm"}</h1>
         <p>{mode.name}</p>
         <picture>
           <img
@@ -162,13 +151,11 @@ function Play({
       </div>
       <div className="playBoard">
         <p className="summary">
-          {moves
-            ? "Đã ghép đủ " + played.length + " cặp. Càng ít lượt càng tốt."
-            : missed.length
-              ? right + " / " + played.length + " đúng ngay từ đầu."
-              : !played.length
-                ? "Lượt này chưa trả lời từ nào."
-                : "Đúng hết " + played.length + " / " + played.length + "!"}
+          {missed.length
+            ? right + " / " + played.length + " đúng ngay từ đầu."
+            : !played.length
+              ? "Lượt này chưa trả lời từ nào."
+              : "Đúng hết " + played.length + " / " + played.length + "!"}
         </p>
         {today && (
           <p className="best">
@@ -185,7 +172,7 @@ function Play({
         {(best.fresh || best.old !== undefined) && (
           <p className={"best" + (best.fresh ? " fresh" : "")}>
             <Trophy size={20} aria-hidden="true" />
-            {best.fresh ? "Kỷ lục mới!" : "Kỷ lục: " + best.old + unit}
+            {best.fresh ? "Kỷ lục mới!" : "Kỷ lục: " + best.old + " điểm"}
           </p>
         )}
         {[...missed, ...played.filter((c) => !missed.includes(c))].map((c) => (
@@ -270,7 +257,7 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
   useEffect(() => (song ? perform(song) : undefined), [song]);
   const back = "/games?episode=" + id;
   const kept = (m: Mode) =>
-    [m.id, ...((!m.moves && m.was) || [])].map((game) => id + ":" + game);
+    [m.id, ...(m.was ?? [])].map((game) => id + ":" + game);
   const best = bests();
   const { history } = book;
   const source = useMemo(() => {
@@ -317,7 +304,7 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
   }
   const pool = poolFor(mode);
   const ready = modes.filter((m) => (poolFor(m)?.length ?? 0) >= m.size);
-  const today = todays(ready.filter((m) => !m.moves).map((m) => m.id));
+  const today = todays(ready.map((m) => m.id));
   const todaysGame = modes.find((m) => m.id === today);
   const { done, streak } = daily();
   function random() {
@@ -476,7 +463,7 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
                         <small className="record">
                           <Trophy size={14} aria-hidden="true" />
                           {bestOf(kept(m), best)}
-                          {m.id === "memory" ? " lượt" : " điểm"}
+                          {" điểm"}
                         </small>
                       )}
                       <h2>{m.name}</h2>

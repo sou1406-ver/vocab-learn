@@ -3,7 +3,6 @@ import {
   dialogueCards,
   scramble,
   hint,
-  pairs,
   playable,
   pickGame,
   points,
@@ -37,17 +36,6 @@ it("selects the actual episode sense without leaking locked compact words", () =
       "en:really#adv1": grade(encounter("en:really#adv1"), "recall", true),
     }).some((c) => c.text === "real"),
   ).toBe(true);
-});
-it("deals two distinct languages per pair", () => {
-  const deck = pairs(cards.slice(0, 4), 4);
-  expect(deck).toHaveLength(8);
-  for (const card of cards.slice(0, 4))
-    expect(
-      deck
-        .filter((t) => t.id === card.id)
-        .map((t) => t.label)
-        .sort(),
-    ).toEqual([card.text, card.meaning].sort());
 });
 it("scrambles repeated letters and repairs a wrong prefix with one hint", () => {
   const letters = scramble("little");
@@ -91,7 +79,6 @@ it.each([1, 2, 3])(
   },
 );
 import { field, path, size } from "./hunt/deal";
-import { statements } from "./verdict/deal";
 import { dialogue } from "./sentence/deal";
 it.each([1, 2, 3])(
   "deals all new games from unlocked senses of episode %i",
@@ -99,9 +86,6 @@ it.each([1, 2, 3])(
     const e = episode(i);
     const pool = playable(e, dict, {});
     expect(pool.length).toBeGreaterThanOrEqual(8);
-    const verdict = pool.slice(0, 8);
-    const claims = statements(verdict);
-    expect(claims.filter((s, i) => s === verdict[i].meaning)).toHaveLength(4);
     const hunt = pool.filter(
       (c) => c.text.length >= 3 && c.text.length <= size,
     );
@@ -166,14 +150,6 @@ it("a random game differs from the last one unless it is the only one", () => {
     expect(pickGame(["fly", "rain", "room"], "rain")).not.toBe("rain");
   expect(pickGame(["rain"], "rain")).toBe("rain");
   expect(pickGame([])).toBeUndefined();
-});
-it("keeps every word apart from its meaning on the pair board", () => {
-  for (const columns of [2, 4])
-    for (let n = 0; n < 300; n++)
-      pairs(cards.slice(0, 4), columns).forEach((t, i, deck) => {
-        expect(deck[i + columns]?.id).not.toBe(t.id);
-        if ((i + 1) % columns) expect(deck[i + 1]?.id).not.toBe(t.id);
-      });
 });
 it("deals words the last round did not use, due ones first", () => {
   const pool = cards.map((c, i) => ({ ...c, due: i < 5 }));

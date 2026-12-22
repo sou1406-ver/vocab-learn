@@ -30,12 +30,7 @@ export type RoundProps = {
   /** Everything the cards were dealt from. */
   pool: Card[];
   /** `played` replaces the dealt cards when the player brought their own. */
-  finish: (
-    missed: Card[],
-    moves?: number,
-    played?: Card[],
-    score?: number,
-  ) => void;
+  finish: (missed: Card[], played?: Card[], score?: number) => void;
 };
 export function playable(e: Episode, dict: Vocabulary, history: History) {
   const used = new Set<string>();
@@ -77,23 +72,6 @@ export function deal(pool: Card[], size: number, last: string[] = []) {
       .sort((a, b) => rank(a) - rank(b))
       .slice(0, size),
   );
-}
-/** Shuffled tiles where no word touches its own meaning on the board. */
-export function pairs(cards: Card[], columns: number) {
-  const tiles = cards.flatMap((c) => [
-    { ...c, label: c.text, lang: "en" },
-    { ...c, label: c.meaning, lang: "vi" },
-  ]);
-  const touching = (mixed: typeof tiles) =>
-    mixed.some(
-      (t, i) =>
-        t.id === mixed[i + columns]?.id ||
-        ((i + 1) % columns > 0 && t.id === mixed[i + 1]?.id),
-    );
-  let mixed = shuffle(tiles);
-  // ponytail: about one shuffle in five passes; the cap only guards tiny boards
-  for (let i = 0; i < 200 && touching(mixed); i++) mixed = shuffle(tiles);
-  return mixed;
 }
 export function scramble(text: string) {
   const letters = shuffle([...text]);

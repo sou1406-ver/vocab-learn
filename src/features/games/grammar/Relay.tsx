@@ -103,7 +103,6 @@ export default function Relay({ cards, pool, finish }: RoundProps) {
           onClick={() =>
             finish(
               mine.filter((l) => l.by === "help").map((l) => l.card),
-              undefined,
               mine.map((l) => l.card),
             )
           }

@@ -2,12 +2,16 @@ const key = "vocab.best";
 type Best = Record<string, number | undefined>;
 export function bests(): Best {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? "{}") ?? {};
+    const all: Best = JSON.parse(localStorage.getItem(key) ?? "{}") ?? {};
+    // Memory once counted turns; those few are not a score.
+    for (const id in all)
+      if (id.endsWith(":memory") && all[id]! < 50) delete all[id];
+    return all;
   } catch {
     return {};
   }
 }
-// Memory counts moves, so its best is the lowest value.
+// For a time the lowest value is the best.
 export function better(value: number, old: number | undefined, lower: boolean) {
   return old === undefined
     ? lower || value > 0

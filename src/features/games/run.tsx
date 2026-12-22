@@ -48,8 +48,7 @@ export function useRun({
     !!ended || (!slow && (tally.hearts <= 0 || (!!seconds && left <= 0)));
   const done = useRef(() => {});
   useEffect(() => {
-    done.current = () =>
-      finish(tally.missed, undefined, tally.played, tally.score);
+    done.current = () => finish(tally.missed, tally.played, tally.score);
   });
   useEffect(() => {
     if (!over) return;
@@ -77,6 +76,9 @@ export function useRun({
     lives,
     /** Nothing may move or be answered. */
     still: paused || over,
+    /** Adds seconds, or takes them away. */
+    gain: (more: number) =>
+      tick((s) => Math.max(0, Math.min(seconds!, s + more))),
     end: () => end("now"),
     lose: () => end("lost"),
     hit(card: Card, at?: Target, worth = 100) {

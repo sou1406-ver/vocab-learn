@@ -1,111 +1,99 @@
 import { useRef, useState } from "react";
+import { Veil } from "../arcade/arcade";
+import { play } from "../fx/sound";
+import type { RoundProps } from "../game";
+import { News, RunHud, useRun } from "../run";
 import { useKey } from "../Turn";
-import Challenge from "../Challenge";
-import { ClockButtons } from "../clock";
-import type { Card, RoundProps } from "../game";
-import type { Claim } from "../bank/claims";
-import { Fuse, useArcade, Veil, type Arcade } from "../arcade/arcade";
-import { statements } from "./deal";
-function Statement({
-  card,
-  claim,
-  truth,
-  arcade,
-  answer,
-  result,
-}: {
-  card: Card;
-  /** A Vietnamese meaning to check, when the episode has no statements. */
-  claim?: string;
-  truth: boolean;
-  arcade: Arcade;
-  answer: (right: boolean) => void;
-  result?: boolean;
-}) {
+import { stream } from "../words";
+import { claimer } from "./deal";
+/** Time is the only life: right answers add seconds, wrong ones burn them. */
+export default function Verdict({ pool, finish }: RoundProps) {
+  const run = useRun({ finish, lives: Infinity, seconds: 40 });
+  const { still, hits, arcade } = run;
+  const [words] = useState(() => stream(pool));
+  const [deal] = useState(() =>
+    claimer(words, pool, pool.find((c) => c.lines)?.id.split(":")[0] ?? ""),
+  );
+  const [stack, turn] = useState(() => [deal(), deal()]);
+  const [gone, fling] = useState<{ key: number; way: number; text: string }>();
+  const [drag, pull] = useState(0);
   const start = useRef<number>(undefined);
-  const over = result !== undefined;
-  const { paused } = arcade.clock;
-  const say = (value: boolean) => {
-    if (!over && !paused) answer(value === truth);
-  };
+  const count = useRef(0);
+  const [now, next] = stack;
+  function say(value: boolean) {
+    if (still) return;
+    pull(0);
+    play("flip");
+    fling({ key: ++count.current, way: value ? 1 : -1, text: now.text });
+    if (value === now.truth) {
+      run.hit(now.card, document.querySelector(".swipe"));
+      run.gain(Math.max(0.6, 3 - hits * 0.06));
+    } else {
+      words.again(now.card);
+      run.miss(now.card, { text: now.fix });
+      run.gain(-5);
+    }
+    turn([next, deal()]);
+  }
   useKey((key) => {
     if (key === "ArrowLeft") say(false);
     if (key === "ArrowRight") say(true);
   });
   return (
-    <>
-      {!over && (
-        <Fuse clock={arcade.clock} seconds={10} end={() => answer(false)} />
-      )}
-      <div
-        className="blankCard swipe"
-        onPointerDown={(e) => {
-          start.current = e.clientX;
-        }}
-        onPointerUp={(e) => {
-          const moved = e.clientX - (start.current ?? e.clientX);
-          if (Math.abs(moved) > 50) say(moved > 0);
-        }}
-      >
-        <p>
-          <span lang="en">{card.text}</span>
-          {claim && " = " + claim}
-        </p>
-        {over
-          ? (truth ? "Đúng. " : "Sai. ") + card.meaning
-          : claim
-            ? "Từ và nghĩa có khớp không?"
-            : "Chuyện này có xảy ra trong tập không?"}
-        {!over && <Veil arcade={arcade} />}
+    <div className="runGame">
+      <RunHud run={run} label="Đếm giờ" />
+      <div className="deck">
+        <div className="blankCard under" aria-hidden="true" />
+        <div
+          key={count.current + now.text}
+          className="blankCard swipe"
+          style={{ transform: `translateX(${drag}px) rotate(${drag / 18}deg)` }}
+          onPointerDown={(e) => {
+            if ((e.target as Element).closest("button")) return;
+            start.current = e.clientX;
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            if (start.current !== undefined && !still)
+              pull(e.clientX - start.current);
+          }}
+          onPointerUp={() => {
+            start.current = undefined;
+            if (Math.abs(drag) > 60) say(drag > 0);
+            else pull(0);
+          }}
+          onPointerCancel={() => {
+            start.current = undefined;
+            pull(0);
+          }}
+        >
+          <small>{now.ask}</small>
+          <p lang="en">{now.text}</p>
+          {now.claim && <b>{now.claim}</b>}
+        </div>
+        {gone && (
+          <div
+            key={gone.key}
+            className={"blankCard flung" + (gone.way > 0 ? " yes" : " no")}
+            aria-hidden="true"
+          >
+            <p>{gone.text}</p>
+          </div>
+        )}
+        {!run.over && <Veil arcade={arcade} />}
       </div>
       <div className="decide">
-        {[false, true].map((value) => (
-          <button
-            disabled={over || paused}
-            key={String(value)}
-            data-answer={over && value === truth}
-            onClick={() => say(value)}
-          >
-            {value ? "✓ Đúng" : "✕ Sai"}
-          </button>
-        ))}
+        <button disabled={still} onClick={() => say(false)}>
+          ✕ Sai
+        </button>
+        <button disabled={still} onClick={() => say(true)}>
+          ✓ Đúng
+        </button>
       </div>
-      {!over && (
-        <p className="message">
-          Vuốt trái là Sai, phải là Đúng. Bàn phím: ← và →.
-        </p>
-      )}
-    </>
-  );
-}
-export default function Verdict(props: RoundProps) {
-  const arcade = useArcade();
-  const [claims] = useState(() => statements(props.cards));
-  return (
-    <Challenge {...props}>
-      {({ index, card, ...turn }) => {
-        const told = "truth" in card;
-        return (
-          <>
-            <div className="gameTools end">
-              <ClockButtons
-                clock={arcade.clock}
-                label="10 giây"
-                disabled={!arcade.started || turn.result !== undefined}
-              />
-            </div>
-            <Statement
-              {...turn}
-              card={card}
-              arcade={arcade}
-              claim={told ? undefined : claims[index]}
-              truth={
-                told ? (card as Claim).truth : card.meaning === claims[index]
-              }
-            />
-          </>
-        );
-      }}
-    </Challenge>
+      <News
+        run={run}
+        hint="Quẹt trái là Sai, phải là Đúng. Đúng thì được thêm giờ, sai mất 5 giây."
+      />
+    </div>
   );
 }
