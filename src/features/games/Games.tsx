@@ -144,6 +144,7 @@ const modes = [
 ];
 type Mode = (typeof modes)[number];
 let lastRandom: string | undefined;
+let lastWords: string[] = [];
 function Replay(props: Omit<Parameters<typeof Play>[0], "restart">) {
   const [round, next] = useState(0);
   return <Play {...props} key={round} restart={() => next(round + 1)} />;
@@ -163,7 +164,10 @@ function Play({
   back: string;
   bestId: string;
 }) {
-  const [cards] = useState(() => deal(pool, mode.size));
+  const [cards] = useState(() => deal(pool, mode.size, lastWords));
+  useEffect(() => {
+    lastWords = cards.map((c) => c.id);
+  }, [cards]);
   const [result, end] = useState<{
     missed: Card[];
     moves?: number;

@@ -51,22 +51,31 @@ export function shuffle<T>(items: T[]) {
   }
   return out;
 }
-export function deal(pool: Card[], size: number) {
-  const mixed = shuffle(pool);
+/** Words from the last round wait their turn; due words lead the rest. */
+export function deal(pool: Card[], size: number, last: string[] = []) {
+  const rank = (c: Card) => (last.includes(c.id) ? 2 : c.due ? 0 : 1);
   return shuffle(
-    [...mixed.filter((c) => c.due), ...mixed.filter((c) => !c.due)].slice(
-      0,
-      size,
-    ),
+    shuffle(pool)
+      .sort((a, b) => rank(a) - rank(b))
+      .slice(0, size),
   );
 }
-export function pairs(cards: Card[]) {
-  return shuffle(
-    cards.flatMap((c) => [
-      { ...c, label: c.text, lang: "en" },
-      { ...c, label: c.meaning, lang: "vi" },
-    ]),
-  );
+/** Shuffled tiles where no word touches its own meaning on the board. */
+export function pairs(cards: Card[], columns: number) {
+  const tiles = cards.flatMap((c) => [
+    { ...c, label: c.text, lang: "en" },
+    { ...c, label: c.meaning, lang: "vi" },
+  ]);
+  const touching = (mixed: typeof tiles) =>
+    mixed.some(
+      (t, i) =>
+        t.id === mixed[i + columns]?.id ||
+        ((i + 1) % columns > 0 && t.id === mixed[i + 1]?.id),
+    );
+  let mixed = shuffle(tiles);
+  // ponytail: about one shuffle in five passes; the cap only guards tiny boards
+  for (let i = 0; i < 200 && touching(mixed); i++) mixed = shuffle(tiles);
+  return mixed;
 }
 export function questions(cards: Card[]) {
   return cards.map((answer) => ({

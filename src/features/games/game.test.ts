@@ -40,7 +40,7 @@ it("selects the actual episode sense without leaking locked compact words", () =
   ).toBe(true);
 });
 it("deals two distinct languages per pair", () => {
-  const deck = pairs(cards.slice(0, 4));
+  const deck = pairs(cards.slice(0, 4), 4);
   expect(deck).toHaveLength(8);
   for (const card of cards.slice(0, 4))
     expect(
@@ -188,4 +188,19 @@ it("a random game differs from the last one unless it is the only one", () => {
     expect(pickGame(["fly", "rain", "room"], "rain")).not.toBe("rain");
   expect(pickGame(["rain"], "rain")).toBe("rain");
   expect(pickGame([])).toBeUndefined();
+});
+it("keeps every word apart from its meaning on the pair board", () => {
+  for (const columns of [2, 4])
+    for (let n = 0; n < 300; n++)
+      pairs(cards.slice(0, 4), columns).forEach((t, i, deck) => {
+        expect(deck[i + columns]?.id).not.toBe(t.id);
+        if ((i + 1) % columns) expect(deck[i + 1]?.id).not.toBe(t.id);
+      });
+});
+it("deals words the last round did not use, due ones first", () => {
+  const pool = cards.map((c, i) => ({ ...c, due: i < 5 }));
+  const first = deal(pool, 4).map((c) => c.id);
+  const second = deal(pool, 4, first);
+  expect(second.some((c) => first.includes(c.id))).toBe(false);
+  expect(second.filter((c) => c.due)).toHaveLength(1);
 });

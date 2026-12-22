@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { Check, HelpCircle } from "lucide-react";
 import { pairs, type RoundProps } from "../game";
 export default function Memory({ cards, finish }: RoundProps) {
-  const [tiles] = useState(() => pairs(cards));
+  const [tiles] = useState(() =>
+    pairs(cards, matchMedia("(min-width: 961px)").matches ? 4 : 2),
+  );
   const [open, setOpen] = useState<number[]>([]);
   const [solved, setSolved] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
