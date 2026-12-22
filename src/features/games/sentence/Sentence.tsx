@@ -64,6 +64,7 @@ function Line({
           <div className="helpers">
             <button onClick={() => answer(false)}>Xem đáp án</button>
             <button
+              className="primary"
               disabled={selected.length !== tokens.length}
               onClick={() =>
                 answer(

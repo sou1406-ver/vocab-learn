@@ -686,7 +686,7 @@ main:has(.arcade) {
 .available button:disabled {
   opacity: 0.3;
 }
-.challenge .helpers button:last-child {
+.arcade .helpers .primary {
   color: #17151b;
   background: var(--gold);
 }

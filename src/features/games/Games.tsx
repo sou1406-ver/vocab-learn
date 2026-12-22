@@ -6,143 +6,26 @@ import {
   Dices,
   LockKeyhole,
   Trophy,
+  CalendarCheck,
+  Flame,
   Volume2,
 } from "lucide-react";
 import type { Row } from "../../data/load";
 import { json, loadEpisode, type Content } from "../episode/content";
 import { unlocked, type Listing } from "../episode/engine";
 import type { Book } from "../episode/storage";
-import {
-  dialogueCards,
-  deal,
-  playable,
-  speak,
-  points,
-  pickGame,
-  type Card,
-} from "./game";
+import { deal, playable, speak, points, pickGame, type Card } from "./game";
 import { Reaction, type Face } from "./reaction";
-import Hunt from "./hunt/Hunt";
-import Verdict from "./verdict/Verdict";
-import Sentence from "./sentence/Sentence";
-import { dialogue } from "./sentence/deal";
-import { size } from "./hunt/deal";
-import Cloze from "./cloze/Cloze";
-import Catch from "./catch/Catch";
-import Memory from "./memory/Memory";
-import Listen from "./listen/Listen";
-import Spell from "./spell/Spell";
-import Fly from "./fly/Fly";
-import Rain from "./rain/Rain";
-import Room from "./room/Room";
-import { roomCards } from "./room/objects";
 import { bests, record } from "./best";
+import { daily, goal, pass, todays } from "./daily";
+import { groupNames, modes, type Mode } from "./modes";
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/700.css";
 import "@fontsource/be-vietnam-pro/900.css";
 import "./games.css";
-const modes = [
-  {
-    id: "cloze",
-    name: "Hồi tưởng",
-    pic: "phuc",
-    size: 5,
-    label: "5 câu",
-    tip: "Nghe lại lời thoại, gõ từ còn thiếu trước khi hết giờ.",
-    Game: Cloze,
-  },
-  {
-    id: "fly",
-    name: "Nghe bắt từ",
-    pic: "hien",
-    size: 5,
-    label: "5 lượt",
-    tip: "Nghe câu thoại, bắt đúng từ trước khi thẻ bay mất.",
-    Game: Fly,
-  },
-  {
-    id: "rain",
-    name: "Mưa chữ",
-    pic: "pet",
-    size: 8,
-    label: "8 từ",
-    tip: "Nghĩa rơi xuống, gõ từ tiếng Anh trước khi chạm đáy.",
-    Game: Rain,
-  },
-  {
-    id: "sentence",
-    name: "Ráp câu thoại",
-    pic: "linh",
-    size: 4,
-    label: "4 câu",
-    tip: "Ghép các từ theo đúng thứ tự trong lời thoại gốc.",
-    Game: Sentence,
-  },
-  {
-    id: "room",
-    name: "Truy tìm",
-    pic: "linh",
-    size: 6,
-    label: "6 đồ vật",
-    tip: "Nghe câu hỏi, tìm đúng đồ vật trong căn phòng bừa bộn.",
-    Game: Room,
-  },
-  {
-    id: "catch",
-    name: "Mực hứng từ",
-    pic: "pet",
-    size: 6,
-    label: "6 lượt",
-    tip: "Chọn từ đúng trước khi rơi xuống vạch vàng.",
-    Game: Catch,
-  },
-  {
-    id: "memory",
-    name: "Lật cặp",
-    pic: "linh",
-    size: 4,
-    label: "4 cặp",
-    tip: "Lật hai thẻ để ghép từ với nghĩa tiếng Việt.",
-    Game: Memory,
-  },
-  {
-    id: "spell",
-    name: "Xếp chữ",
-    pic: "giap",
-    size: 5,
-    label: "5 từ",
-    tip: "Ghép chữ thành từ. Bí thì nghe hoặc mở gợi ý.",
-    Game: Spell,
-  },
-  {
-    id: "listen",
-    name: "Bắt sóng",
-    pic: "hien",
-    size: 6,
-    label: "6 lượt",
-    tip: "Nghe từ tiếng Anh rồi chọn nghĩa. Có thể nghe chậm.",
-    Game: Listen,
-  },
-  {
-    id: "verdict",
-    name: "Đúng hay sai",
-    pic: "phuc",
-    size: 8,
-    label: "8 lượt",
-    tip: "Kiểm tra xem từ và nghĩa có khớp nhau không.",
-    Game: Verdict,
-  },
-  {
-    id: "hunt",
-    name: "Săn chữ",
-    pic: "hien",
-    size: 5,
-    label: "5 từ",
-    tip: "Tìm từ ẩn trong bảng chữ cái qua nghĩa tiếng Việt.",
-    Game: Hunt,
-  },
-];
-type Mode = (typeof modes)[number];
+import "./more.css";
+const passed = (missed: number, total: number) =>
+  (total - missed) / total >= goal;
 let lastRandom: string | undefined;
 let lastWords: string[] = [];
 function Replay(props: Omit<Parameters<typeof Play>[0], "restart">) {
@@ -156,7 +39,9 @@ function Play({
   bestId,
   restart,
   random,
+  today,
 }: {
+  today: boolean;
   restart: () => void;
   random: () => void;
   mode: Mode;
@@ -199,6 +84,7 @@ function Play({
               cards={cards}
               finish={(missed, moves) => {
                 window.scrollTo(0, 0);
+                if (today && passed(missed.length, cards.length)) pass();
                 end({
                   missed,
                   moves,
@@ -245,6 +131,18 @@ function Play({
               ? right + " / " + cards.length + " đúng ngay từ đầu."
               : "Đúng hết " + cards.length + " / " + cards.length + "!"}
         </p>
+        {today && (
+          <p className="best">
+            <CalendarCheck size={20} aria-hidden="true" />
+            {passed(missed.length, cards.length)
+              ? "Xong thử thách hôm nay! Chuỗi " + daily().streak + " ngày."
+              : "Thử thách hôm nay cần đúng " +
+                Math.ceil(cards.length * goal) +
+                " / " +
+                cards.length +
+                ". Chơi lại nhé!"}
+          </p>
+        )}
         {(best.fresh || best.old !== undefined) && (
           <p className="best">
             <Trophy size={20} aria-hidden="true" />
@@ -283,6 +181,7 @@ function Play({
     </div>
   );
 }
+const shelves = Object.entries(groupNames);
 export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
   const [query] = useSearchParams();
   const go = useNavigate();
@@ -322,24 +221,15 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
       : null;
   function poolFor(m?: Mode): Card[] | null {
     if (!eligibleCards || !data) return null;
-    if (m?.id === "room") return roomCards(rows);
-    if (m?.id === "hunt")
-      return eligibleCards.filter(
-        (c) => c.text.length >= 3 && c.text.length <= size,
-      );
-    if (m && ["cloze", "sentence", "fly"].includes(m.id)) {
-      const lines = dialogueCards(data.e, eligibleCards);
-      if (m.id !== "sentence") return lines;
-      return lines.filter((c) => {
-        const count = dialogue(c).split(/\s+/).length;
-        return count >= 3 && count <= 10;
-      });
-    }
-    return eligibleCards;
+    const { e } = data;
+    return m?.pool?.({ e, rows, words: eligibleCards }) ?? eligibleCards;
   }
   const pool = poolFor(mode);
+  const ready = modes.filter((m) => (poolFor(m)?.length ?? 0) >= m.size);
+  const today = todays(ready.filter((m) => !m.moves).map((m) => m.id));
+  const todaysGame = modes.find((m) => m.id === today);
+  const { done, streak } = daily();
   function random() {
-    const ready = modes.filter((m) => (poolFor(m)?.length ?? 0) >= m.size);
     lastRandom = pickGame(
       ready.map((m) => m.id),
       mode?.id ?? lastRandom,
@@ -374,6 +264,7 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
           pool={pool}
           back={back}
           random={random}
+          today={mode.id === today}
           bestId={id + ":" + mode.id}
         />
       ) : (
@@ -399,6 +290,27 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
           <p>
             {data?.e.title.vi} · {pool.length} từ
           </p>
+          {todaysGame && (
+            <Link
+              className="randomGame daily"
+              to={back + "&game=" + todaysGame.id}
+            >
+              <img className="gameIcon" src="/games/daily.webp" alt="" />
+              <span>
+                <strong>Thử thách hôm nay: {todaysGame.name}</strong>
+                {done
+                  ? "Đã xong. Mai có trò mới, nhớ quay lại giữ chuỗi."
+                  : "Đúng từ " + goal * 100 + "% là qua. Mỗi ngày một trò."}
+              </span>
+              {streak > 0 && (
+                <b>
+                  <Flame size={18} aria-hidden="true" />
+                  {streak} ngày
+                </b>
+              )}
+              {done ? <CalendarCheck /> : <ArrowUpRight aria-hidden="true" />}
+            </Link>
+          )}
           <button className="randomGame" onClick={random}>
             <img className="gameIcon" src="/games/random.webp" alt="" />
             <span>
@@ -407,23 +319,47 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
             </span>
             <ArrowUpRight aria-hidden="true" />
           </button>
-          {modes.map((m) => (
-            <Link key={m.id} className="mode" to={back + "&game=" + m.id}>
-              <img src={"/games/" + m.id + ".webp"} alt="" />
-              <div>
-                <b>{m.label}</b>
-                {best[id + ":" + m.id] !== undefined && (
-                  <small className="record">
-                    <Trophy size={14} aria-hidden="true" />
-                    {best[id + ":" + m.id]}
-                    {m.id === "memory" ? " lượt" : " điểm"}
-                  </small>
-                )}
-                <h2>{m.name}</h2>
-                {m.tip}
-              </div>
-              <ArrowUpRight />
-            </Link>
+          <div className="jumps">
+            {shelves.map(([group, name]) => (
+              <button
+                key={group}
+                onClick={() =>
+                  document.getElementById(group)?.scrollIntoView({
+                    behavior: matchMedia("(prefers-reduced-motion: reduce)")
+                      .matches
+                      ? "auto"
+                      : "smooth",
+                  })
+                }
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          {shelves.map(([group, name]) => (
+            <section key={group} className="shelf">
+              <h2 id={group}>{name}</h2>
+              {modes
+                .filter((m) => m.group === group)
+                .map((m) => (
+                  <Link key={m.id} className="mode" to={back + "&game=" + m.id}>
+                    <img src={"/games/" + m.id + ".webp"} alt="" />
+                    <div>
+                      <b>{m.label}</b>
+                      {best[id + ":" + m.id] !== undefined && (
+                        <small className="record">
+                          <Trophy size={14} aria-hidden="true" />
+                          {best[id + ":" + m.id]}
+                          {m.id === "memory" ? " lượt" : " điểm"}
+                        </small>
+                      )}
+                      <h2>{m.name}</h2>
+                      {m.tip}
+                    </div>
+                    <ArrowUpRight />
+                  </Link>
+                ))}
+            </section>
           ))}
           <p className="message">
             Chơi tự do, không đổi lịch ôn. Hoàn thành phần bắt buộc để mở tập

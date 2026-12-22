@@ -7,6 +7,8 @@ export type Card = {
   text: string;
   meaning: string;
   due?: boolean;
+  /** A few lines of the episode in story order. */
+  lines?: Line[];
   cue?: {
     before: string;
     after: string;
