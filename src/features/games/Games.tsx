@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowUpRight,
+  Dices,
   LockKeyhole,
   Trophy,
   Volume2,
@@ -17,6 +18,7 @@ import {
   playable,
   speak,
   points,
+  pickGame,
   type Card,
 } from "./game";
 import { Reaction, type Face } from "./reaction";
@@ -140,6 +142,8 @@ const modes = [
     Game: Hunt,
   },
 ];
+type Mode = (typeof modes)[number];
+let lastRandom: string | undefined;
 function Replay(props: Omit<Parameters<typeof Play>[0], "restart">) {
   const [round, next] = useState(0);
   return <Play {...props} key={round} restart={() => next(round + 1)} />;
@@ -150,9 +154,11 @@ function Play({
   back,
   bestId,
   restart,
+  random,
 }: {
   restart: () => void;
-  mode: (typeof modes)[number];
+  random: () => void;
+  mode: Mode;
   pool: Card[];
   back: string;
   bestId: string;
@@ -177,6 +183,11 @@ function Play({
               src={"/characters/" + mode.pic + "/" + face + ".webp"}
             />
           </picture>
+          <img
+            className="gameIcon"
+            src={"/games/" + mode.id + ".webp"}
+            alt=""
+          />
         </div>
         <div className="playBoard">
           <Reaction.Provider value={react}>
@@ -256,6 +267,10 @@ function Play({
           <button className="action" onClick={restart}>
             Chơi lại
           </button>
+          <button className="another" onClick={random}>
+            <Dices size={20} aria-hidden="true" />
+            Trò ngẫu nhiên
+          </button>
           <Link className="change" to={back}>
             Đổi trò
           </Link>
@@ -266,6 +281,7 @@ function Play({
 }
 export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
   const [query] = useSearchParams();
+  const go = useNavigate();
   const [list, setList] = useState<Listing[]>([]);
   const [data, setData] = useState<Content>();
   const [error, fail] = useState(false);
@@ -300,21 +316,31 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
     open && data?.e.id === id
       ? playable(data.e, data.dict, book.history)
       : null;
-  let pool: Card[] | null = eligibleCards;
-  if (eligibleCards && data) {
-    if (mode && ["cloze", "sentence", "fly"].includes(mode.id)) {
-      pool = dialogueCards(data.e, eligibleCards);
-      if (mode.id === "sentence")
-        pool = pool.filter((c) => {
-          const count = dialogue(c).split(/\s+/).length;
-          return count >= 3 && count <= 10;
-        });
-    }
-    if (mode?.id === "room") pool = roomCards(rows);
-    if (mode?.id === "hunt")
-      pool = eligibleCards.filter(
+  function poolFor(m?: Mode): Card[] | null {
+    if (!eligibleCards || !data) return null;
+    if (m?.id === "room") return roomCards(rows);
+    if (m?.id === "hunt")
+      return eligibleCards.filter(
         (c) => c.text.length >= 3 && c.text.length <= size,
       );
+    if (m && ["cloze", "sentence", "fly"].includes(m.id)) {
+      const lines = dialogueCards(data.e, eligibleCards);
+      if (m.id !== "sentence") return lines;
+      return lines.filter((c) => {
+        const count = dialogue(c).split(/\s+/).length;
+        return count >= 3 && count <= 10;
+      });
+    }
+    return eligibleCards;
+  }
+  const pool = poolFor(mode);
+  function random() {
+    const ready = modes.filter((m) => (poolFor(m)?.length ?? 0) >= m.size);
+    lastRandom = pickGame(
+      ready.map((m) => m.id),
+      mode?.id ?? lastRandom,
+    );
+    if (lastRandom) go(back + "&game=" + lastRandom);
   }
   return (
     <section className="arcade">
@@ -343,6 +369,7 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
           mode={mode}
           pool={pool}
           back={back}
+          random={random}
           bestId={id + ":" + mode.id}
         />
       ) : (
@@ -368,6 +395,14 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
           <p>
             {data?.e.title.vi} · {pool.length} từ
           </p>
+          <button className="randomGame" onClick={random}>
+            <img className="gameIcon" src="/games/random.webp" alt="" />
+            <span>
+              <strong>Chơi ngẫu nhiên</strong>
+              Không biết chọn gì? Để xúc xắc chọn giúp một trò.
+            </span>
+            <ArrowUpRight aria-hidden="true" />
+          </button>
           {modes.map((m) => (
             <Link key={m.id} className="mode" to={back + "&game=" + m.id}>
               <img src={"/characters/" + m.pic + "/happy.webp"} alt="" />
@@ -383,7 +418,11 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
                 <h2>{m.name}</h2>
                 {m.tip}
               </div>
-              <ArrowUpRight />
+              <img
+                className="gameIcon"
+                src={"/games/" + m.id + ".webp"}
+                alt=""
+              />
             </Link>
           ))}
           <p className="message">

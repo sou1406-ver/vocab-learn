@@ -141,3 +141,9 @@ export function speak(text: string, rate = 1) {
   voice.rate = rate;
   window.speechSynthesis.speak(voice);
 }
+/** A random game id, never the one just played when there is another. */
+export function pickGame(ids: string[], last?: string) {
+  const fresh = ids.filter((id) => id !== last);
+  const from = fresh.length ? fresh : ids;
+  return from[Math.floor(Math.random() * from.length)];
+}

@@ -6,6 +6,7 @@ import {
   pairs,
   questions,
   playable,
+  pickGame,
   points,
 } from "./game";
 import { readFileSync } from "node:fs";
@@ -180,4 +181,11 @@ it("tracks streaks and personal bests", () => {
   expect(better(0, undefined, false)).toBe(false);
   expect(better(300, 200, false)).toBe(true);
   expect(better(6, 5, true)).toBe(false);
+});
+
+it("a random game differs from the last one unless it is the only one", () => {
+  for (let i = 0; i < 50; i++)
+    expect(pickGame(["fly", "rain", "room"], "rain")).not.toBe("rain");
+  expect(pickGame(["rain"], "rain")).toBe("rain");
+  expect(pickGame([])).toBeUndefined();
 });

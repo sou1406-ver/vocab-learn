@@ -86,7 +86,7 @@ main:has(.arcade) {
 }
 .arcade .mode {
   display: grid;
-  grid-template-columns: 29% 1fr 24px;
+  grid-template-columns: 29% 1fr 60px;
   position: relative;
   isolation: isolate;
   align-items: center;
@@ -279,7 +279,7 @@ main:has(.arcade) {
     padding-inline: 10px;
   }
   .arcade .mode {
-    grid-template-columns: 28% 1fr 18px;
+    grid-template-columns: 28% 1fr 48px;
     font-size: 13px;
   }
   .gameHud {
@@ -1103,4 +1103,158 @@ main:has(.arcade) {
 }
 .arcade .sky > .wrong small {
   background: #16151a;
+}
+.arcade .randomGame {
+  width: 100%;
+  min-height: 84px;
+  margin: 14px 0;
+  padding: 14px 18px;
+  gap: 16px;
+  justify-content: flex-start;
+  background: repeating-linear-gradient(
+    130deg,
+    #cd1238 0 14px,
+    #c01035 14px 28px
+  );
+  color: #fffaf0;
+  text-align: left;
+}
+.randomGame > svg:last-child {
+  flex: none;
+  margin-left: auto;
+}
+.randomGame span {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.randomGame strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.randomGame:hover .gameIcon {
+  rotate: 20deg;
+}
+.turnEnd:has(.another) {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 8px;
+}
+.turnEnd:has(.another) .action {
+  grid-column: 1/-1;
+}
+.arcade .another {
+  gap: 8px;
+}
+.arcade .turnEnd:has(.another) .change {
+  margin: 0;
+}
+@media (min-width: 800px) {
+  .arcade .randomGame {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+}
+@media (min-width: 1280px) {
+  #root .arcade .mode h2 {
+    font-size: 25px;
+  }
+  #root main:has(.arcade .mode) {
+    max-width: 1680px;
+  }
+  .arcade:has(.mode) {
+    grid-template-columns: repeat(3, 1fr);
+    padding-inline: 3%;
+  }
+  .arcade:has(.mode) .sources {
+    grid-column: 2/-1;
+    justify-self: end;
+    width: min(100%, 460px);
+  }
+  main:has(.playLayout),
+  .arcade:has(.playLayout) {
+    max-width: 1640px;
+  }
+  .playLayout {
+    grid-template-columns: 26% minmax(0, 1fr);
+    gap: 4%;
+    align-items: stretch;
+    margin-top: clamp(10px, 3vh, 40px);
+  }
+  .playIntro img {
+    height: clamp(240px, 46svh, 560px);
+  }
+  .sky,
+  .rain {
+    height: clamp(260px, 44svh, 560px);
+  }
+  .playBoard .alley,
+  .playBoard .lanes {
+    width: min(100%, max(380px, 54svh));
+  }
+}
+@media (min-width: 1700px) {
+  .arcade:has(.mode) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .arcade .playIntro h1 {
+    font-size: 44px;
+  }
+  .playIntro p {
+    font-size: 19px;
+  }
+  .playBoard :is(.message, .gameHud, .heard, .radioOption, .peek, button) {
+    font-size: 19px;
+  }
+  .playBoard .cue p,
+  .playBoard h2 {
+    font-size: 34px;
+  }
+  .arcade .sky > button {
+    font-size: 26px;
+  }
+  .rain > div:not(.veil) {
+    font-size: 22px;
+  }
+  .playBoard .letters button {
+    width: 72px;
+    min-height: 76px;
+    font-size: 28px;
+  }
+  .playBoard .wordStrip button {
+    min-height: 60px;
+    padding-inline: 20px;
+    font-size: 26px;
+  }
+  .playBoard .assembled {
+    min-height: 130px;
+    font-size: 20px;
+  }
+  .arcade .huntGrid {
+    max-width: min(560px, 54svh);
+  }
+}
+.arcade .gameIcon {
+  position: static;
+  flex: none;
+  width: 100%;
+  max-width: 64px;
+  height: auto;
+}
+.mode:hover .gameIcon {
+  rotate: -6deg;
+}
+.playIntro > .gameIcon {
+  display: none;
+}
+@media (min-width: 961px) {
+  .arcade .playIntro > .gameIcon {
+    display: block;
+    position: absolute;
+    right: -14px;
+    bottom: -10px;
+    max-width: 104px;
+  }
 }
