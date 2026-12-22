@@ -84,7 +84,7 @@ export function WordList({ rows }: { rows: Row[] }) {
         {group.slice(offset, offset + perPage).map((r) => (
           <Link
             key={r.id}
-            state={{ from: "/" }}
+            state={{ from: "/dictionary" }}
             to={{ pathname: "/word/" + r.id, search: params.toString() }}
           >
             <strong>

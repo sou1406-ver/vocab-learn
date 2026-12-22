@@ -53,18 +53,12 @@ body {
   min-height: 44px;
 }
 .siteBar .brand {
-  letter-spacing: -0.04em;
-  font-size: 21px;
-  font-style: italic;
-  font-weight: 900;
-  width: auto;
-  margin: 0;
+  flex: none;
 }
-.brand svg {
-  background: var(--red);
-  padding: 5px;
-  box-sizing: content-box;
-  transform: rotate(-7deg);
+.brand img {
+  display: block;
+  width: auto;
+  height: 34px;
 }
 .siteBar nav a {
   padding: 6px 9px;
@@ -87,7 +81,7 @@ body {
   margin: 0;
   padding: 10px 14px;
 }
-.siteBar .account.signedIn {
+.siteBar .account {
   background: #35323d;
   color: var(--paper);
 }
@@ -255,51 +249,6 @@ body {
 .matches a:focus-visible {
   background: #ffefbc;
 }
-.shortcuts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-.shortcuts a {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: var(--paper);
-  color: var(--ink);
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 700;
-}
-.shortcuts a:hover {
-  text-decoration: none;
-}
-.shortcuts .toEpisode {
-  grid-column: 1/-1;
-  background: var(--gold);
-}
-.shortcuts img {
-  width: 32%;
-  height: 108px;
-  object-fit: cover;
-  clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
-}
-.shortcuts :is(.toReview, .toGames) img {
-  object-position: 50% 12%;
-  background: #9879ef;
-}
-.shortcuts .toReview img {
-  background: #ff9d57;
-}
-.shortcuts strong {
-  display: block;
-  font-weight: 900;
-  font-size: clamp(17px, 2vw, 23px);
-  line-height: 1.28;
-}
-.shortcuts svg {
-  margin: 0 12px 0 auto;
-  flex: none;
-}
 .wordHeading {
   margin: 32px 0 16px;
 }
@@ -431,7 +380,7 @@ section.arcade {
     background: #1f1d24;
     border-top: 1px solid #434049;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 0;
     padding: 4px 0 calc(4px + env(safe-area-inset-bottom));
   }
@@ -487,29 +436,6 @@ section.arcade {
   .lookup input[type="search"] {
     padding: 12px 0;
   }
-  .shortcuts {
-    gap: 10px;
-  }
-  .shortcuts a {
-    gap: 8px;
-    font-size: 12px;
-  }
-  .shortcuts img {
-    height: 84px;
-  }
-  .shortcuts .toEpisode img {
-    width: 42%;
-    height: 96px;
-  }
-  .shortcuts span {
-    padding: 8px 6px 8px 0;
-  }
-  .shortcuts strong {
-    font-size: 16px;
-  }
-  .shortcuts :is(.toReview, .toGames) svg {
-    display: none;
-  }
   .study .grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -520,13 +446,6 @@ section.arcade {
   .study .grid small {
     display: block;
     font-size: 14px;
-  }
-  .siteBar .brand {
-    font-size: 17px;
-  }
-  .brand svg {
-    width: 18px;
-    height: 18px;
   }
   .siteBar .account {
     font-size: 12px;
@@ -556,11 +475,13 @@ section.arcade {
   .siteBar .account svg {
     display: none;
   }
-  .siteBar .brand {
-    font-size: 15px;
-  }
   .siteBar nav a {
-    font-size: 11px;
+    font-size: 10px;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .brand img {
+    height: 30px;
   }
 }
 
@@ -779,12 +700,6 @@ section.arcade {
 }
 .wordPages span {
   font-size: 14px;
-}
-@media (min-width: 961px) and (min-height: 780px) {
-  .study .shortcuts {
-    position: sticky;
-    top: 20px;
-  }
 }
 .pageLoading,
 .notFound {

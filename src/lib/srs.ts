@@ -1,6 +1,6 @@
 import type { Progress, Sense, Word } from "../data/types";
 import { day } from "./date";
-const intervals = [1, 3, 7, 14, 30, 60];
+export const intervals = [1, 3, 7, 14, 30, 60];
 export type History = Record<string, Progress | undefined>;
 export function eligible(word: Word, sense: Sense, history: History) {
   const state = sense.unlockAfter && history[sense.unlockAfter]?.state;

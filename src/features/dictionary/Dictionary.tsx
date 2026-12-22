@@ -150,7 +150,7 @@ export function Detail(props: Props) {
         onClick={() =>
           state?.from
             ? navigate(-1)
-            : navigate({ pathname: "/", search }, { replace: true })
+            : navigate({ pathname: "/dictionary", search }, { replace: true })
         }
       >
         <ArrowLeft size={20} aria-hidden="true" />

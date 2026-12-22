@@ -18,7 +18,8 @@ import {
   useNavigate,
   useNavigationType,
 } from "react-router-dom";
-import { Shortcuts } from "./Shortcuts";
+import { Home } from "./Home";
+import { Me } from "./Me";
 import { posLabel } from "../data/labels";
 import { index, type Row } from "../data/load";
 import { subscribe, login, logout, save, configured } from "../lib/firebase";
@@ -33,9 +34,9 @@ import {
   Search as Magnifier,
   RotateCcw,
   ArrowUpRight,
-  LogOut,
+  House,
   LogIn,
-  BookOpenText,
+  CircleUserRound,
 } from "lucide-react";
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/700.css";
@@ -48,8 +49,9 @@ import { useBook } from "../features/episode/storage";
 const Episodes = lazy(() => import("../features/episode/Episodes"));
 const Games = lazy(() => import("../features/games/Games"));
 const pages = [
+  { path: "/", label: "Trang chủ", Icon: House },
   { path: "/episodes", label: "Tập học", Icon: BookOpen },
-  { path: "/", label: "Tra từ", Icon: Magnifier },
+  { path: "/dictionary", label: "Tra từ", Icon: Magnifier },
   { path: "/review", label: "Ôn tập", Icon: RotateCcw },
   { path: "/games", label: "Trò chơi", Icon: Gamepad2 },
   { path: "/library", label: "Thư viện", Icon: LibraryBig },
@@ -167,22 +169,23 @@ function App() {
   const positions = useRef(new Map<string, number>());
   const background =
     pathname.startsWith("/word/") &&
-    ["/library", "/review"].includes(state?.from)
+    ["/", "/me", "/library", "/review"].includes(state?.from)
       ? state.from
       : null;
-  const home = pathname === "/";
-  const lookup = home || pathname.startsWith("/word/");
-  const study = lookup || pathname === "/review" || pathname === "/library";
+  const dictionary = pathname === "/dictionary";
+  const lookup = dictionary || pathname.startsWith("/word/");
+  const study =
+    lookup || ["/", "/me", "/review", "/library"].includes(pathname);
   useLayoutEffect(() => {
     const saved = positions.current;
     if (action === "POP" && saved.has(key)) window.scrollTo(0, saved.get(key)!);
-    else if (!home || !location.search) window.scrollTo(0, 0);
+    else if (!dictionary || !location.search) window.scrollTo(0, 0);
     function remember() {
       saved.set(key, window.scrollY);
     }
     window.addEventListener("scroll", remember);
     return () => window.removeEventListener("scroll", remember);
-  }, [key, action, home, location.search]);
+  }, [key, action, dictionary, location.search]);
 
   const [rows, setRows] = useState<Row[]>([]);
   const [error, report] = useState("");
@@ -206,27 +209,17 @@ function App() {
       report("Không lưu được tiến độ. Kiểm tra đăng nhập và quyền ghi."),
     );
   };
-  const account = (
-    <button
-      className={uid ? "account signedIn" : "account"}
-      disabled={!configured}
-      onClick={() => {
-        report("");
-        (uid ? logout() : login()).catch((e) =>
-          report("Lỗi xác thực Google · " + e.code),
-        );
-      }}
-    >
-      {uid ? <LogOut size={17} /> : <LogIn size={17} />}
-      {uid ? "Đăng xuất" : "Đăng nhập Google"}
-    </button>
-  );
+  const toggle = () => {
+    report("");
+    (uid ? logout() : login()).catch((e) =>
+      report("Lỗi xác thực Google · " + e.code),
+    );
+  };
   return (
     <>
       <header className="siteBar">
         <Link className="brand" to="/">
-          <BookOpenText aria-hidden="true" />
-          Vocab Learn
+          <img src="/logo.svg" alt="Vocab Learn" width="1199" height="220" />
         </Link>
         <nav aria-label="Điều hướng chính">
           {pages.map(({ path, Icon, label }) => (
@@ -234,7 +227,9 @@ function App() {
               key={path}
               to={path}
               aria-current={
-                (path === "/" ? lookup : pathname === path) ? "page" : undefined
+                (path === "/dictionary" ? lookup : pathname === path)
+                  ? "page"
+                  : undefined
               }
             >
               <Icon size={19} aria-hidden="true" />
@@ -242,13 +237,20 @@ function App() {
             </Link>
           ))}
         </nav>
-        {account}
+        <Link
+          className="account"
+          to="/me"
+          aria-current={pathname === "/me" ? "page" : undefined}
+        >
+          <CircleUserRound size={18} aria-hidden="true" />
+          Tài khoản
+        </Link>
       </header>
       <main className={study ? "study" : undefined}>
         {pending && <p>Đang chờ đồng bộ…</p>}
         {error && <p role="alert">{error}</p>}
         {book.error && <p role="alert">{book.error}</p>}
-        {home ? (
+        {dictionary ? (
           <div className="lookupHero">
             <img src="/characters/pet/happy.webp" alt="" />
             <div>
@@ -259,7 +261,7 @@ function App() {
             </div>
           </div>
         ) : (
-          study && <Search rows={rows} />
+          study && pathname !== "/me" && <Search rows={rows} />
         )}
         {!rows.length && !error && (
           <p className="pageLoading" role="status">
@@ -274,13 +276,15 @@ function App() {
                 <Route path="/word/:id" element={null} />
                 <Route
                   path="/"
+                  element={<Home rows={rows} book={book} uid={uid} />}
+                />
+                <Route
+                  path="/me"
                   element={
-                    <>
-                      <Shortcuts book={book} uid={uid} />
-                      <WordList rows={rows} />
-                    </>
+                    <Me rows={rows} book={book} uid={uid} toggle={toggle} />
                   }
                 />
+                <Route path="/dictionary" element={<WordList rows={rows} />} />
                 <Route path="/library" element={<Library rows={rows} />} />
                 <Route
                   path="/review"
@@ -302,7 +306,14 @@ function App() {
                               ? "Gõ lại 10 từ theo nghĩa tiếng Việt. Đăng nhập để lưu tiến độ và ôn đúng lịch."
                               : "Cần cấu hình Firebase để đăng nhập và ôn thử."}
                           </p>
-                          {account}
+                          <button
+                            className="account"
+                            disabled={!configured}
+                            onClick={toggle}
+                          >
+                            <LogIn size={17} />
+                            Đăng nhập Google
+                          </button>
                           <Link to="/games">
                             Chơi thử không cần đăng nhập{" "}
                             <ArrowUpRight size={18} />
@@ -330,7 +341,7 @@ function App() {
                     <div className="notFound">
                       <img src="/characters/pet/surprised.webp" alt="" />
                       <h1>Không có trang này</h1>
-                      <Link to="/">Về trang tra từ</Link>
+                      <Link to="/">Về trang chủ</Link>
                     </div>
                   }
                 />

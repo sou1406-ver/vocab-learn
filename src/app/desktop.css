@@ -20,8 +20,11 @@
     gap: clamp(25px, 7vh, 80px);
   }
   .siteBar .brand {
-    font-size: clamp(19px, 1.5vw, 24px);
-    gap: 11px;
+    justify-content: flex-start;
+  }
+  .brand img {
+    width: 100%;
+    height: auto;
   }
   .siteBar nav {
     display: grid;
@@ -58,20 +61,6 @@
     min-width: 0;
     padding: clamp(28px, 3.3vw, 60px) clamp(26px, 3.4vw, 64px) 60px;
   }
-  .study:has(.lookupHero) {
-    display: grid;
-    grid-template-columns: minmax(0, 2.15fr) minmax(224px, 1fr);
-    align-content: start;
-    gap: 0 clamp(18px, 2vw, 32px);
-  }
-  .study:has(.lookupHero) > p {
-    grid-column: 1/-1;
-  }
-  .lookupHero,
-  .wordHeading,
-  .study:has(.lookupHero) .grid {
-    grid-column: 1;
-  }
   .lookupHero {
     margin: 0;
     padding: clamp(24px, 2.6vw, 44px) 5%;
@@ -103,53 +92,6 @@
   .lookupHero input[type="search"] {
     font-size: 18px;
   }
-  .shortcuts {
-    grid-column: 2;
-    grid-row: span 3;
-    grid-template-columns: 1fr;
-    align-self: start;
-    align-content: start;
-    gap: 16px;
-  }
-  .shortcuts a {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0;
-    position: relative;
-  }
-  .shortcuts img {
-    grid-column: 1/-1;
-    clip-path: none;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1.9;
-  }
-  .shortcuts .toGames img {
-    object-fit: contain;
-    object-position: center bottom;
-    background: linear-gradient(120deg, #9879ef 60%, #b39cf6 60%);
-  }
-  .shortcuts .toReview img {
-    object-fit: contain;
-    object-position: center bottom;
-    background: linear-gradient(120deg, #ff9d57 60%, #ffb985 60%);
-  }
-  .shortcuts span {
-    padding: 12px 0 14px 16px;
-  }
-  .shortcuts strong {
-    margin-top: 4px;
-    font-size: clamp(18px, 1.48vw, 25px);
-  }
-  .shortcuts svg {
-    margin-right: 14px;
-  }
-  .shortcuts a:hover {
-    text-decoration: none;
-  }
-  .shortcuts a:is(:hover, :focus-visible) svg {
-    transform: translate(3px, -3px);
-  }
   .study .grid a {
     padding: 18px;
   }
@@ -161,10 +103,6 @@
   }
   .study .grid a:focus-visible {
     outline-offset: -3px;
-  }
-  .study:has(.lookupHero) .grid small {
-    display: block;
-    margin-bottom: 5px;
   }
   .study > .entry {
     display: grid;
@@ -268,12 +206,6 @@
   }
 }
 @media (min-width: 961px) and (max-width: 1180px) {
-  .study:has(.lookupHero) .grid a {
-    padding: 12px;
-  }
-  .study:has(.lookupHero) .grid strong {
-    font-size: 18px;
-  }
   #root .arcade:has(.mode) {
     gap: 12px;
   }
@@ -282,7 +214,7 @@
   }
 }
 @media (min-width: 1500px) {
-  .study:has(.lookupHero) .grid {
+  .study .wordList .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .study > .entry > .definitions {

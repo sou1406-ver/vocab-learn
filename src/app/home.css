@@ -1,0 +1,394 @@
+.home > h1 {
+  margin: 8px 0 20px;
+  font-size: clamp(32px, 4.4vw, 60px);
+  line-height: 1.1;
+}
+.home > h1 em {
+  color: var(--gold);
+}
+.home h2,
+.me h2 {
+  margin: 34px 0 14px;
+}
+.home a:hover,
+.me a:hover {
+  text-decoration: none;
+}
+.study :is(.home, .me) .grid {
+  background: none;
+}
+.homeEpisode {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 330px;
+  overflow: hidden;
+  color: var(--paper);
+  background: var(--coal);
+  isolation: isolate;
+}
+.homeEpisode img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.homeEpisode > div {
+  display: grid;
+  justify-items: start;
+  width: min(100%, 560px);
+  padding: 26px 64px 24px 28px;
+  background: var(--red);
+  clip-path: polygon(0 0, 92% 0, 100% 100%, 0 100%);
+}
+.homeEpisode small {
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+.homeEpisode strong {
+  font-size: clamp(25px, 2.8vw, 40px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+.homeEpisode b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  margin-top: 14px;
+  padding: 0 18px;
+  background: var(--gold);
+  color: var(--coal);
+}
+.homeEpisode:hover b {
+  filter: brightness(0.93);
+}
+.homeTasks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.homeTasks a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.homeTasks img {
+  flex: none;
+  width: 32%;
+  max-width: 170px;
+  height: 118px;
+  object-fit: cover;
+  object-position: 50% 12%;
+  background: #ff9d57;
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
+}
+.homeTasks .toGames img {
+  background: #9879ef;
+}
+.homeTasks strong {
+  display: block;
+  font-size: clamp(17px, 1.6vw, 24px);
+  font-weight: 900;
+  line-height: 1.28;
+}
+.homeTasks svg {
+  flex: none;
+  margin: 0 16px 0 auto;
+}
+.homeProgress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-top: 16px;
+  padding: 16px 22px;
+  background: #25232c;
+  color: var(--paper);
+}
+.homeProgress:hover {
+  background: #302e37;
+}
+.homeProgress dl,
+.known dl {
+  display: flex;
+  gap: 10px 36px;
+  margin: 0;
+}
+.homeProgress dl div,
+.known dl div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.homeProgress dt,
+.known dt {
+  color: #cdc7ce;
+  font-size: 14px;
+}
+.homeProgress dd,
+.known dd {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.homeProgress span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gold);
+  font-size: 15px;
+  font-weight: 700;
+}
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 26px;
+  background: var(--red);
+}
+.profile img {
+  flex: none;
+  width: 92px;
+  height: 92px;
+  object-fit: cover;
+  background: var(--gold);
+  border: 4px solid var(--paper);
+  border-radius: 50%;
+}
+.profile div {
+  min-width: 0;
+  flex: 1;
+}
+.profile h1 {
+  margin: 0;
+  font-size: clamp(25px, 3vw, 40px);
+  overflow-wrap: anywhere;
+}
+.profile p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.profile button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+}
+.study .profile button:not(.quiet) {
+  background: var(--gold);
+}
+.known,
+.charts figure {
+  margin: 0;
+  padding: 22px 26px;
+  background: #25232c;
+}
+.known {
+  margin-top: 16px;
+}
+.known p {
+  margin: 0;
+}
+.known p strong {
+  margin-right: 4px;
+  font-size: clamp(44px, 5vw, 68px);
+  font-weight: 900;
+  line-height: 1;
+}
+.known progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin: 14px 0 18px;
+  appearance: none;
+  border: 0;
+  background: #46424e;
+}
+.known progress::-webkit-progress-bar {
+  background: #46424e;
+}
+.known progress::-webkit-progress-value {
+  background: var(--gold);
+}
+.known progress::-moz-progress-bar {
+  background: var(--gold);
+}
+.known small {
+  display: block;
+  margin-top: 12px;
+  color: #cdc7ce;
+  font-size: 14px;
+}
+.charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.charts figcaption {
+  color: #cdc7ce;
+  font-size: 14px;
+}
+.charts figcaption strong {
+  display: block;
+  color: var(--paper);
+  font-size: 18px;
+}
+.bars {
+  display: flex;
+  gap: 6px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* Reversed so the name is read before its value. */
+.bars li {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  align-items: center;
+  height: 190px;
+  min-width: 0;
+}
+.bars span {
+  width: 100%;
+  padding-top: 6px;
+  border-top: 1px solid #5d5867;
+  color: #cdc7ce;
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+.bars i {
+  flex: 0 1 auto;
+  width: min(100%, 24px);
+  background: var(--gold);
+  border-radius: 4px 4px 0 0;
+}
+.bars b {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.meEpisodes {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.meEpisodes :is(a, div) {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 68px;
+  padding: 10px 22px;
+  background: #242229;
+  color: var(--paper);
+  font-weight: 700;
+}
+.meEpisodes div {
+  color: #aaa4b0;
+}
+.meEpisodes a:hover {
+  background: #35323d;
+}
+.meEpisodes b {
+  color: var(--gold);
+  font-size: 24px;
+  font-style: italic;
+  font-weight: 900;
+}
+.meEpisodes div b {
+  color: inherit;
+}
+.meEpisodes small {
+  display: block;
+  color: #cdc7ce;
+  font-size: 14px;
+}
+.meEpisodes svg {
+  flex: none;
+  margin-left: auto;
+}
+@media (max-width: 680px) {
+  .home > h1 {
+    margin: 0 0 14px;
+  }
+  .homeEpisode {
+    min-height: 300px;
+  }
+  .homeEpisode img {
+    height: 66%;
+  }
+  .homeEpisode > div {
+    padding: 16px 44px 18px 18px;
+  }
+  .homeTasks,
+  .charts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .homeTasks,
+  .homeProgress {
+    margin-top: 10px;
+  }
+  .homeTasks img {
+    height: 92px;
+  }
+  .homeProgress {
+    flex-wrap: wrap;
+    padding: 14px 18px;
+  }
+  .profile {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px;
+  }
+  .profile img {
+    width: 68px;
+    height: 68px;
+  }
+  .profile button {
+    width: 100%;
+  }
+  .known,
+  .charts figure {
+    padding: 18px;
+  }
+  .bars li {
+    height: 160px;
+  }
+  .bars span {
+    font-size: 11px;
+  }
+}
+@media (min-width: 961px) {
+  .home .grid,
+  .me .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .homeEpisode {
+    min-height: clamp(330px, 46vh, 520px);
+  }
+}
+@media (max-width: 365px) {
+  .bars {
+    gap: 3px;
+  }
+  .bars span {
+    font-size: 10px;
+    letter-spacing: -0.04em;
+  }
+}

@@ -34,6 +34,12 @@ export const db =
     }),
   });
 export const configured = !!auth;
+export function profile() {
+  const user = auth?.currentUser;
+  return (
+    user && { name: user.displayName, email: user.email, photo: user.photoURL }
+  );
+}
 export async function login() {
   if (auth) await signInWithPopup(auth, new GoogleAuthProvider());
 }

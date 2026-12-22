@@ -14,15 +14,23 @@ export default defineConfig({
         display: "standalone",
         theme_color: "#141318",
         background_color: "#141318",
-        icons: [192, 512].map((size) => ({
-          src: "/icon-" + size + ".png",
-          sizes: size + "x" + size,
-          type: "image/png",
-        })),
+        icons: [
+          ...[192, 512].map((size) => ({
+            src: "/icon-" + size + ".png",
+            sizes: size + "x" + size,
+            type: "image/png",
+          })),
+          {
+            src: "/icon-maskable-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
       },
       workbox: {
         globPatterns: [
-          "**/*.{js,css,html,png,woff2}",
+          "**/*.{js,css,html,png,svg,woff2}",
           "dictionary/index.json",
           "episodes/*.json",
         ],
