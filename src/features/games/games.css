@@ -86,7 +86,7 @@ main:has(.arcade) {
 }
 .arcade .mode {
   display: grid;
-  grid-template-columns: 29% 1fr 60px;
+  grid-template-columns: 29% 1fr 24px;
   position: relative;
   isolation: isolate;
   align-items: center;
@@ -116,12 +116,10 @@ main:has(.arcade) {
 }
 .mode img {
   position: absolute;
-  width: 36%;
+  width: 25%;
   height: 100%;
   object-fit: contain;
-  object-position: center bottom;
-  bottom: 0;
-  left: -4%;
+  left: 0.5%;
   pointer-events: none;
 }
 .mode div {
@@ -279,7 +277,7 @@ main:has(.arcade) {
     padding-inline: 10px;
   }
   .arcade .mode {
-    grid-template-columns: 28% 1fr 48px;
+    grid-template-columns: 28% 1fr 18px;
     font-size: 13px;
   }
   .gameHud {
@@ -1243,7 +1241,7 @@ main:has(.arcade) {
   max-width: 64px;
   height: auto;
 }
-.mode:hover .gameIcon {
+.mode:hover img {
   rotate: -6deg;
 }
 .playIntro > .gameIcon {

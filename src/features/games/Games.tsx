@@ -405,7 +405,7 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
           </button>
           {modes.map((m) => (
             <Link key={m.id} className="mode" to={back + "&game=" + m.id}>
-              <img src={"/characters/" + m.pic + "/happy.webp"} alt="" />
+              <img src={"/games/" + m.id + ".webp"} alt="" />
               <div>
                 <b>{m.label}</b>
                 {best[id + ":" + m.id] !== undefined && (
@@ -418,11 +418,7 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
                 <h2>{m.name}</h2>
                 {m.tip}
               </div>
-              <img
-                className="gameIcon"
-                src={"/games/" + m.id + ".webp"}
-                alt=""
-              />
+              <ArrowUpRight />
             </Link>
           ))}
           <p className="message">
