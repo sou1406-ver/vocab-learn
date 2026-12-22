@@ -60,12 +60,6 @@ main:has(.episode) > p {
   color: var(--coal);
 }
 
-.episode.loading {
-  display: grid;
-  place-items: center;
-  min-height: 65svh;
-  font-weight: 700;
-}
 .episode .backToList {
   display: inline-flex;
   align-items: center;
@@ -254,6 +248,20 @@ main:has(.episode) > p {
 }
 .chapter.next small {
   color: #4b4334;
+}
+.chapter.seen {
+  grid-template-columns: 55px 1fr minmax(96px, 32%);
+}
+.chapter .scene {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  width: calc(100% + 16px);
+  height: calc(100% + 36px);
+  min-height: 100px;
+  margin: -18px -16px -18px 0;
+  object-fit: cover;
+  clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
 }
 @media (hover: hover) {
   a.chapter {
@@ -970,6 +978,17 @@ main:has(.episode) > p {
 .player[data-step="13"] .landscape {
   min-height: 30vh;
 }
+.player .stage .landscape.memory {
+  flex: none;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  background-position: center;
+}
+/* Replaying the scene keeps the line and its buttons in view. */
+.player .stage.talking .landscape.memory {
+  aspect-ratio: auto;
+  height: min(56.25vw, 56svh);
+}
 .pagePanel > p {
   padding-inline: 16px;
 }
@@ -1007,6 +1026,17 @@ main:has(.episode) > p {
   }
   .chapter .number {
     font-size: 32px;
+  }
+  .chapter.seen {
+    grid-template-columns: 45px 1fr 30%;
+  }
+  .chapter.seen b > svg:last-child {
+    display: none;
+  }
+  .chapter .scene {
+    width: calc(100% + 14px);
+    height: calc(100% + 28px);
+    margin: -14px -14px -14px 0;
   }
   .chapter b {
     margin-top: 0;

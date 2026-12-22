@@ -23,6 +23,7 @@ import { Me } from "./Me";
 import { posLabel } from "../data/labels";
 import { index, type Row } from "../data/load";
 import { subscribe, login, logout, save, configured } from "../lib/firebase";
+import { Notice } from "../lib/Notice";
 import type { History } from "../lib/srs";
 import type { Progress } from "../data/types";
 import { Library, Detail } from "../features/dictionary/Dictionary";
@@ -248,7 +249,14 @@ function App() {
       </header>
       <main className={study ? "study" : undefined}>
         {pending && <p>Đang chờ đồng bộ…</p>}
-        {error && <p role="alert">{error}</p>}
+        {error &&
+          (rows.length ? (
+            <p role="alert">{error}</p>
+          ) : (
+            <Notice pose="hien-flustered" error>
+              {error}
+            </Notice>
+          ))}
         {book.error && <p role="alert">{book.error}</p>}
         {dictionary ? (
           <div className="lookupHero">
@@ -264,12 +272,10 @@ function App() {
           study && pathname !== "/me" && <Search rows={rows} />
         )}
         {!rows.length && !error && (
-          <p className="pageLoading" role="status">
-            Đang tải từ điển…
-          </p>
+          <Notice pose="pet-sleepy">Đang tải từ điển…</Notice>
         )}
         {!!rows.length && (
-          <Suspense fallback="Đang tải…">
+          <Suspense fallback={<Notice pose="pet-sleepy">Đang tải…</Notice>}>
             {/* Keep the lesson or library mounted while a word is open. */}
             <Activity mode={background ? "hidden" : "visible"}>
               <Routes location={background ?? location}>
@@ -298,7 +304,7 @@ function App() {
                       />
                     ) : (
                       <div className="reviewStart">
-                        <img src="/characters/linh/happy.webp" alt="" />
+                        <img src="/poses/linh-grin.webp" alt="" />
                         <div>
                           <h1>Ôn tập</h1>
                           <p>

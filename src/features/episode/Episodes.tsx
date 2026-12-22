@@ -4,6 +4,7 @@ import type { Row } from "../../data/load";
 import { json, loadEpisode, type Content } from "./content";
 import { unlocked, type Listing } from "./engine";
 import type { Book } from "./storage";
+import { Notice } from "../../lib/Notice";
 import Player from "./Player";
 import { ArrowUpRight, Check, LockKeyhole } from "lucide-react";
 import "@fontsource/be-vietnam-pro/400.css";
@@ -41,21 +42,17 @@ export default function Episodes({ rows, book }: { rows: Row[]; book: Book }) {
   }, [id]);
   if (error)
     return (
-      <p role="alert">Chưa tải được tập. Hãy kiểm tra kết nối và tải lại.</p>
+      <Notice pose="hien-flustered" error>
+        Chưa tải được tập. Hãy kiểm tra kết nối và tải lại.
+      </Notice>
     );
   if (!runs || !list.length)
-    return (
-      <div role="status" className="episode loading">
-        Đang mở sổ tập…
-      </div>
-    );
+    return <Notice pose="pet-sleepy">Đang mở sổ tập…</Notice>;
   if (id && open)
     return data?.e.id === id ? (
       <Player key={id} content={data} book={book} />
     ) : (
-      <div role="status" className="episode loading">
-        Đang tải tập…
-      </div>
+      <Notice pose="pet-sleepy">Đang tải tập…</Notice>
     );
   const next = list.find(
     (t) => !runs[t.id]?.done.required && unlocked(list, runs, t.id),
@@ -96,11 +93,23 @@ export default function Episodes({ rows, book }: { rows: Row[]; book: Book }) {
           );
           return unlocked(list, runs, item.id) ? (
             <Link
-              className={item === next ? "chapter next" : "chapter"}
+              className={
+                "chapter" +
+                (item === next ? " next" : "") +
+                (r?.done.required ? " seen" : "")
+              }
               key={item.id}
               to={"/episode/" + item.id}
             >
               {label}
+              {r?.done.required && (
+                <img
+                  className="scene"
+                  src={"/memories/" + item.id + ".webp"}
+                  loading="lazy"
+                  alt=""
+                />
+              )}
               <b>
                 {r?.done.required && <Check size={17} />}
                 {r?.step === 13

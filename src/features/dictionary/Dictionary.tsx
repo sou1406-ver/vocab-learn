@@ -3,6 +3,7 @@ import { useEffect, useState, lazy, Suspense } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { batch, type Row, type Entry } from "../../data/load";
 import { posLabel, topicLabel, usageLabel } from "../../data/labels";
+import { Notice } from "../../lib/Notice";
 import type { Sense, Progress } from "../../data/types";
 import { eligible, encounter, type History } from "../../lib/srs";
 const Roots = lazy(() => import("../library/Roots"));
@@ -159,7 +160,9 @@ export function Detail(props: Props) {
       {row ? (
         <Article key={row.id} row={row} {...props} />
       ) : (
-        <p>Không tìm thấy từ.</p>
+        <Notice pose="phuc-shocked">
+          Không tìm thấy từ này. Thử gõ lại vào ô tìm từ ở trên.
+        </Notice>
       )}
     </>
   );
@@ -174,7 +177,11 @@ function Article({ row, rows, history, queue }: Props & { row: Row }) {
       .catch(() => fail(true));
   }, [row]);
   if (failed)
-    return <p role="alert">Không tải được lô từ. Kiểm tra kết nối.</p>;
+    return (
+      <Notice pose="hien-flustered" error>
+        Không tải được từ này. Kiểm tra kết nối rồi thử lại.
+      </Notice>
+    );
   if (!entry) return <p>Đang tải…</p>;
   const { word: w, senses } = entry;
   return (

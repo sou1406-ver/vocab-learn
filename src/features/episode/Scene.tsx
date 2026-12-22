@@ -72,7 +72,7 @@ export function Stage({
       }}
     >
       <div
-        className="landscape"
+        className={image ? "landscape memory" : "landscape"}
         style={{
           backgroundImage:
             'url("' +
@@ -80,7 +80,9 @@ export function Stage({
             '"),linear-gradient(155deg,#f5dfae,#98c7af 55%,#406c5c)',
         }}
       >
-        {!narrator &&
+        {/* A memory picture already shows the characters. */}
+        {!image &&
+          !narrator &&
           [...e.cast]
             .sort(
               (a, b) => Number(a === node.speaker) - Number(b === node.speaker),
