@@ -1,25 +1,29 @@
 import data from "./roots.json";
+import { posLabel } from "../../data/labels";
 export default function Roots({ text }: { text?: string }) {
   const roots = data.roots.filter(
     (r) => !text || r.words.some((w) => w.text === text),
   );
   return (
-    <section>
-      <h2>Gốc từ</h2>
-      {!roots.length && <p>Chưa có gốc từ trong thư viện.</p>}
+    <section className="roots">
+      {!roots.length && <p>Từ này chưa có gốc từ trong thư viện.</p>}
       {roots.map((root) => (
-        <details key={root.id}>
+        <details key={root.id} open={!!text}>
           <summary>
-            {root.forms.join(" / ")} · {root.meaning}
+            <small>{root.words.length} từ</small>{" "}
+            <b>{root.forms.join(" / ")}</b> <span>{root.meaning}</span>
           </summary>
-          <p>{root.origin}</p>
+          <p className="rootOrigin">Nguồn gốc: {root.origin}</p>
           {root.words.map((w) => (
-            <p key={w.text}>
-              <b>{w.text}</b> ({w.parts.map((p) => p.text).join(" + ")}) —{" "}
-              {w.meaning}
-              <br />
-              {w.logic}
-            </p>
+            <div className="rootWord" key={w.text}>
+              <p>
+                <b lang="en">{w.text}</b> {w.meaning}{" "}
+                <small className="pos">{posLabel(w.pos)}</small>
+              </p>
+              <small>
+                {w.parts.map((p) => p.text).join(" + ")}: {w.logic}
+              </small>
+            </div>
           ))}
         </details>
       ))}

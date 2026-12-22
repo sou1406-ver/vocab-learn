@@ -18,6 +18,8 @@ import {
   useNavigate,
   useNavigationType,
 } from "react-router-dom";
+import { Shortcuts } from "./Shortcuts";
+import { posLabel } from "../data/labels";
 import { index, type Row } from "../data/load";
 import { subscribe, login, logout, save, configured } from "../lib/firebase";
 import type { History } from "../lib/srs";
@@ -137,17 +139,22 @@ function Search({ rows }: { rows: Row[] }) {
       </div>
       {q && (
         <div className="matches">
-          {matches.length
-            ? matches.map((r) => (
-                <Link
-                  key={r.id}
-                  state={wordState(r.id)}
-                  to={"/word/" + r.id + location.search}
-                >
-                  <b>{r.text}</b> {r.us} · {r.pos} · {r.meaning}
-                </Link>
-              ))
-            : "Không tìm thấy từ"}
+          {matches.length ? (
+            matches.map((r) => (
+              <Link
+                key={r.id}
+                state={wordState(r.id)}
+                to={"/word/" + r.id + location.search}
+              >
+                <b lang="en">{r.text}</b> <small>{r.us}</small>
+                <span>
+                  {r.meaning} <small>{posLabel(r.pos)}</small>
+                </span>
+              </Link>
+            ))
+          ) : (
+            <p role="status">Không có từ nào bắt đầu bằng “{query.trim()}”.</p>
+          )}
         </div>
       )}
     </div>
@@ -201,7 +208,7 @@ function App() {
   };
   const account = (
     <button
-      className="account"
+      className={uid ? "account signedIn" : "account"}
       disabled={!configured}
       onClick={() => {
         report("");
@@ -254,6 +261,11 @@ function App() {
         ) : (
           study && <Search rows={rows} />
         )}
+        {!rows.length && !error && (
+          <p className="pageLoading" role="status">
+            Đang tải từ điển…
+          </p>
+        )}
         {!!rows.length && (
           <Suspense fallback="Đang tải…">
             {/* Keep the lesson or library mounted while a word is open. */}
@@ -264,22 +276,7 @@ function App() {
                   path="/"
                   element={
                     <>
-                      <div className="shortcuts">
-                        <Link to="/episodes">
-                          <img src="/backgrounds/nhom.webp" alt="" />
-                          <span>
-                            Học theo tập<strong>Chuyện trong ngõ</strong>
-                          </span>
-                          <ArrowUpRight />
-                        </Link>
-                        <Link to="/games">
-                          <img src="/characters/giap/happy.webp" alt="" />
-                          <span>
-                            Luyện từ<strong>Phòng chơi</strong>
-                          </span>
-                          <ArrowUpRight />
-                        </Link>
-                      </div>
+                      <Shortcuts book={book} uid={uid} />
                       <WordList rows={rows} />
                     </>
                   }
@@ -326,6 +323,16 @@ function App() {
                 <Route
                   path="/games"
                   element={<Games rows={rows} book={book} />}
+                />
+                <Route
+                  path="*"
+                  element={
+                    <div className="notFound">
+                      <img src="/characters/pet/surprised.webp" alt="" />
+                      <h1>Không có trang này</h1>
+                      <Link to="/">Về trang tra từ</Link>
+                    </div>
+                  }
                 />
               </Routes>
             </Activity>

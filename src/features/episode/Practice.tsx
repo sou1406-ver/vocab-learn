@@ -49,8 +49,8 @@ export function Fill({
       />
       {result ? (
         <>
-          <p role="status">
-            {result === "ok" ? "Đúng rồi" : <>Đáp án · {expected}</>}
+          <p role="status" className={"verdict " + result}>
+            {result === "ok" ? "Đúng rồi" : <>Chưa đúng. Đáp án: {expected}</>}
           </p>
           {result === "no" && dictation && (
             <p>
@@ -125,9 +125,18 @@ export function Writing({
   }
   return (
     <>
-      <p>{w.promptVi}</p>
-      <p>{w.useWords.map((id) => dict[id].word.text).join(" · ")}</p>
-      <blockquote>{w.exampleEn}</blockquote>
+      <h2>{w.promptVi}</h2>
+      <p className="useWords">
+        Dùng từ:{" "}
+        {w.useWords.map((id) => (
+          <b key={id} lang="en">
+            {dict[id].word.text}
+          </b>
+        ))}
+      </p>
+      <blockquote>
+        Ví dụ: <span lang="en">{w.exampleEn}</span>
+      </blockquote>
       <textarea
         className="fill"
         aria-label="Câu của bạn"

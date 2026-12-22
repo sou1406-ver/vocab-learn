@@ -10,6 +10,12 @@ export function eligible(word: Word, sense: Sense, history: History) {
     (!sense.unlockAfter || state === "learning" || state === "stable")
   );
 }
+export function due(history: History, today = day()) {
+  return Object.values(history).filter(
+    (p): p is Progress =>
+      !!p && (p.state === "seen" || !p.recall || p.recall.due <= today),
+  );
+}
 export function encounter(senseId: string, at = new Date()): Progress {
   return { senseId, state: "seen", firstSeen: { date: day(at) } };
 }

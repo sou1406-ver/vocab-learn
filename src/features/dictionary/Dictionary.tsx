@@ -1,41 +1,58 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Volume2 } from "lucide-react";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { batch, type Row, type Entry } from "../../data/load";
+import { posLabel, topicLabel, usageLabel } from "../../data/labels";
 import type { Sense, Progress } from "../../data/types";
 import { eligible, encounter, type History } from "../../lib/srs";
 const Roots = lazy(() => import("../library/Roots"));
 export function Library({ rows }: { rows: Row[] }) {
   const [roots, toggle] = useState(false);
+  const words = rows
+    .filter((r) => r.functionWord && !r.compact)
+    .sort((a, b) => a.text.localeCompare(b.text, "en"));
   return (
     <>
       <div className="libraryTools">
         <h1>Thư viện</h1>
-        <label className="rootSwitch">
-          <input
-            type="checkbox"
-            checked={roots}
-            onChange={() => toggle(!roots)}
-          />{" "}
-          Xem cấu tạo từ
-        </label>
-      </div>{" "}
-      {roots && (
-        <Suspense fallback="Đang tải…">
-          <Roots />
-        </Suspense>
-      )}
-      <h2>Từ chức năng</h2>
-      <div className="grid">
-        {rows
-          .filter((r) => r.functionWord && !r.compact)
-          .sort((a, b) => a.text.localeCompare(b.text, "en"))
-          .map((r) => (
-            <Link key={r.id} state={{ from: "/library" }} to={"/word/" + r.id}>
-              <strong>{r.text}</strong> {r.meaning}
-            </Link>
-          ))}
+        <div className="tabs" role="group" aria-label="Chọn mục thư viện">
+          <button aria-pressed={!roots} onClick={() => toggle(false)}>
+            Từ chức năng
+          </button>
+          <button aria-pressed={roots} onClick={() => toggle(true)}>
+            Gốc từ
+          </button>
+        </div>
       </div>
+      {roots ? (
+        <>
+          <p className="libraryNote">
+            Biết một gốc từ thì đoán được nghĩa của cả nhóm. Bấm vào từng gốc để
+            xem các từ tạo ra từ nó.
+          </p>
+          <Suspense fallback="Đang tải…">
+            <Roots />
+          </Suspense>
+        </>
+      ) : (
+        <>
+          <p className="libraryNote">
+            {words.length} từ như the, of, be giúp ghép câu. Các từ này chỉ để
+            tra, không có trong lịch ôn.
+          </p>
+          <div className="grid">
+            {words.map((r) => (
+              <Link
+                key={r.id}
+                state={{ from: "/library" }}
+                to={"/word/" + r.id}
+              >
+                <strong lang="en">{r.text}</strong> {r.meaning}
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
     </>
   );
 }
@@ -73,10 +90,14 @@ export function Meaning({
 }) {
   return (
     <>
-      <h3>
-        {s.pos} · {s.meaningVi}
+      <h3 className="senseTitle">
+        {s.meaningVi} <small className="pos">{posLabel(s.pos)}</small>
       </h3>
-      {!short && <p>{s.definitionEn}</p>}
+      {!short && (
+        <p className="senseEn" lang="en">
+          {s.definitionEn}
+        </p>
+      )}
       {s.examples?.slice(0, short ? 1 : undefined).map((x) => (
         <blockquote key={x.en}>
           <strong lang="en">{x.en}</strong>
@@ -84,24 +105,34 @@ export function Meaning({
           {x.vi}
         </blockquote>
       ))}
-      {s.collocations?.slice(0, short ? 1 : undefined).map((c) => (
-        <p key={c.en}>
-          <b>{c.en}</b> — {c.vi}
-        </p>
-      ))}
-      {!short &&
-        Object.entries({
-          "Đồng nghĩa": s.synonyms,
-          "Trái nghĩa": s.antonyms,
-          "Cách dùng": s.usage,
-          "Chủ đề": s.topics,
-        }).map(([k, v]) =>
-          v?.length ? (
-            <p key={k}>
-              {k} · {v.join(", ")}
-            </p>
-          ) : null,
+      <dl className="facts">
+        {!!s.collocations?.length && (
+          <div>
+            <dt>Cụm từ</dt>
+            <dd>
+              {s.collocations.slice(0, short ? 1 : undefined).map((c) => (
+                <span className="phrase" key={c.en}>
+                  <b lang="en">{c.en}</b> {c.vi}
+                </span>
+              ))}
+            </dd>
+          </div>
         )}
+        {!short &&
+          Object.entries({
+            "Đồng nghĩa": s.synonyms,
+            "Trái nghĩa": s.antonyms,
+            "Cách dùng": s.usage?.map(usageLabel),
+            "Chủ đề": s.topics?.map(topicLabel),
+          }).map(([k, v]) =>
+            v?.length ? (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v.join(", ")}</dd>
+              </div>
+            ) : null,
+          )}
+      </dl>
     </>
   );
 }
@@ -149,12 +180,28 @@ function Article({ row, rows, history, queue }: Props & { row: Row }) {
   return (
     <article className="entry">
       <div className="wordTitle">
-        <h2>
-          {w.text} <small>{w.ipa?.us}</small> <Pronounce word={w} />
-        </h2>
-        <p>
-          {w.ipa?.uk && "Anh Anh " + w.ipa.uk} {w.forms?.join(" · ")}
-        </p>
+        <h2 lang="en">{w.text}</h2>
+        <dl className="facts">
+          {w.ipa?.us && (
+            <div>
+              <dt>Anh Mỹ</dt>
+              <dd>{w.ipa.us}</dd>
+            </div>
+          )}
+          {w.ipa?.uk && (
+            <div>
+              <dt>Anh Anh</dt>
+              <dd>{w.ipa.uk}</dd>
+            </div>
+          )}
+          {!!w.forms?.length && (
+            <div>
+              <dt>Dạng từ</dt>
+              <dd lang="en">{w.forms.join(", ")}</dd>
+            </div>
+          )}
+        </dl>
+        <Pronounce word={w} icon={<Volume2 size={18} aria-hidden="true" />} />
       </div>
       <div className="definitions">
         {senses.map((s) => (
@@ -192,7 +239,8 @@ function Article({ row, rows, history, queue }: Props & { row: Row }) {
                     </>
                   ) : (
                     <p>
-                      {f.text} ({f.pos}) · {f.meaning}
+                      <b lang="en">{f.text}</b> {f.meaning}{" "}
+                      <small className="pos">{posLabel(f.pos)}</small>
                     </p>
                   )}
                 </div>

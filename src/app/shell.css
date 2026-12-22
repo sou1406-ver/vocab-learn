@@ -87,6 +87,10 @@ body {
   margin: 0;
   padding: 10px 14px;
 }
+.siteBar .account.signedIn {
+  background: #35323d;
+  color: var(--paper);
+}
 .account:disabled,
 .study button:disabled {
   opacity: 0.6;
@@ -218,8 +222,31 @@ body {
   border-radius: 5px;
 }
 .matches a {
+  display: grid;
+  grid-template-columns: minmax(84px, auto) auto 1fr;
+  align-items: baseline;
+  gap: 0 10px;
   color: var(--ink);
   font-size: 15px;
+}
+.matches a > span {
+  text-align: right;
+}
+.matches a:last-child {
+  border: 0;
+}
+.matches p {
+  margin: 0;
+  padding: 10px;
+}
+@media (max-width: 560px) {
+  .matches a {
+    grid-template-columns: auto 1fr;
+  }
+  .matches a > span {
+    grid-column: 1/-1;
+    text-align: left;
+  }
 }
 .matches b {
   color: var(--green);
@@ -243,7 +270,11 @@ body {
   font-size: 14px;
   font-weight: 700;
 }
-.shortcuts a:last-child {
+.shortcuts a:hover {
+  text-decoration: none;
+}
+.shortcuts .toEpisode {
+  grid-column: 1/-1;
   background: var(--gold);
 }
 .shortcuts img {
@@ -252,9 +283,12 @@ body {
   object-fit: cover;
   clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
 }
-.shortcuts a:last-child img {
+.shortcuts :is(.toReview, .toGames) img {
   object-position: 50% 12%;
   background: #9879ef;
+}
+.shortcuts .toReview img {
+  background: #ff9d57;
 }
 .shortcuts strong {
   display: block;
@@ -305,7 +339,6 @@ body {
   background: #35323d;
   text-decoration: none;
 }
-.rootSwitch,
 .reviewStart a {
   display: flex;
   align-items: center;
@@ -314,11 +347,6 @@ body {
   min-height: 44px;
   cursor: pointer;
   font-weight: 700;
-}
-.rootSwitch input {
-  accent-color: var(--red);
-  width: 22px;
-  height: 22px;
 }
 .study article,
 .study details {
@@ -463,24 +491,23 @@ section.arcade {
     gap: 10px;
   }
   .shortcuts a {
-    display: block;
+    gap: 8px;
     font-size: 12px;
   }
   .shortcuts img {
-    width: 100%;
-    height: clamp(80px, 25vw, 130px);
-    clip-path: none;
-    display: block;
-    object-position: center 42%;
+    height: 84px;
+  }
+  .shortcuts .toEpisode img {
+    width: 42%;
+    height: 96px;
   }
   .shortcuts span {
-    display: block;
-    padding: 10px;
+    padding: 8px 6px 8px 0;
   }
   .shortcuts strong {
     font-size: 16px;
   }
-  .shortcuts svg {
+  .shortcuts :is(.toReview, .toGames) svg {
     display: none;
   }
   .study .grid {
@@ -543,8 +570,7 @@ section.arcade {
 .study .search:focus-within {
   z-index: 6;
 }
-.study details summary:hover,
-.study .rootSwitch:hover {
+.study details summary:hover {
   text-decoration: underline;
 }
 @media (hover: hover) {
@@ -691,8 +717,8 @@ section.arcade {
   margin: -8px 0 10px;
   padding: 8px 14px;
   border-radius: 6px;
-  background: var(--gold);
-  color: var(--ink);
+  background: #302e37;
+  color: var(--paper);
   font-weight: 700;
   font-size: 15px;
 }
@@ -759,4 +785,210 @@ section.arcade {
     position: sticky;
     top: 20px;
   }
+}
+.pageLoading,
+.notFound {
+  text-align: center;
+  padding: 12vh 16px;
+}
+.notFound img {
+  width: 180px;
+}
+.notFound a {
+  color: var(--gold);
+  font-weight: 700;
+}
+.study .grid strong small {
+  font-weight: 400;
+}
+.pos {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 4px;
+  background: #ece5d8;
+  color: #4f4847;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.6;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.study article .senseTitle {
+  margin: 0 0 6px;
+  font-size: 21px;
+  line-height: 1.35;
+}
+.senseEn {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.facts,
+.reviewCounts {
+  margin: 0;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 10px;
+  padding: 5px 0;
+}
+.facts dt {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.facts dd {
+  margin: 0;
+  min-width: 0;
+}
+.phrase {
+  display: block;
+}
+.study article .definitions > section {
+  margin-top: 22px;
+  padding-top: 22px;
+}
+.study .entry button,
+.reviewStart button,
+.reviewCard button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.study .entry .wordTitle button {
+  margin-top: 14px;
+}
+.libraryTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+}
+.libraryNote {
+  max-width: 68ch;
+  color: #d8d4df;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #302e37;
+}
+.study .tabs button {
+  background: none;
+  color: var(--paper);
+}
+.study .tabs button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--coal);
+}
+.study .roots {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.roots summary b {
+  color: var(--green);
+  font-size: 19px;
+}
+.roots summary span {
+  font-weight: 400;
+}
+.roots summary small {
+  float: right;
+  line-height: 1.9;
+}
+.rootOrigin {
+  margin: 4px 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.rootWord {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.rootWord p {
+  margin: 0 0 2px;
+}
+.reviewCounts {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0;
+}
+.reviewCounts div {
+  display: flex;
+  flex-direction: column-reverse;
+  min-width: 104px;
+  padding: 8px 14px;
+  background: #17151b;
+}
+.reviewCounts dt {
+  font-size: 14px;
+  color: #cdc7ce;
+}
+.reviewCounts dd {
+  margin: 0;
+  color: var(--gold);
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.reviewSteps {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 20px;
+}
+.reviewSteps span {
+  flex: 1;
+  height: 7px;
+  background: #ddd5c6;
+  transform: skewX(-18deg);
+}
+.reviewSteps .now {
+  background: var(--coal);
+}
+.reviewSteps .right {
+  background: #148052;
+}
+.reviewSteps .wrong {
+  background: #d3163f;
+}
+.reviewActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.study .reviewCard .reviewActions button {
+  margin: 0;
+}
+.study .reviewCard button.primary {
+  background: var(--red);
+  color: white;
+  min-width: 150px;
+}
+.study .reviewCard button.quiet {
+  background: #ece5d8;
+  color: var(--ink);
+}
+@media (max-width: 560px) {
+  .reviewActions button {
+    flex: 1;
+  }
+  .study .reviewCard .reviewActions button {
+    min-width: 0;
+  }
+}
+.study .reviewAnswer .senseTitle {
+  margin-top: 18px;
+}
+.reviewCard .letter-slots {
+  width: fit-content;
+  max-width: 100%;
+}
+.study .libraryTools h1 {
+  margin: 14px 0;
 }

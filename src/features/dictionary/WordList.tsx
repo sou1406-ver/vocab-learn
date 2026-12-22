@@ -43,9 +43,8 @@ export function WordList({ rows }: { rows: Row[] }) {
         Từ điển A–Z
       </h2>
       <p>
-        {words.length.toLocaleString("vi-VN")} mục tra cứu ·{" "}
-        {(rows.length - words.length).toLocaleString("vi-VN")} từ rút gọn trong
-        họ từ
+        {group.length.toLocaleString("vi-VN")} từ
+        {letter ? " bắt đầu bằng chữ " + letter : " trong từ điển"}
       </p>
       <div className="initials" role="group" aria-label="Lọc theo chữ cái">
         {initials.map((l) => (

@@ -6,6 +6,8 @@ import {
   Layers3,
   ChevronRight,
   Clapperboard,
+  Gamepad2,
+  List,
   Check,
   X,
 } from "lucide-react";
@@ -13,6 +15,7 @@ import { useEffect, useState, lazy, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { encounter, grade, eligible } from "../../lib/srs";
 import { Pronounce } from "../dictionary/Dictionary";
+import { posLabel } from "../../data/labels";
 import type { Line } from "../../data/episode";
 import type { Book } from "./storage";
 import { next, restore, route, tokens, type Run } from "./engine";
@@ -46,6 +49,11 @@ const titles = [
   "Hồi tưởng",
   "Nhật ký ký ức",
 ];
+const phases = [
+  { label: "Xem tập", first: 2, steps: 1 },
+  { label: "Hiểu và học", first: 6, steps: 3 },
+  { label: "Luyện", first: 9, steps: 4 },
+];
 export default function Player({
   content,
   book,
@@ -73,6 +81,24 @@ export default function Player({
     lines.find((l) => l.words.some((w) => w.senseId === id))!;
   const [expanded, expand] = useState(false);
   const position = lines.findIndex((l) => l.id === lineId);
+  const phase = step < 6 ? 0 : step < 9 ? 1 : 2;
+  const earlier = Math.max(0, step - phases[phase].first);
+  const seen =
+    position >= 0
+      ? position
+      : lines.filter((l) => e.script.indexOf(l) < e.script.indexOf(node))
+          .length;
+  const length =
+    {
+      2: lines.length,
+      6: e.part2.questions.length,
+      7: e.newWords.length,
+      8: e.part2.grammar.exercises.length,
+      9: e.part3.dictation.length,
+      10: run.queue.length,
+      12: run.queue.length,
+    }[step] ?? 1;
+  const within = (step === 2 ? seen : index) / Math.max(1, length);
   const key = [step, lineId, index, review, scene?.id].join("/");
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -175,11 +201,11 @@ export default function Player({
           <Pronounce word={word} icon={<Volume2 size={18} />} />
         </h2>
         <h3>
-          {sense.pos} · {sense.meaningVi}
+          {sense.meaningVi} <small className="pos">{posLabel(sense.pos)}</small>
         </h3>
         {phrase && (
           <p>
-            {phrase.en} — {phrase.vi}
+            <b lang="en">{phrase.en}</b> {phrase.vi}
           </p>
         )}
         <blockquote className="excerpt">
@@ -212,7 +238,8 @@ export default function Player({
             <summary>Họ từ</summary>
             {word.family.map((f, j) => (
               <p key={j}>
-                {f.text} ({f.pos}) · {f.meaning}
+                <b lang="en">{f.text}</b> {f.meaning}{" "}
+                <small className="pos">{posLabel(f.pos)}</small>
               </p>
             ))}
           </details>
@@ -371,10 +398,15 @@ export default function Player({
             ))}
             {result && (
               <>
-                <p role="status">
+                <p
+                  role="status"
+                  className={
+                    "verdict " + (Number(result) === q.answer ? "ok" : "no")
+                  }
+                >
                   {Number(result) === q.answer
                     ? "Đúng rồi"
-                    : "Đáp án · " + q.options[q.answer]}
+                    : "Chưa đúng. Đáp án: " + q.options[q.answer]}
                 </p>
                 <button
                   className="primary"
@@ -401,6 +433,9 @@ export default function Player({
             {g.examples.map((id) => (
               <blockquote key={id}>{byId(id).en}</blockquote>
             ))}
+            <h3>
+              Câu {index + 1} / {g.exercises.length}
+            </h3>
             <p>{x.promptVi}</p>
             <Fill
               {...common}
@@ -416,9 +451,10 @@ export default function Player({
           line = byId(ids[index]);
         return (
           <article>
-            <p>
-              Câu {index + 1} / {ids.length} · Nghe và gõ lại cả câu.
-            </p>
+            <small>
+              Câu {index + 1} / {ids.length}
+            </small>
+            <h2>Nghe và gõ lại cả câu</h2>
             <AutoListen e={e} line={line} rate={rate} />
             <Fill
               {...common}
@@ -470,6 +506,9 @@ export default function Player({
         );
       default: {
         const quote = byId(e.part3.memory.quoteLine);
+        const count = (match: (state: string) => boolean) =>
+          e.newWords.filter((id) => match(history[id]?.state ?? "unseen"))
+            .length;
         const pending = [8, 9, 10, 11, 12].find(
           (n) => !done.optional.includes(n),
         );
@@ -479,21 +518,26 @@ export default function Player({
               <p className="english">{quote.en}</p>
               <p>{quote.vi}</p>
             </Stage>
-            <p>
-              Đã gặp{" "}
-              {
-                e.newWords.filter(
-                  (id) => history[id] && history[id]?.state !== "unseen",
-                ).length
-              }
-              /{e.newWords.length} · Nhớ ổn định{" "}
-              {
-                e.newWords.filter((id) => history[id]?.state === "stable")
-                  .length
-              }
-            </p>
-            <button onClick={() => show(quote)}>Xem lại cảnh</button>
-            <button onClick={() => study(0)}>Ôn từ trong tập</button>
+            <dl className="memoryStats">
+              <div>
+                <dt>Từ đã gặp</dt>
+                <dd>
+                  {count((s) => s !== "unseen")}/{e.newWords.length}
+                </dd>
+              </div>
+              <div>
+                <dt>Đoán đúng</dt>
+                <dd>
+                  {run.flipped.length}/{e.newWords.length}
+                </dd>
+              </div>
+              <div>
+                <dt>Nhớ ổn định</dt>
+                <dd>
+                  {count((s) => s === "stable")}/{e.newWords.length}
+                </dd>
+              </div>
+            </dl>
             {pending && (
               <button
                 className="primary"
@@ -505,16 +549,28 @@ export default function Player({
                   })
                 }
               >
-                Luyện tiếp
+                Luyện tiếp: {titles[pending]} <ChevronRight size={19} />
               </button>
             )}
+            <div className="memoryActions">
+              <button onClick={() => show(quote)}>
+                <Clapperboard size={18} />
+                Xem lại cảnh
+              </button>
+              <button onClick={() => study(0)}>
+                <Layers3 size={18} />
+                Ôn từ trong tập
+              </button>
+              <Link to={"/games?episode=" + e.id}>
+                <Gamepad2 size={18} />
+                Chơi với từ trong tập
+              </Link>
+              <Link to="/episodes">
+                <List size={18} />
+                Danh sách tập
+              </Link>
+            </div>
             <blockquote>{e.nextTeaser.vi}</blockquote>
-            <Link className="backToList" to={"/games?episode=" + e.id}>
-              Chơi với từ trong tập
-            </Link>{" "}
-            <Link className="backToList" to="/episodes">
-              Danh sách tập <ChevronRight size={19} />
-            </Link>
           </>
         );
       }
@@ -549,19 +605,19 @@ export default function Player({
           {rate === 1 ? "1×" : "0,75×"}
         </button>
       </div>
-      {step === 2 && (
-        <progress
-          className="storyProgress"
-          aria-label="Tiến độ xem tập"
-          value={
-            position >= 0
-              ? position + 1
-              : lines.filter(
-                  (l) => e.script.indexOf(l) < e.script.indexOf(node),
-                ).length
-          }
-          max={lines.length}
-        />
+      {step !== 13 && review < 0 && (
+        <div className="phases">
+          {phases.map((p, i) => (
+            <label key={p.label} className={i === phase ? "now" : undefined}>
+              <progress
+                value={
+                  i < phase ? 1 : i > phase ? 0 : (earlier + within) / p.steps
+                }
+              />
+              {p.label}
+            </label>
+          ))}
+        </div>
       )}
       {step !== 13 && (
         <div className="collectionBar">

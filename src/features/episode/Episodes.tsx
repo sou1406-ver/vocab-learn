@@ -57,6 +57,9 @@ export default function Episodes({ rows, book }: { rows: Row[]; book: Book }) {
         Đang tải tập…
       </div>
     );
+  const next = list.find(
+    (t) => !runs[t.id]?.done.required && unlocked(list, runs, t.id),
+  );
   return (
     <div className="episode shelf">
       <div className="cover">
@@ -92,14 +95,18 @@ export default function Episodes({ rows, book }: { rows: Row[]; book: Book }) {
             </>
           );
           return unlocked(list, runs, item.id) ? (
-            <Link className="chapter" key={item.id} to={"/episode/" + item.id}>
+            <Link
+              className={item === next ? "chapter next" : "chapter"}
+              key={item.id}
+              to={"/episode/" + item.id}
+            >
               {label}
               <b>
                 {r?.done.required && <Check size={17} />}
                 {r?.step === 13
                   ? "Nhật ký ký ức"
                   : r?.done.required
-                    ? "Đã xem · Luyện tiếp"
+                    ? "Luyện tiếp · Xong " + r.done.optional.length + "/5 bài"
                     : r
                       ? "Tiếp tục"
                       : "Bắt đầu"}{" "}
