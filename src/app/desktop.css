@@ -166,7 +166,7 @@
     padding: 36px 5% 36px calc(34% + 5%);
     overflow: hidden;
   }
-  .study .reviewCard .reviewPrompt img {
+  .study .reviewCard .reviewPrompt > img {
     position: absolute;
     left: 0;
     top: 0;

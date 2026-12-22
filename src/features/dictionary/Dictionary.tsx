@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { batch, type Row, type Entry } from "../../data/load";
 import { posLabel, topicLabel, usageLabel } from "../../data/labels";
 import { Notice } from "../../lib/Notice";
+import { WordPicture } from "../../lib/WordPicture";
 import type { Sense, Progress } from "../../data/types";
 import { eligible, encounter, type History } from "../../lib/srs";
 const Roots = lazy(() => import("../library/Roots"));
@@ -91,6 +92,7 @@ export function Meaning({
 }) {
   return (
     <>
+      {!short && <WordPicture senseId={s.id} />}
       <h3 className="senseTitle">
         {s.meaningVi} <small className="pos">{posLabel(s.pos)}</small>
       </h3>

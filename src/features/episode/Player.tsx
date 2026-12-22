@@ -39,6 +39,7 @@ import {
   Listen,
 } from "./Scene";
 import { Fill, Writing } from "./Practice";
+import { WordPicture } from "../../lib/WordPicture";
 const Roots = lazy(() => import("../library/Roots"));
 const titles = [
   "",
@@ -221,6 +222,7 @@ export default function Player({
         <small>
           {i + 1} / {e.newWords.length}
         </small>
+        <WordPicture senseId={sense.id} />
         <h2>
           {word.text} <small>{word.ipa?.us}</small>{" "}
           <Pronounce word={word} icon={<Volume2 size={18} />} />

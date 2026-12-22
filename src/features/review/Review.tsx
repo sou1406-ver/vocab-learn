@@ -11,6 +11,7 @@ import { posLabel } from "../../data/labels";
 import { batch, type Row, type Entry } from "../../data/load";
 import type { Progress, Sense } from "../../data/types";
 import { due, eligible, grade, encounter, type History } from "../../lib/srs";
+import { WordPicture } from "../../lib/WordPicture";
 import { LetterSlotsInput } from "../../lib/LetterSlotsInput";
 import { projectRevealed } from "../../lib/letter-slots-edit";
 import { Meaning, Pronounce } from "../dictionary/Dictionary";
@@ -179,6 +180,9 @@ export function Review({
             <small className="pos">{posLabel(sense.pos)}</small>
           </h2>
         </div>
+        <span className="reviewPicture">
+          <WordPicture senseId={sense.id} />
+        </span>
       </div>
       <form
         onSubmit={(e) => {
