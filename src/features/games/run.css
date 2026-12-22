@@ -738,6 +738,502 @@
 .arcade .bowl button:disabled {
   opacity: 0.25;
 }
+/* Bomb relay */
+.duel {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+.duel > div:not(.fuseBox) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 2px 10px;
+  border: 2px solid transparent;
+  border-radius: 24px;
+  background: #34323d;
+}
+.duel > .on:not(.fuseBox) {
+  border-color: #ff5f7c;
+}
+.duel span {
+  display: flex;
+}
+.duel svg {
+  width: 20px;
+  color: #ff5f7c;
+}
+.duel span svg {
+  width: 14px;
+  color: #6b6877;
+}
+.duel span .on {
+  color: #ff5f7c;
+  fill: #ff5f7c;
+}
+.duel img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--gold);
+  object-fit: cover;
+  object-position: top;
+}
+.duel .fuse {
+  margin: 0;
+}
+.rule .letter {
+  min-width: 1.4em;
+  font-size: 24px;
+  text-align: center;
+  text-transform: uppercase;
+}
+.runGame .relay {
+  min-height: clamp(190px, 34svh, 300px);
+}
+.runGame .relay ol {
+  align-content: end;
+  box-sizing: border-box;
+  height: 100%;
+}
+.arcade .runGame .helpers small {
+  flex: 1.4;
+  color: #dedce5;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.helpers small b {
+  color: var(--gold);
+  font-size: 16px;
+  letter-spacing: 0.1em;
+}
+/* Bingo calls */
+.calls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  min-height: 48px;
+}
+.calls strong,
+.arcade .calls button {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--gold);
+  color: #16151a;
+  font-size: clamp(15px, 4.4vw, 20px);
+  font-weight: 800;
+}
+.runGame > .fuse {
+  margin: 0;
+}
+.runGame .rival {
+  margin: 8px 0 0;
+}
+.arcade .tiles .marked {
+  background: #246147;
+  color: #bff5d9;
+  opacity: 1;
+}
+/* A counter with a queue */
+.queue {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.queue > div {
+  border: 2px dashed #45424f;
+  border-radius: 8px;
+}
+.queue > * {
+  min-height: 148px;
+}
+.arcade .queue button {
+  display: grid;
+  grid-template-rows: 48px 1fr auto;
+  gap: 4px;
+  min-width: 0;
+  padding: 5px;
+  background: #fffaf0;
+  color: #16151a;
+  font-size: clamp(12px, 3.5vw, 17px);
+  line-height: 1.25;
+}
+.queue img {
+  width: 48px;
+  height: 48px;
+  margin: auto;
+  border-radius: 50%;
+  background: #ffda50;
+  object-fit: cover;
+  object-position: top;
+}
+.queue .patience {
+  align-self: end;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #d8d2c4;
+}
+.patience i {
+  display: block;
+  height: 100%;
+  background: #1a9c66;
+  transform-origin: left;
+  animation: patience linear both;
+}
+.queue[data-paused="true"] i {
+  animation-play-state: paused;
+}
+.queue.landed i {
+  animation: none;
+}
+@keyframes patience {
+  50% {
+    background: #e0a020;
+  }
+  to {
+    background: #cd1238;
+    transform: scaleX(0);
+  }
+}
+.counter {
+  position: relative;
+  padding: 8px;
+  border-radius: 10px;
+  background: url("/games/market-bg.webp") center/cover;
+}
+.counter.cafe {
+  background-image: url("/games/cafe-bg.webp");
+}
+.counter .goods {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+.arcade .counter button {
+  min-width: 0;
+  padding: 5px;
+  opacity: 1;
+}
+.counter .goods img {
+  height: clamp(48px, 10svh, 84px);
+}
+.counter .dishes {
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.arcade .counter .dishes button {
+  align-content: start;
+  padding: 6px 8px;
+  line-height: 1.25;
+}
+.arcade .counter .chosen {
+  background: var(--gold);
+}
+.counter .dishes :is(strong, b) {
+  font-size: clamp(13px, 3.7vw, 17px);
+}
+.arcade .counter .dishes small {
+  font-size: 12px;
+}
+/* The burning page */
+.burning {
+  display: flex;
+}
+.burning svg {
+  width: 18px;
+  color: #6b6877;
+}
+.burning .on {
+  color: #ff8a3c;
+  fill: #ff5f3c;
+}
+.page {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-height: clamp(250px, 42svh, 400px);
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #fffaf0;
+  box-shadow: inset 0 0 34px #b8702a66;
+  color: #16151a;
+}
+.page p {
+  margin: 0;
+  font-size: clamp(16px, 4.7vw, 22px);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.page small {
+  display: block;
+  color: #5b586a;
+  font-size: 13px;
+  font-weight: 400;
+}
+.page mark {
+  display: inline-block;
+  min-height: 1.15em;
+  border-radius: 4px;
+  background: #3a1d12;
+  box-shadow: 0 0 0 2px #ff8a3c;
+  color: #ffda50;
+  line-height: 1.15;
+  text-align: center;
+  vertical-align: baseline;
+}
+.page .told {
+  color: #a00d2b;
+}
+.page.ash {
+  background: #d9cfc0;
+}
+/* The diary */
+.inbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.inbox span {
+  display: flex;
+  gap: 3px;
+}
+.inbox svg {
+  width: 20px;
+  color: #6b6877;
+}
+.inbox .on {
+  color: var(--gold);
+}
+.letter {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 72px;
+  box-sizing: border-box;
+  padding: 8px 14px;
+  border-left: 6px solid #cd1238;
+  border-radius: 4px 8px 8px 4px;
+  background: #fffaf0;
+  color: #16151a;
+  font-size: clamp(16px, 4.6vw, 21px);
+  line-height: 1.35;
+}
+.letter p {
+  margin: 0;
+}
+.diary {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+.diary i {
+  align-self: center;
+  color: #bdbbc7;
+  font-size: 12px;
+  font-style: normal;
+  text-align: right;
+  padding-right: 4px;
+}
+.diary > b {
+  font-size: 13px;
+  text-align: center;
+}
+.arcade .diary > button {
+  min-width: 0;
+  min-height: clamp(34px, 5.7svh, 48px);
+  padding: 0 2px;
+  border-radius: 5px;
+  background: #34323d;
+  color: #fff;
+  font-size: clamp(11px, 3.1vw, 16px);
+  line-height: 1.1;
+}
+.arcade .diary > .taken {
+  background: #3f6fd1;
+}
+.replies {
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+.arcade .replies button {
+  justify-content: flex-start;
+  min-height: 46px;
+  background: #34323d;
+  color: #fff;
+  font-size: clamp(15px, 4.2vw, 18px);
+  text-align: left;
+}
+.arcade .replies button:disabled {
+  opacity: 0.4;
+}
+.replies kbd {
+  min-width: 1.6em;
+  border-radius: 4px;
+  background: #16151a;
+  color: #bdbbc7;
+  font: inherit;
+  font-size: 13px;
+  text-align: center;
+}
+/* Locked rooms */
+.runGame .escape {
+  width: min(100%, 60svh);
+  margin: auto;
+}
+.escape em {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  padding: 1px 10px;
+  border-radius: 4px;
+  background: #16151acc;
+  color: var(--gold);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+}
+.escape .done span {
+  font-size: 17px;
+}
+.escape.free {
+  filter: brightness(1.35);
+}
+.lock {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 218px;
+}
+.lock p {
+  margin: 0;
+  font-size: clamp(16px, 4.6vw, 21px);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+.lock strong {
+  color: var(--gold);
+}
+.arcade .lock > small {
+  color: var(--gold);
+  font-size: 20px;
+  text-align: center;
+}
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.keypad output {
+  grid-column: 1 / -1;
+  color: var(--gold);
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+}
+.arcade .keypad button {
+  min-width: 0;
+  min-height: 46px;
+  background: #34323d;
+  color: #fff;
+  font-size: 20px;
+}
+/* Chat */
+.feed {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: clamp(190px, 34svh, 340px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 10px;
+  border-radius: 10px;
+  background: #100f14;
+}
+.feed p {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  max-width: 88%;
+  margin: 0;
+  font-size: clamp(15px, 4.3vw, 18px);
+  line-height: 1.35;
+}
+.feed p:first-child {
+  margin-top: auto;
+}
+.feed img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--gold);
+  object-fit: cover;
+  object-position: top;
+}
+.feed span {
+  padding: 6px 12px;
+  border-radius: 14px 14px 14px 2px;
+  background: #34323d;
+  overflow-wrap: anywhere;
+}
+.arcade .feed small {
+  display: block;
+  color: var(--gold);
+  font-size: 12px;
+}
+.feed .me {
+  align-self: flex-end;
+}
+.feed .me span {
+  border-radius: 14px 14px 2px;
+  background: #246147;
+}
+.arcade .feed .typing {
+  color: #bdbbc7;
+  font-size: 14px;
+}
+.runGame .goals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 14px;
+}
+.goals .extra {
+  color: #bdbbc7;
+}
+.goals .extra.met {
+  color: var(--gold);
+}
+.compose {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+.arcade .compose .typeBox {
+  margin: 0;
+}
+.arcade .compose .action {
+  width: 56px;
+  min-width: 0;
+  margin: 0;
+}
 /* Tower */
 .runGame .siege {
   height: clamp(260px, 44svh, 480px);

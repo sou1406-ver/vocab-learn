@@ -1,13 +1,7 @@
 import { expect, it } from "vitest";
 import { line } from "./lines";
 import { serve, step, type Snake } from "./moves";
-import {
-  extras,
-  groupOf,
-  groups,
-  mixedWords,
-  topicWords,
-} from "../bank/groups";
+import { extras, groups } from "../bank/groups";
 it("finds rows, columns and diagonals on the bingo board", () => {
   const has = (cells: number[]) => line((i) => cells.includes(i));
   expect(has([4, 5, 6, 7])).toBeTruthy();
@@ -37,10 +31,6 @@ it("grows the snake on the next letter and stops it on a wrong one", () => {
     new Set(serve("cat", 0, start.body).map((f) => f.x + ":" + f.y)).size,
   ).toBe(4);
 });
-it("draws words that belong together", () => {
-  const mixed = mixedWords();
-  expect(mixed).toHaveLength(9);
-  expect(new Set(mixed.map((c) => groupOf(c.text))).size).toBe(3);
-  expect(new Set(topicWords().map((c) => groupOf(c.text))).size).toBe(1);
+it("knows more words of every topic than it shows", () => {
   for (const g of groups) expect(extras(g).length).toBeGreaterThan(8);
 });

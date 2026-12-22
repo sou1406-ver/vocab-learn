@@ -1,20 +1,54 @@
-/* Menu shelves */
-.arcade .shelf h2 {
+/* Menu */
+.arcade .shelf > h2,
+.arcade .extras h2 {
+  margin: 18px 0 0;
   text-align: left;
-  margin: 26px 0 0;
-  scroll-margin-top: 76px;
 }
-.jumps {
-  display: flex;
+.extras {
+  grid-column: 1/-1;
+}
+.arcade .extras section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.arcade .extras h3 {
+  margin: 14px 0 8px;
+  color: #bdbbc7;
+  font-size: 15px;
+}
+.extras section > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px;
-  overflow-x: auto;
-  padding: 4px;
-  scrollbar-width: thin;
 }
-.jumps button {
-  flex: none;
-  padding-inline: 16px;
+.arcade .extras a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #2a2832;
+  color: #fff;
   font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.arcade .extras a:hover {
+  background: #3a3745;
+}
+.extras img {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+.arcade .extras small {
+  display: block;
+  color: var(--gold);
+  font-size: 12px;
 }
 .arcade .daily {
   display: flex;
@@ -46,8 +80,7 @@
   .arcade .shelf {
     display: contents;
   }
-  .arcade .shelf h2,
-  .jumps {
+  .arcade .shelf > h2 {
     grid-column: 1/-1;
     margin-bottom: 0;
   }

@@ -1,54 +1,77 @@
 import { shuffle, type Card } from "../game";
-// name, plural, nghĩa, price; each has a picture in public/objects
-export const goods = `apple|apples|quả táo|2
-orange|oranges|quả cam|3
-egg|eggs|quả trứng|1
-fish|fish|con cá|6
-potato|potatoes|củ khoai tây|1
-tomato|tomatoes|quả cà chua|2
-sandwich|sandwiches|bánh mì kẹp|4
-cake|cakes|bánh ngọt|5
-chicken|chickens|con gà|8
-bottle|bottles|cái chai|3`
+// name, plural, nghĩa; each has a picture in public/objects
+export const goods = `apple|apples|quả táo
+orange|oranges|quả cam
+egg|eggs|quả trứng
+fish|fish|con cá
+potato|potatoes|củ khoai tây
+tomato|tomatoes|quả cà chua
+sandwich|sandwiches|bánh mì kẹp
+cake|cakes|bánh ngọt
+chicken|chickens|con gà
+bottle|bottles|cái chai
+book|books|quyển sách
+cup|cups|cái cốc
+hat|hats|cái mũ
+flower|flowers|bông hoa
+ball|balls|quả bóng
+umbrella|umbrellas|cái ô
+clock|clocks|cái đồng hồ
+plate|plates|cái đĩa
+knife|knives|con dao
+fork|forks|cái nĩa
+glass|glasses|cái ly
+shirt|shirts|cái áo
+box|boxes|cái hộp
+key|keys|cái chìa khóa
+lamp|lamps|cái đèn
+newspaper|newspapers|tờ báo
+pen|pens|cái bút
+map|maps|tấm bản đồ
+basket|baskets|cái giỏ
+battery|batteries|cục pin`
   .split("\n")
   .map((line) => {
-    const [name, many, meaning, price] = line.split("|");
-    return { name, many, meaning, price: Number(price) };
+    const [name, many, meaning] = line.split("|");
+    return { name, many, meaning };
   });
 export type Good = (typeof goods)[number];
-export const numbers = ["zero", "one", "two", "three", "four"];
-export type Order = Card & {
-  stall: Good[];
-  wants: { good: Good; count: number }[];
-};
-export const total = (order: Order) =>
-  order.wants.reduce((sum, w) => sum + w.good.price * w.count, 0);
-/** The price among ones that sound or look close to it. */
-export function bills(price: number) {
-  const near = shuffle([price + 10, price + 1, price - 1, price + 5]);
-  return shuffle([price, ...near.filter((n) => n > 0).slice(0, 3)]).map(
-    (n) => "$" + n,
-  );
-}
+export type Tray = Record<string, number>;
+/** Someone at the counter; `ok` tells whether the tray is what they want. */
+export type Guest = Card & { ok: (tray: Tray) => boolean };
+const numbers = ["zero", "one", "two", "three", "four"];
 const phrase = (good: Good, count: number) =>
   numbers[count] + " " + (count === 1 ? good.name : good.many);
-export const orders = (): Order[] =>
-  Array.from({ length: 5 }, (_, i) => {
-    const stall = shuffle(goods).slice(0, 6);
-    const wants = shuffle(stall)
-      .slice(0, 2)
-      .map((good) => ({ good, count: 1 + Math.floor(Math.random() * 4) }));
-    return {
-      id: "order:" + i,
-      text:
-        "Please buy " +
-        wants.map((w) => phrase(w.good, w.count)).join(" and ") +
-        ".",
-      meaning: wants.map((w) => w.count + " " + w.good.meaning).join(", "),
-      stall,
-      wants,
-    };
-  });
+const says = [
+  (it: string) => "Can I have " + it + ", please?",
+  (it: string) => "I'd like " + it + ".",
+  (it: string) => "Please give me " + it + ".",
+  (it: string) => "I need " + it + ", please.",
+];
+export const shelf = () => shuffle(goods).slice(0, 8);
+/** One to three kinds of things, more of them as the shifts go by. */
+export function order(stall: Good[], shift: number): Guest {
+  const kinds = 1 + Math.floor(Math.random() * Math.min(3, 1.6 + shift * 0.4));
+  const wants = shuffle(stall)
+    .slice(0, kinds)
+    .map((good) => ({ good, count: 1 + Math.floor(Math.random() * 3) }));
+  const list = wants.map((w) => phrase(w.good, w.count));
+  const it =
+    list.length > 2
+      ? list.slice(0, -1).join(", ") + " and " + list.at(-1)
+      : list.join(" and ");
+  const text = shuffle(says)[0](it);
+  return {
+    id: "order:" + it,
+    text,
+    meaning: wants.map((w) => w.count + " " + w.good.meaning).join(", "),
+    ok: (tray) =>
+      stall.every(
+        (g) =>
+          (tray[g.name] ?? 0) === (wants.find((w) => w.good === g)?.count ?? 0),
+      ),
+  };
+}
 export const dishes = [
   {
     name: "Beef noodle soup",
@@ -156,22 +179,19 @@ const wishes: { text: string; vi: string; fits: (d: Dish) => boolean }[] = [
     fits: (d) => d.price < 10,
   },
 ];
-export type Guest = Card & { dishes: Dish[]; pick: Dish };
-/** A guest with two wishes that only one of four dishes meets. */
-function guest(i: number): Guest {
+/** Six dishes for one shift at the café. */
+export const menu = () => shuffle(dishes).slice(0, 6);
+/** Two wishes that at least one dish meets, and not every dish. */
+export function guest(menu: Dish[]): Guest {
   for (;;) {
-    const menu = shuffle(dishes).slice(0, 4);
     const [a, b] = shuffle(wishes);
     const left = menu.filter((d) => a.fits(d) && b.fits(d));
-    const alone = [a, b].some((w) => menu.filter(w.fits).length < 2);
-    if (left.length !== 1 || alone) continue;
+    if (!left.length || left.length > 2) continue;
     return {
-      id: "guest:" + i,
+      id: "guest:" + a.text + b.text,
       text: a.text + " " + b.text,
       meaning: a.vi + " " + b.vi,
-      dishes: menu,
-      pick: left[0],
+      ok: (tray) => left.some((d) => tray[d.name]),
     };
   }
 }
-export const guests = (): Guest[] => [0, 1, 2, 3, 4].map(guest);

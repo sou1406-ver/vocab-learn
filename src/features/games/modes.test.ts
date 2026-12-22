@@ -4,7 +4,7 @@ import type { Episode } from "../../data/episode";
 import type { Dictionary } from "../../data/types";
 import { playable } from "./game";
 import { examples, widen } from "./words";
-import { modes } from "./modes";
+import { groupNames, mains, modes } from "./modes";
 const read = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 const d: Dictionary = read("data/dictionary/dictionary.json");
 const words = new Map(d.words.map((w) => [w.id, w]));
@@ -39,4 +39,9 @@ it("gives every game its own id and icon", () => {
   expect(new Set(modes.map((m) => m.id)).size).toBe(modes.length);
   for (const m of modes)
     expect(existsSync("public/games/" + m.id + ".webp"), m.id).toBe(true);
+});
+it("has eight main games and no empty group", () => {
+  expect(mains).toHaveLength(8);
+  for (const group of Object.keys(groupNames))
+    expect(modes.filter((m) => m.group === group).length).toBeGreaterThan(3);
 });

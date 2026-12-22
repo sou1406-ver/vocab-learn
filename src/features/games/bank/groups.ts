@@ -1,4 +1,3 @@
-import { shuffle, type Card } from "../game";
 // Everyday word groups. No word may fit two groups: games ask for the odd one.
 const raw = {
   "food|đồ ăn":
@@ -58,21 +57,6 @@ export const groupCards = groups.map(({ id, text, meaning }) => ({
   text,
   meaning,
 }));
-export const groupOf = (word: string) =>
-  groups.find((g) => g.words.some((w) => w.text === word))!;
-/** Three groups with three words each, for sorting games. */
-export const mixedWords = (): Card[] =>
-  shuffle(
-    shuffle(groups)
-      .slice(0, 3)
-      .flatMap((g) => shuffle(g.words).slice(0, 3)),
-  ).map(wordCard);
-export const topicWords = (): Card[] =>
-  shuffle(shuffle(groups)[0].words).slice(0, 8).map(wordCard);
-const wordCard = (w: Group["words"][number]) => ({
-  id: "word:" + w.text,
-  ...w,
-});
 // Also right when typing any word of a topic, but never shown by a game.
 const more: Record<string, string> = {
   food: "fish chicken beef pork fruit apple banana orange tomato potato onion carrot vegetable pizza pasta sugar salt butter chocolate cookie hamburger sausage corn pepper beans nuts honey jam steak ham lemon grape snack",

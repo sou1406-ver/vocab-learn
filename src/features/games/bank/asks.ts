@@ -1,4 +1,4 @@
-import { shuffle, type Card } from "../game";
+import type { Card } from "../game";
 /** A thing to read or hear, and a question; the first option is right. */
 export type Ask = Card & {
   title?: string;
@@ -439,7 +439,3 @@ export const broadcasts: Ask[] = shows.flatMap(({ title, body, asks }) =>
     body,
   })),
 );
-export const broadcast = () => {
-  const [{ title }] = shuffle(shows);
-  return broadcasts.filter((b) => b.title === title);
-};

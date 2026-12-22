@@ -7,7 +7,7 @@ import { frames } from "../bank/frames";
 import { chains, walks } from "../bank/mazes";
 import { cells, layout } from "../letters/layout";
 import { crossing } from "../letters/Crossword";
-import { follow } from "./Relay";
+import { fits, kind, open, stuck, weak, type Chain } from "./links";
 it("marks the wrong word of every sentence", () => {
   for (const s of slips) {
     const fixed = s.words.join(" ").split(" ");
@@ -51,11 +51,32 @@ it("crosses words only where letters agree", () => {
   }
   expect(grid.size).toBeLessThan(cards.map((c) => c.text).join("").length);
 });
-it("answers in a word relay with an unused word", () => {
-  const pool = ["tea", "ten", "apple"].map((text) => ({
+it("links words by their last letter, or by topic, without repeats", () => {
+  const pool = ["tea", "ten", "apple", "net"].map((text) => ({
     id: text,
     text,
     meaning: text,
   }));
-  expect(follow(pool, "t", ["tea"]).text).toBe("ten");
+  const chain: Chain = {
+    links: ["ten", "net"].map((text) => ({
+      card: pool.find((c) => c.text === text)!,
+      by: "foe",
+    })),
+  };
+  expect(fits(chain, pool).map((c) => c.text)).toEqual(["tea"]);
+  expect(kind(chain, pool).text).toBe("tea");
+  const topic = open(2, pool);
+  expect(topic.topic).toBeDefined();
+  const texts = fits(topic, pool).map((c) => c.text);
+  expect(texts.length).toBeGreaterThan(8);
+  expect(texts).not.toContain(topic.links[0].card.text);
+});
+it("makes rare letters the rival's weak spot", () => {
+  expect(stuck(0, 1)).toBe(1);
+  expect(stuck(5, 1)).toBeGreaterThan(stuck(80, 1));
+  expect(stuck(5, 0.4)).toBeLessThan(stuck(5, 1));
+  const pool = ["axe", "eel", "egg", "elk", "gum", "gas", "key"].map(
+    (text) => ({ id: text, text, meaning: "" }),
+  );
+  expect(weak(pool, 2)).not.toContain("e");
 });

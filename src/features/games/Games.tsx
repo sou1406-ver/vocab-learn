@@ -22,7 +22,7 @@ import { finale, fresh } from "./fx/fx";
 import { perform, silence, silent, type Song } from "./fx/music";
 import { audio, mute, muted, play } from "./fx/sound";
 import { daily, goal, pass, todays } from "./daily";
-import { groupNames, modes, type Mode } from "./modes";
+import { groupNames, mains, modes, type Mode } from "./modes";
 import { examples, marks, remember, widen } from "./words";
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/700.css";
@@ -207,14 +207,15 @@ function Play({
     </div>
   );
 }
-/** Games that keep their own beat or hide sounds have no music over them. */
+/** Games that keep their own beat have no music over them. */
+const quick = ["tower", "snake", "bingo", "relay"];
 const songFor = ({ id, group }: Mode): Song | undefined =>
-  id === "beat" || id === "noise"
+  id === "beat"
     ? undefined
-    : ["reflex", "speed", "duel"].includes(group)
+    : group === "fast" || quick.includes(id)
       ? "quick"
       : "calm";
-const shelves = Object.entries(groupNames);
+const others = Object.entries(groupNames).filter(([id]) => id !== "main");
 export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
   const [query] = useSearchParams();
   const go = useNavigate();
@@ -303,7 +304,7 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
     return source && (m?.pool?.(source) ?? source.words);
   }
   const pool = poolFor(mode);
-  const ready = modes.filter((m) => (poolFor(m)?.length ?? 0) >= m.size);
+  const ready = mains.filter((m) => (poolFor(m)?.length ?? 0) >= m.size);
   const today = todays(ready.map((m) => m.id));
   const todaysGame = modes.find((m) => m.id === today);
   const { done, streak } = daily();
@@ -432,48 +433,58 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
             </span>
             <ArrowUpRight aria-hidden="true" />
           </button>
-          <div className="jumps">
-            {shelves.map(([group, name]) => (
-              <button
-                key={group}
-                onClick={() =>
-                  document.getElementById(group)?.scrollIntoView({
-                    behavior: matchMedia("(prefers-reduced-motion: reduce)")
-                      .matches
-                      ? "auto"
-                      : "smooth",
-                  })
-                }
-              >
-                {name}
-              </button>
+          <section className="shelf">
+            <h2>{groupNames.main}</h2>
+            {mains.map((m) => (
+              <Link key={m.id} className="mode" to={back + "&game=" + m.id}>
+                <img src={"/games/" + m.id + ".webp"} alt="" />
+                <div>
+                  <b>{m.label}</b>
+                  {bestOf(kept(m), best) !== undefined && (
+                    <small className="record">
+                      <Trophy size={14} aria-hidden="true" />
+                      {bestOf(kept(m), best)}
+                      {" điểm"}
+                    </small>
+                  )}
+                  <h2>{m.name}</h2>
+                  {m.tip}
+                </div>
+                <ArrowUpRight />
+              </Link>
+            ))}
+          </section>
+          <div className="extras">
+            <h2>Các trò khác</h2>
+            {others.map(([group, name]) => (
+              <section key={group}>
+                <h3>{name}</h3>
+                <div>
+                  {modes
+                    .filter((m) => m.group === group)
+                    .map((m) => (
+                      <Link
+                        key={m.id}
+                        title={m.tip}
+                        to={back + "&game=" + m.id}
+                      >
+                        <img
+                          src={"/games/" + m.id + ".webp"}
+                          loading="lazy"
+                          alt=""
+                        />
+                        <span>
+                          {m.name}
+                          {bestOf(kept(m), best) !== undefined && (
+                            <small>{bestOf(kept(m), best)} điểm</small>
+                          )}
+                        </span>
+                      </Link>
+                    ))}
+                </div>
+              </section>
             ))}
           </div>
-          {shelves.map(([group, name]) => (
-            <section key={group} className="shelf">
-              <h2 id={group}>{name}</h2>
-              {modes
-                .filter((m) => m.group === group)
-                .map((m) => (
-                  <Link key={m.id} className="mode" to={back + "&game=" + m.id}>
-                    <img src={"/games/" + m.id + ".webp"} alt="" />
-                    <div>
-                      <b>{m.label}</b>
-                      {bestOf(kept(m), best) !== undefined && (
-                        <small className="record">
-                          <Trophy size={14} aria-hidden="true" />
-                          {bestOf(kept(m), best)}
-                          {" điểm"}
-                        </small>
-                      )}
-                      <h2>{m.name}</h2>
-                      {m.tip}
-                    </div>
-                    <ArrowUpRight />
-                  </Link>
-                ))}
-            </section>
-          ))}
           <p className="message">
             Chơi tự do, không đổi lịch ôn. Hoàn thành phần bắt buộc để mở tập
             tiếp theo.

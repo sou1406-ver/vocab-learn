@@ -1,4 +1,4 @@
-import { shuffle, type Card } from "../game";
+import type { Card } from "../game";
 export type Place = "desk" | "picture" | "shelf" | "door";
 export type Riddle = Card & { place: Place; options?: string[] };
 // place | riddle | answer | nghĩa | wrong options (none: type the answer)
@@ -30,7 +30,3 @@ export const riddles: Riddle[] = raw.split("\n").map((line) => {
   };
 });
 export const riddle = (card: Card) => card.text.split(" → ");
-const rooms: Place[] = ["desk", "picture", "shelf", "door"];
-/** One riddle for each place. */
-export const escapeRoom = (): Riddle[] =>
-  rooms.map((place) => shuffle(riddles.filter((r) => r.place === place))[0]);
