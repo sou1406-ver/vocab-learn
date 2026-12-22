@@ -5,6 +5,15 @@ export function halves(line: string) {
   const cut = Math.ceil(words.length / 2);
   return [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
 }
+/** Whole lines of the episode with a fitting number of words. */
+export const scriptCards = (e: Episode, min: number, max: number): Card[] =>
+  e.script.flatMap((l) => {
+    if (!spoken(l)) return [];
+    const count = l.en.split(/\s+/).length;
+    return count < min || count > max
+      ? []
+      : [{ id: e.id + ":" + l.id, text: l.en, meaning: l.vi }];
+  });
 const window = 4;
 const spoken = (l: Episode["script"][number]): l is Line =>
   "en" in l && l.speaker !== "pet" && /^[ln]/.test(l.id);

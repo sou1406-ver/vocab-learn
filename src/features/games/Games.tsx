@@ -24,6 +24,7 @@ import "@fontsource/be-vietnam-pro/700.css";
 import "@fontsource/be-vietnam-pro/900.css";
 import "./games.css";
 import "./more.css";
+import "./arcade.css";
 const passed = (missed: number, total: number) =>
   (total - missed) / total >= goal;
 let lastRandom: string | undefined;
@@ -49,7 +50,9 @@ function Play({
   back: string;
   bestId: string;
 }) {
-  const [cards] = useState(() => deal(pool, mode.size, lastWords));
+  const [cards] = useState(
+    () => mode.draw?.() ?? deal(pool, mode.size, lastWords),
+  );
   useEffect(() => {
     lastWords = cards.map((c) => c.id);
   }, [cards]);

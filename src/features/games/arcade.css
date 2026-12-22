@@ -1,0 +1,551 @@
+.gameTools.end {
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.arcade .gameTools.end button:first-child {
+  flex: none;
+  background: #34323d;
+  color: inherit;
+}
+.arcade :is(.air, .holes, .bins, .tiles, .well b, .stageLight).right,
+.arcade :is(.air, .holes, .bins, .tiles, .well, .stageLight) .right {
+  background: #246147;
+  color: #fffaf0;
+  opacity: 1;
+}
+.arcade :is(.holes, .bins, .tiles, .well, .stageLight) .wrong {
+  background: #ac1231;
+  color: #fffaf0;
+  opacity: 1;
+}
+.arcade :is(.holes, .bins, .tiles) .late {
+  outline: 4px solid #5fd39a;
+  opacity: 1;
+}
+.veil {
+  z-index: 3;
+}
+/* Balloons */
+.air {
+  position: relative;
+  height: clamp(270px, 46svh, 520px);
+  overflow: hidden;
+  border-radius: 10px;
+  background: url("/backgrounds/ngo-nha.webp") center/cover;
+  container-type: size;
+}
+.arcade .air > button {
+  position: absolute;
+  top: 100%;
+  width: 24%;
+  min-width: 0;
+  aspect-ratio: 0.86;
+  max-width: 128px;
+  padding: 2px;
+  border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+  background: #cd1238;
+  color: #fffaf0;
+  font-size: clamp(14px, 4cqw, 24px);
+  overflow-wrap: anywhere;
+  box-shadow: inset -8px -10px #0003;
+  animation: float 9s linear both;
+}
+.arcade .air > button:nth-child(4n + 2) {
+  background: #ffda50;
+  color: #16151a;
+}
+.arcade .air > button:nth-child(4n + 3) {
+  background: #6d53d8;
+}
+.arcade .air > button:nth-child(4n) {
+  background: #0f7a6c;
+}
+.arcade .air.landed > button {
+  top: 26%;
+  animation: none;
+}
+.arcade .air > .popped {
+  scale: 0.8;
+  opacity: 0.4;
+}
+.arcade .air > .right {
+  outline: 5px solid #fffaf0;
+}
+@keyframes float {
+  to {
+    transform: translateY(calc(-100cqh - 100%));
+  }
+}
+/* Moles */
+.arcade .playBoard h2 small {
+  font-size: 15px;
+  color: var(--gold);
+}
+.holes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.holes > i,
+.arcade .holes > button {
+  flex-direction: column;
+  gap: 2px;
+  min-height: clamp(96px, 17svh, 170px);
+  padding: 4px;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 50% 66%, #1c1310 0 34%, #0000 35%)
+    #5b8f3a;
+}
+.holes img {
+  width: auto;
+  height: clamp(52px, 9.5svh, 104px);
+}
+.holes strong {
+  padding: 0 8px;
+  border-radius: 4px;
+  background: #fffaf0;
+  color: #16151a;
+  font-size: clamp(14px, 3.8vw, 20px);
+}
+.arcade .holes small {
+  color: #fffaf0;
+  font-size: 13px;
+}
+/* Conveyor belt */
+.belt {
+  position: relative;
+  height: clamp(130px, 24svh, 230px);
+  overflow: hidden;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(100deg, #45424f 0 22px, #34323d 22px 44px)
+      bottom/100% 38% no-repeat,
+    #1b1a20;
+  container-type: inline-size;
+}
+.belt > strong {
+  position: absolute;
+  bottom: 38%;
+  left: 0;
+  padding: 14px 22px;
+  border: 3px solid #16151a;
+  border-radius: 6px;
+  background: #d9a066;
+  color: #16151a;
+  font-size: clamp(20px, 5cqw, 32px);
+  animation: ride 8s linear both;
+}
+.belt.landed > strong {
+  left: 50%;
+  translate: -50%;
+  animation: none;
+}
+@keyframes ride {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100cqw);
+  }
+}
+.bins {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+.arcade .bins button {
+  flex-direction: column;
+  min-height: clamp(96px, 17svh, 160px);
+  border-radius: 4px 4px 18px 18px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.arcade .bins small {
+  padding: 1px 9px;
+  border-radius: 4px;
+  background: #16151a;
+  color: var(--gold);
+}
+.bins strong {
+  font-size: clamp(16px, 4.4vw, 22px);
+}
+/* Snake */
+.yard {
+  position: relative;
+  width: min(100%, 40svh);
+  aspect-ratio: 1;
+  margin: 12px auto;
+  overflow: hidden;
+  border-radius: 10px;
+  background: repeating-conic-gradient(#24452f 0 25%, #2a4f36 0 50%) 0 0/20% 20%;
+  touch-action: none;
+}
+.yard > i,
+.yard > b {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 10%;
+  height: 10%;
+  border-radius: 30%;
+  background: #8ee06c;
+}
+.yard > .head {
+  background:
+    radial-gradient(circle at 32% 36%, #16151a 0 13%, #0000 14%),
+    radial-gradient(circle at 68% 36%, #16151a 0 13%, #0000 14%), #c5f56b;
+}
+.yard > b {
+  background: #fffaf0;
+  color: #16151a;
+  font-size: 18px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, 64px);
+  gap: 6px;
+  justify-content: center;
+}
+.arcade .pad button {
+  min-height: 48px;
+}
+.pad button:first-child {
+  grid-column: 2;
+}
+.pad button:nth-child(2) {
+  grid-column: 1;
+}
+/* Tower */
+.siege {
+  position: relative;
+  height: clamp(250px, 42svh, 460px);
+  overflow: hidden;
+  border-left: 14px solid var(--gold);
+  border-radius: 6px 10px 10px 6px;
+  background:
+    linear-gradient(#0003, #0003),
+    url("/backgrounds/ngo-nha.webp") center/cover;
+  container-type: inline-size;
+}
+.siege > div:not(.veil) {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30%;
+  animation: march 17s linear both;
+}
+.siege.landed > div:not(.veil) {
+  left: 12%;
+  animation: none;
+}
+.siege img {
+  width: auto;
+  height: 100%;
+}
+.siege span {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #16151a;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.arcade .siege small {
+  display: block;
+  color: #a50f2d;
+  font-size: 13px;
+}
+.siege > p {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+}
+@keyframes march {
+  from {
+    transform: translateX(100cqw);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+/* Tetris */
+.well {
+  position: relative;
+  display: flex;
+  height: clamp(230px, 40svh, 420px);
+  margin-bottom: 12px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #100f14;
+  container-type: size;
+}
+.arcade .well > button {
+  align-items: flex-end;
+  height: 100%;
+  padding: 0 3px 6px;
+  border-radius: 0;
+  border-right: 1px dashed #45424f;
+  background: none;
+}
+.arcade .well > button.aim {
+  background: #ffda501f;
+}
+.arcade .well > button:enabled:active {
+  transform: none;
+}
+.well b,
+.well > strong {
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  width: 100%;
+  height: 52px;
+  border-radius: 6px;
+  background: #34323d;
+  font-size: clamp(12px, 3.6cqw, 24px);
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+.well > strong {
+  position: absolute;
+  top: 0;
+  border: 3px solid #100f14;
+  background: var(--gold);
+  color: #16151a;
+  pointer-events: none;
+  animation: sink 7s linear both;
+  transition: left 0.12s;
+}
+.well.landed > strong {
+  animation: none;
+}
+@keyframes sink {
+  to {
+    transform: translateY(calc(100cqh - 110px));
+  }
+}
+/* Beat */
+.stageLight {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(190px, 34svh, 360px);
+  overflow: hidden;
+  border-radius: 10px;
+  background: radial-gradient(circle, #cd1238 0 34%, #0000 35%) #1b1a20;
+}
+.stageLight[data-beat="1"] {
+  background: radial-gradient(circle, #e8264f 0 39%, #0000 40%) #1b1a20;
+}
+.stageLight strong {
+  padding: 10px 24px;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #16151a;
+  font-size: clamp(28px, 8vw, 46px);
+}
+.arcade .catchIt {
+  min-height: 72px;
+  margin-bottom: 10px;
+  font-size: 24px;
+}
+/* Sprint */
+.topic {
+  position: relative;
+  min-height: 190px;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #2b2933;
+  text-align: center;
+}
+.arcade .topic > small {
+  color: var(--gold);
+}
+.arcade .topic h2 {
+  margin: 4px 0 12px;
+}
+/* Boss */
+.fight {
+  position: relative;
+  padding: 12px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: repeating-linear-gradient(
+    130deg,
+    #2a2145 0 26px,
+    #312750 26px 52px
+  );
+  text-align: center;
+}
+.fight > img {
+  width: auto;
+  height: clamp(110px, 24svh, 260px);
+}
+.fight > div:not(.veil) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.fight svg {
+  vertical-align: middle;
+}
+.fight span:first-child {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 10px;
+}
+.health {
+  flex: 1;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #100f14;
+}
+.health i {
+  display: block;
+  height: 100%;
+  background: #ff5f7c;
+  transition: width 0.4s;
+}
+/* Bingo */
+.tiles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.arcade .tiles button {
+  min-width: 0;
+  min-height: clamp(52px, 9.5svh, 88px);
+  padding: 2px;
+  background: #fffaf0;
+  color: #16151a;
+  font-size: clamp(12px, 3.5vw, 18px);
+  overflow-wrap: anywhere;
+}
+.arcade .tiles .line {
+  background: var(--gold);
+}
+.rival {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+.rival img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.rival div {
+  display: grid;
+  grid-template-columns: repeat(4, 14px);
+  gap: 4px;
+}
+.rival i {
+  height: 10px;
+  border-radius: 2px;
+  background: #45424f;
+}
+.rival .on {
+  background: #ff5f7c;
+}
+/* Bridge */
+.bridge {
+  position: relative;
+  padding-top: clamp(100px, 20svh, 200px);
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(#8fd6f5 0 70%, #2f7fa8 70%);
+}
+.bridge img {
+  position: absolute;
+  bottom: 74px;
+  height: clamp(90px, 18svh, 180px);
+  transition:
+    left 0.35s,
+    transform 0.35s;
+}
+.bridge .fallen {
+  translate: 0 90%;
+  rotate: 25deg;
+  transition:
+    translate 0.6s ease-in,
+    rotate 0.6s;
+}
+.bridge > div {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 0 6px 34px;
+}
+.bridge b {
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  min-width: 30px;
+  min-height: 40px;
+  padding: 2px 4px;
+  border: 2px dashed #16151a80;
+  border-radius: 4px;
+  color: #16151a;
+  font-size: clamp(12px, 3.3vw, 20px);
+}
+.bridge .laid {
+  border: 2px solid #16151a;
+  background: #d9a066;
+}
+.bridge .gone {
+  color: #fffaf0;
+  background: #ac1231;
+}
+@media (min-width: 961px) {
+  .bingo {
+    display: grid;
+    grid-template-columns: 1fr 150px;
+    gap: 20px;
+  }
+  .rival {
+    flex-direction: column;
+  }
+  .rival img {
+    width: 110px;
+    height: 110px;
+  }
+  .rival div {
+    grid-template-columns: repeat(4, 24px);
+  }
+  .rival i {
+    height: 18px;
+  }
+  .yard {
+    width: min(100%, 46svh);
+  }
+}
+@media (hover: hover) and (min-width: 961px) {
+  .pad {
+    display: none;
+  }
+}

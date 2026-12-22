@@ -1,3 +1,4 @@
+import { shuffle, type Card } from "../game";
 // Everyday word groups. No word may fit two groups: games ask for the odd one.
 const raw = {
   "food|đồ ăn":
@@ -5,7 +6,7 @@ const raw = {
   "drinks|đồ uống":
     "water nước, milk sữa, coffee cà phê, tea trà, juice nước ép, beer bia, wine rượu vang, soda nước ngọt",
   "animals|động vật":
-    "dog chó, cat mèo, bird chim, horse ngựa, cow bò, pig lợn, sheep cừu, chicken gà, elephant voi, mouse chuột",
+    "dog chó, cat mèo, bird chim, horse ngựa, cow bò, pig lợn, sheep cừu, rabbit thỏ, elephant voi, monkey khỉ",
   "family|gia đình":
     "mother mẹ, father bố, brother anh em trai, sister chị em gái, uncle chú bác, aunt cô dì, cousin anh em họ, grandmother bà",
   "body|cơ thể":
@@ -57,3 +58,49 @@ export const groupCards = groups.map(({ id, text, meaning }) => ({
   text,
   meaning,
 }));
+export const groupOf = (word: string) =>
+  groups.find((g) => g.words.some((w) => w.text === word))!;
+/** Three groups with three words each, for sorting games. */
+export const mixedWords = (): Card[] =>
+  shuffle(
+    shuffle(groups)
+      .slice(0, 3)
+      .flatMap((g) => shuffle(g.words).slice(0, 3)),
+  ).map(wordCard);
+export const topicWords = (): Card[] =>
+  shuffle(shuffle(groups)[0].words).slice(0, 8).map(wordCard);
+const wordCard = (w: Group["words"][number]) => ({
+  id: "word:" + w.text,
+  ...w,
+});
+// Also right when typing any word of a topic, but never shown by a game.
+const more: Record<string, string> = {
+  food: "fish chicken beef pork fruit apple banana orange tomato potato onion carrot vegetable pizza pasta sugar salt butter chocolate cookie hamburger sausage corn pepper beans nuts honey jam steak ham lemon grape snack",
+  drinks:
+    "lemonade cocktail smoothie cola champagne whiskey vodka cocoa espresso latte",
+  animals:
+    "fish chicken mouse tiger lion bear snake frog duck goat wolf fox deer zebra giraffe whale shark dolphin turtle bee ant spider butterfly rat kitten puppy turkey goose camel panda kangaroo eagle owl penguin",
+  family:
+    "parent parents dad mom mum son daughter baby child children husband wife grandfather grandma grandpa nephew niece twin grandson granddaughter grandparents",
+  body: "finger thumb toe neck shoulder back stomach chest heart face hair tooth teeth lip tongue skin bone brain elbow ankle wrist cheek chin forehead blood",
+  clothes:
+    "trousers pants jeans shorts sweater scarf glove gloves tie belt suit boot boots cap uniform blouse sandals hoodie vest pajamas underwear",
+  transport:
+    "bike motorcycle motorbike boat subway metro van helicopter airplane tram ferry scooter ambulance lorry rocket submarine",
+  jobs: "cook chef waiter police policeman soldier actor artist writer pilot scientist manager secretary dentist baker accountant builder mechanic cleaner journalist photographer lawyer painter plumber firefighter vet architect musician dancer programmer",
+  "office things":
+    "pen pencil paper notebook desk computer phone stapler file ruler eraser glue scissors clip tape stamp copier laptop monitor mouse whiteboard projector notepad telephone",
+  furniture:
+    "desk cupboard cabinet bookcase stool couch bench mirror lamp dresser closet mattress nightstand",
+  weather:
+    "sun rainy sunny cloudy windy hot cold warm cool snowy foggy ice lightning rainbow hurricane tornado hail temperature dry wet",
+  colors: "pink orange gray grey gold silver navy violet beige turquoise",
+  feelings:
+    "scared nervous proud surprised lonely calm upset glad jealous shy confused disappointed love hungry relaxed embarrassed stressed annoyed hopeful",
+  places:
+    "park restaurant cafe market supermarket shop store office station cinema theater zoo beach city village town stadium gym factory farm bakery pharmacy university house home post office temple pool bookstore",
+  sports:
+    "soccer baseball badminton skiing cycling hockey rugby surfing yoga skating wrestling karate judo climbing cricket gymnastics fishing sailing diving",
+  time: "second night afternoon noon midnight today tomorrow yesterday century decade weekend monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december",
+};
+export const extras = (g: Group) => more[g.text].split(" ");

@@ -36,3 +36,17 @@ export function garbled(before: string, after: string) {
     speechSynthesis.cancel();
   };
 }
+/** A soft kick, or a light tick for the beat in between. */
+export function drum(strong: boolean) {
+  context ??= new AudioContext();
+  const now = context.currentTime;
+  const tone = context.createOscillator();
+  const level = context.createGain();
+  tone.frequency.setValueAtTime(strong ? 150 : 900, now);
+  tone.frequency.exponentialRampToValueAtTime(strong ? 45 : 700, now + 0.12);
+  level.gain.setValueAtTime(strong ? 0.35 : 0.05, now);
+  level.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+  tone.connect(level).connect(context.destination);
+  tone.start(now);
+  tone.stop(now + 0.16);
+}

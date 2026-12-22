@@ -5,9 +5,9 @@ import type { Episode } from "../../data/episode";
 import { size } from "./hunt/deal";
 import { dialogue } from "./sentence/deal";
 import { roomCards } from "./room/objects";
-import { groupCards } from "./bank/groups";
+import { groupCards, mixedWords, topicWords } from "./bank/groups";
 import { couples } from "./bank/opposites";
-import { scenes } from "./match/deal";
+import { scenes, scriptCards } from "./match/deal";
 import { dialogueCards, type Card, type RoundProps } from "./game";
 import Hunt from "./hunt/Hunt";
 import Verdict from "./verdict/Verdict";
@@ -20,6 +20,17 @@ import Spell from "./spell/Spell";
 import Fly from "./fly/Fly";
 import Rain from "./rain/Rain";
 import Room from "./room/Room";
+import Balloon from "./arcade/Balloon";
+import Mole from "./arcade/Mole";
+import Belt from "./arcade/Belt";
+import Snake from "./arcade/Snake";
+import Tower from "./arcade/Tower";
+import Tetris from "./arcade/Tetris";
+import Beat from "./arcade/Beat";
+import Sprint from "./arcade/Sprint";
+import Boss from "./arcade/Boss";
+import Bingo from "./arcade/Bingo";
+import Bridge from "./order/Bridge";
 import Wordle from "./letters/Wordle";
 import Gate from "./letters/Gate";
 import Safe from "./letters/Safe";
@@ -44,6 +55,8 @@ export type Mode = {
   Game: ComponentType<RoundProps>;
   /** Left out, the game plays with the words of the episode. */
   pool?: (source: Source) => Card[];
+  /** Deals a whole round itself, for cards that belong together. */
+  draw?: () => Card[];
   /** Fewest moves win, so there is no score to reach. */
   moves?: boolean;
 };
@@ -54,6 +67,7 @@ export const groupNames = {
   build: "Ghép và xếp",
   explore: "Khám phá",
   infer: "Suy luận",
+  duel: "Đối kháng",
   story: "Truyện",
 };
 const lines = ({ e, words }: Source) => dialogueCards(e, words);
@@ -303,5 +317,121 @@ export const modes: Mode[] = [
     tip: "Ghép các từ cùng nghĩa hoặc ngược nghĩa.",
     Game: Opposite,
     pool: () => couples,
+  },
+  {
+    id: "balloon",
+    group: "reflex",
+    name: "Bắn bóng bay",
+    pic: "phuc",
+    size: 8,
+    label: "8 bóng",
+    tip: "Đọc nghĩa, bắn đúng quả bóng trước khi nó bay mất.",
+    Game: Balloon,
+  },
+  {
+    id: "mole",
+    group: "reflex",
+    name: "Đập chuột",
+    pic: "phuc",
+    size: 6,
+    label: "6 lượt",
+    tip: "Chuột cầm từ thò lên. Chỉ đập từ thuộc nhóm đề yêu cầu.",
+    Game: Mole,
+    pool: () => groupCards,
+  },
+  {
+    id: "belt",
+    group: "reflex",
+    name: "Băng chuyền",
+    pic: "linh",
+    size: 9,
+    label: "9 từ",
+    tip: "Từ trôi trên băng chuyền. Bỏ vào đúng thùng trước khi hết băng.",
+    Game: Belt,
+    draw: mixedWords,
+  },
+  {
+    id: "snake",
+    group: "reflex",
+    name: "Rắn săn chữ",
+    pic: "pet",
+    size: 4,
+    label: "4 từ",
+    tip: "Lái rắn ăn chữ cái theo đúng thứ tự của từ. Ăn nhầm là thua.",
+    Game: Snake,
+  },
+  {
+    id: "tower",
+    group: "reflex",
+    name: "Thủ thành",
+    pic: "giap",
+    size: 9,
+    label: "3 đợt",
+    tip: "Quái mang nghĩa tiến vào. Gõ đúng từ để bắn hạ.",
+    Game: Tower,
+  },
+  {
+    id: "tetris",
+    group: "reflex",
+    name: "Tetris câu",
+    pic: "giap",
+    size: 4,
+    label: "4 câu",
+    tip: "Từ rơi xuống. Xếp đúng chỗ thành câu thì hàng hoàn thành.",
+    Game: Tetris,
+    pool: ({ e }) => scriptCards(e, 3, 5),
+  },
+  {
+    id: "beat",
+    group: "speed",
+    name: "Nhịp phách",
+    pic: "phuc",
+    size: 6,
+    label: "6 từ",
+    tip: "Nghe một từ, bấm đúng lúc nó hiện lên theo nhịp trống.",
+    Game: Beat,
+  },
+  {
+    id: "sprint",
+    group: "speed",
+    name: "30 giây chủ đề",
+    pic: "hien",
+    size: 8,
+    label: "30 giây",
+    tip: "Gõ càng nhiều từ thuộc chủ đề càng tốt.",
+    Game: Sprint,
+    draw: topicWords,
+  },
+  {
+    id: "bridge",
+    group: "build",
+    name: "Xây cầu",
+    pic: "phuc",
+    size: 4,
+    label: "4 cầu",
+    tip: "Mỗi từ đúng thứ tự là một tấm ván. Sai thì Phúc rơi.",
+    Game: Bridge,
+    pool: ({ e }) => scriptCards(e, 4, 8),
+  },
+  {
+    id: "boss",
+    group: "duel",
+    name: "Đánh trùm",
+    pic: "phuc",
+    size: 8,
+    label: "8 đòn",
+    tip: "Gõ đúng từ để ra đòn. Sai hoặc chậm ba lần là thua.",
+    Game: Boss,
+  },
+  {
+    id: "bingo",
+    group: "duel",
+    name: "Bingo nghe",
+    pic: "hien",
+    size: 16,
+    label: "Bảng 4×4",
+    tip: "Nghe từ, đánh dấu ô. Đủ một hàng trước Phúc là thắng.",
+    Game: Bingo,
+    pool: ({ rows }) => pictureCards(rows),
   },
 ];
