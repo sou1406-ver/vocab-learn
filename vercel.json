@@ -1,7 +1,10 @@
 {
   "buildCommand": "npm run build",
   "routes": [
-    { "src": "^/(episodes|review|library|games)/?$", "dest": "/index.html" },
+    {
+      "src": "^/(episodes|dictionary|review|library|games|me)/?$",
+      "dest": "/index.html"
+    },
     { "src": "^/(episode|word)/[^/]+/?$", "dest": "/index.html" },
     { "handle": "filesystem" }
   ]
