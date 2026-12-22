@@ -58,6 +58,7 @@ export function widen(
         meaning: r.meaning,
         ...mine,
         pos: r.pos,
+        ipa: r.us,
         pictured: r.pos === "n" && pictured.has(r.text),
         tier: !seen
           ? "new"
@@ -96,27 +97,27 @@ const share = { due: 0.35, met: 0.25, new: 0.35, known: 0.05 };
 /** Words without end: none comes back at once, missed ones come back soon. */
 export function stream(pool: Card[], last: string[] = []) {
   const recent = [...last];
-  const again: { card: Card; at: number }[] = [];
+  const back: { card: Card; at: number }[] = [];
   let turn = 0;
   return {
     next(fits: (c: Card) => boolean = () => true): Card {
       turn++;
-      const i = again.findIndex((a) => a.at <= turn && fits(a.card));
+      const i = back.findIndex((a) => a.at <= turn && fits(a.card));
       const wait = recent.slice(-Math.min(14, Math.floor(pool.length / 2)));
       const rested = pool.filter((c) => fits(c) && !wait.includes(c.id));
       const from = rested.length ? rested : pool;
       let roll = Math.random();
       const tier = Object.entries(share).find(([, s]) => (roll -= s) < 0)?.[0];
       const some = from.filter((c) => (c.tier ?? "met") === tier);
-      const card =
-        i < 0 ? shuffle(some.length ? some : from)[0] : again[i].card;
-      if (i >= 0) again.splice(i, 1);
+      const card = i < 0 ? shuffle(some.length ? some : from)[0] : back[i].card;
+      if (i >= 0) back.splice(i, 1);
       recent.push(card.id);
       return card;
     },
-    miss(card: Card) {
-      if (!again.some((a) => a.card.id === card.id))
-        again.push({ card, at: turn + 3 });
+    /** Asks for this word once more in a few turns. */
+    again(card: Card) {
+      if (!back.some((a) => a.card.id === card.id))
+        back.push({ card, at: turn + 3 });
     },
   };
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowLeftRight } from "lucide-react";
 import { slip } from "../fx/fx";
 import { beam, burst, glow, shake } from "../fx/sparks";
@@ -69,14 +69,19 @@ export default function Tetris({ pool, finish }: RoundProps) {
     play("flip");
     set(next);
   }
+  const live = useRef(() => {});
   useEffect(() => {
-    if (still || slow || !falling) return;
-    const id = setTimeout(() => {
+    live.current = () => {
       if (y >= bottom) drop();
       else set({ ...well, y: y + 1 });
-    }, pace);
-    return () => clearTimeout(id);
+    };
   });
+  // Moving sideways must not hold the block up.
+  useEffect(() => {
+    if (still || slow || !falling) return;
+    const id = setTimeout(() => live.current(), pace);
+    return () => clearTimeout(id);
+  }, [still, slow, falling, y, rows, stones, pace]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (still) return;

@@ -5,7 +5,6 @@ import { slips } from "../bank/errors";
 import { families } from "../bank/families";
 import { frames } from "../bank/frames";
 import { chains, walks } from "../bank/mazes";
-import { timeline } from "../bank/tenses";
 import { cells, layout } from "../letters/layout";
 import { crossing } from "../letters/Crossword";
 import { follow } from "./Relay";
@@ -37,16 +36,6 @@ it("tells true and false things about each episode", () => {
     const right = list!.filter((c) => c.truth).length;
     expect(Math.abs(right - list!.length / 2)).toBeLessThanOrEqual(1);
   }
-});
-it("builds sentences in three tenses", () => {
-  const round = timeline();
-  expect(
-    round
-      .map((t) => t.time)
-      .sort()
-      .join(),
-  ).toBe("next,next,now,now,past,past");
-  for (const t of round) expect(new Set(Object.values(t.forms)).size).toBe(3);
 });
 it("crosses words only where letters agree", () => {
   const words = ["thing", "think", "want", "little", "find", "home", "name"];

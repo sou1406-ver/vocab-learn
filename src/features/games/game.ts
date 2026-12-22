@@ -8,6 +8,7 @@ export type Card = {
   meaning: string;
   due?: boolean;
   pos?: string;
+  ipa?: string;
   /** How far the player has come with the word. */
   tier?: "due" | "met" | "new" | "known";
   /** There is a picture of it in public/objects. */

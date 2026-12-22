@@ -19,9 +19,11 @@ export function ask(card: Card, lines: Card[] = [], first = false): Ask {
 export function Prompt({
   ask: { card, way, line },
   on,
+  again = "Nghe lại từ cần bắn",
 }: {
   ask: Ask;
   on: boolean;
+  again?: string;
 }) {
   useEffect(() => {
     if (on && way === "sound") speak(card.text);
@@ -33,7 +35,7 @@ export function Prompt({
       ) : way === "sound" ? (
         <button onClick={() => speak(card.text)}>
           <Volume2 aria-hidden="true" />
-          Nghe lại từ cần bắn
+          {again}
         </button>
       ) : way === "gap" && line ? (
         <p lang="en">

@@ -1,96 +1,116 @@
+import { useEffect, useRef, useState } from "react";
 import { play } from "../fx/sound";
-import { useState } from "react";
-import Challenge from "../Challenge";
-import { ClockButtons } from "../clock";
-import type { Card, RoundProps } from "../game";
-import { groupOf, type Group } from "../bank/groups";
+import type { RoundProps } from "../game";
+import { News, RunHud, useRun } from "../run";
 import { useKey } from "../Turn";
-import { useArcade, Veil, type Arcade } from "./arcade";
-function Line({
-  card,
-  bins,
-  index,
-  arcade,
-  answer,
-  result,
-}: {
-  card: Card;
-  bins: Group[];
-  index: number;
-  arcade: Arcade;
-  answer: (right: boolean) => void;
-  result?: boolean;
-}) {
-  const [picked, pick] = useState<Group>();
-  const { paused, slow } = arcade.clock;
-  const over = result !== undefined;
-  const home = groupOf(card.text);
-  function sort(bin?: Group) {
-    if (!bin || over || paused) return;
-    pick(bin);
-    play("thud");
-    answer(bin === home);
+import { Veil } from "./arcade";
+import { stage, type Bin, type Box } from "./sorting";
+/** Boxes sorted before the bins change. */
+const shift = 10;
+type Parcel = Box & { key: number; seconds: number };
+export default function Belt({ finish }: RoundProps) {
+  const run = useRun({ finish, lives: 3 });
+  const { still, arcade, hits } = run;
+  const { slow } = arcade.clock;
+  const [turn, next] = useState(0);
+  const [now, open] = useState(() => stage(0));
+  const [line, roll] = useState<Parcel[]>([]);
+  const [sorted, count] = useState(0);
+  const [flash, light] = useState<{ bin: string; right: boolean }>();
+  const made = useRef(0);
+  const dealt = useRef(0);
+  const seconds = Math.max(4.2, 10 - hits * 0.13);
+  const [front] = line;
+  useEffect(() => {
+    if (still || line.length >= (slow ? 3 : 5)) return;
+    const id = setTimeout(
+      () => {
+        const box = now.boxes[dealt.current++ % now.boxes.length];
+        roll([...line, { ...box, key: ++made.current, seconds }]);
+      },
+      line.length ? seconds * 270 : 250,
+    );
+    return () => clearTimeout(id);
+  }, [line, still, slow, now, seconds]);
+  useEffect(() => {
+    if (!flash) return;
+    const id = setTimeout(() => light(undefined), 320);
+    return () => clearTimeout(id);
+  }, [flash]);
+  function done(rest: Parcel[]) {
+    if (sorted + 1 < shift) {
+      count(sorted + 1);
+      return roll(rest);
+    }
+    play("go");
+    dealt.current = 0;
+    count(0);
+    next(turn + 1);
+    open(stage(turn + 1));
+    roll([]);
   }
-  useKey((key) => sort(bins[Number(key) - 1]));
+  function sort(bin?: Bin) {
+    if (!bin || !front || still) return;
+    const right = bin.id === front.bin;
+    const at = document.querySelector(`[data-bin="${bin.id}"]`);
+    play("thud");
+    light({ bin: bin.id, right });
+    if (right) run.hit(front.card, at);
+    else {
+      const home = now.bins.find((b) => b.id === front.bin)!;
+      run.miss(front.card, { text: front.card.text + " → " + home.name });
+    }
+    done(line.slice(1));
+  }
+  useKey((key) => {
+    const i = ["ArrowLeft", "ArrowDown", "ArrowRight"].indexOf(key);
+    sort(now.bins[i < 0 ? Number(key) - 1 : i]);
+  });
   return (
-    <>
-      <div
-        className={"belt" + (slow || over ? " landed" : "")}
-        data-paused={paused}
-      >
-        <strong
-          lang="en"
-          style={{ animationDuration: 8 - index * 0.45 + "s" }}
-          onAnimationEnd={() => answer(false)}
-        >
-          {card.text}
-        </strong>
-        {!over && <Veil arcade={arcade} />}
+    <div className="runGame">
+      <RunHud run={run} label="Băng chạy" />
+      <div className={"belt" + (slow ? " landed" : "")} data-paused={still}>
+        {line.map((p, i) => (
+          <strong
+            key={p.key}
+            lang="en"
+            className={i ? "" : "front"}
+            style={{
+              animationDuration: p.seconds + "s",
+              ...(slow && { left: 74 - i * 34 + "%" }),
+            }}
+            onAnimationEnd={() => {
+              if (still) return;
+              run.miss(p.card, { text: "Rơi khỏi băng: " + p.card.text });
+              done(line.filter((o) => o !== p));
+            }}
+          >
+            {p.card.text}
+          </strong>
+        ))}
+        {!run.over && <Veil arcade={arcade} />}
       </div>
-      <div className="bins">
-        {bins.map((bin, i) => (
+      <div className="bins" key={turn}>
+        {now.bins.map((bin, i) => (
           <button
             key={bin.id}
-            disabled={over || paused}
+            data-bin={bin.id}
+            disabled={still}
             className={
-              over
-                ? bin === home
-                  ? "right"
-                  : bin === picked
-                    ? "wrong"
-                    : ""
-                : ""
+              flash?.bin === bin.id ? (flash.right ? "right" : "wrong") : ""
             }
             onClick={() => sort(bin)}
           >
-            <small>{i + 1}</small>
-            <strong lang="en">{bin.text}</strong>
-            {bin.meaning}
+            <small>{["←", "↓", "→"][i]}</small>
+            <strong>{bin.name}</strong>
+            {bin.note && <span lang="en">{bin.note}</span>}
           </button>
         ))}
       </div>
-    </>
-  );
-}
-export default function Belt(props: RoundProps) {
-  const arcade = useArcade();
-  const [bins] = useState(() => [
-    ...new Set(props.cards.map((c) => groupOf(c.text))),
-  ]);
-  return (
-    <Challenge {...props}>
-      {(turn) => (
-        <>
-          <div className="gameTools end">
-            <ClockButtons
-              clock={arcade.clock}
-              label="Băng chạy"
-              disabled={!arcade.started || turn.result !== undefined}
-            />
-          </div>
-          <Line {...turn} bins={bins} arcade={arcade} />
-        </>
-      )}
-    </Challenge>
+      <News
+        run={run}
+        hint="Bỏ thùng đi đầu (viền vàng) vào đúng ngăn. Cứ 10 thùng là đổi cách phân loại."
+      />
+    </div>
   );
 }

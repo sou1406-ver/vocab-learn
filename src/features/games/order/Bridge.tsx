@@ -1,96 +1,176 @@
-import { shake } from "../fx/sparks";
+import { useEffect, useRef, useState } from "react";
+import { Veil } from "../arcade/arcade";
+import { burst, shake } from "../fx/sparks";
 import { play } from "../fx/sound";
-import { useState } from "react";
-import Challenge from "../Challenge";
+import { shuffle, speak, type RoundProps } from "../game";
+import { News, RunHud, useRun } from "../run";
 import { useKey } from "../Turn";
-import { shuffle, type Card, type RoundProps } from "../game";
-function Span({
-  card,
-  answer,
-  result,
-}: {
-  card: Card;
-  answer: (right: boolean) => void;
-  result?: boolean;
-}) {
-  const [words] = useState(() => card.text.split(/\s+/));
-  const [at, walk] = useState(0);
-  const [cracked, crack] = useState<string>();
-  const over = result !== undefined;
-  const choices = (n: number) =>
-    n < words.length
-      ? shuffle([
-          words[n],
-          ...shuffle([...new Set(words.filter((w) => w !== words[n]))]).slice(
-            0,
-            2,
-          ),
-        ])
-      : [];
-  const [options, offer] = useState(() => choices(0));
-  function lay(word?: string) {
-    if (!word || over) return;
-    if (word !== words[at]) {
-      if (cracked) {
-        play("fall");
-        answer(false);
-      } else {
-        play("crack");
-        shake(document.querySelector(".bridge"), 5);
-      }
-      crack(word);
-      return;
-    }
-    walk(at + 1);
-    play("knock", at * 2);
-    offer(choices(at + 1));
-    if (at + 1 === words.length) answer(true);
-  }
-  useKey((key) => lay(options[Number(key) - 1]));
-  return (
-    <>
-      <p className="heard">{card.meaning}</p>
-      <div className="bridge">
-        <img
-          src={
-            "/characters/phuc/" +
-            (over ? (result ? "happy" : "surprised") : "neutral") +
-            ".webp"
-          }
-          alt=""
-          className={result === false ? "fallen" : ""}
-          style={{
-            left: (at * 100) / words.length + "%",
-            transform: `translateX(${(-at * 100) / words.length}%)`,
-          }}
-        />
-        <div lang="en">
-          {words.map((w, i) => (
-            <b key={i} className={i < at ? "laid" : over ? "gone" : ""}>
-              {i < at || over ? w : ""}
-            </b>
-          ))}
-        </div>
-      </div>
-      {!over && (
-        <>
-          <div className="wordStrip available">
-            {options.map((w) => (
-              <button key={w} lang="en" onClick={() => lay(w)}>
-                {w}
-              </button>
-            ))}
-          </div>
-          <p className="message" role="status">
-            {cracked
-              ? "“" + cracked + "” làm ván nứt. Sai lần nữa là Phúc rơi!"
-              : "Chọn từ tiếp theo để đặt ván cho Phúc qua cầu."}
-          </p>
-        </>
-      )}
-    </>
+import { build, type Bridge as Way } from "./run";
+/** Land between two bridges, in planks. */
+const land = 3;
+/** Phúc never stops running, so the next plank has to lie in time. */
+export default function Bridge({ pool, finish }: RoundProps) {
+  const run = useRun({ finish, lives: 3 });
+  const { still, arcade, hits } = run;
+  const { slow } = arcade.clock;
+  const [deal] = useState(() => {
+    let left = shuffle(pool);
+    const words = [...new Set(pool.flatMap((c) => c.text.split(" ")))];
+    return () => {
+      if (!left.length) left = shuffle(pool);
+      return build(left.pop()!, shuffle(words).slice(0, 6));
+    };
+  });
+  const [ways, plan] = useState<Way[]>(() => [deal(), deal(), deal()]);
+  /** Where the first of these bridges starts, in planks from the start. */
+  const [start, shift] = useState(land);
+  /** The bridge being laid, and how many of its planks lie. */
+  const [now, turn] = useState(0);
+  const [laid, lay] = useState(0);
+  const [bad, spoil] = useState<string[]>([]);
+  const [fell, fall] = useState(false);
+  const slipped = useRef(false);
+  const pos = useRef(0);
+  const world = useRef<HTMLDivElement>(null);
+  const starts = ways.map((_, i) =>
+    ways.slice(0, i).reduce((at, w) => at + w.planks.length + land, start),
   );
-}
-export default function Bridge(props: RoundProps) {
-  return <Challenge {...props}>{(turn) => <Span {...turn} />}</Challenge>;
+  const way = ways[now];
+  const plank = way.planks[laid];
+  const edge = starts[now] + laid;
+  const pace = Math.max(0.9, 3.6 - hits * 0.13);
+  function put(right: boolean) {
+    const next = laid + 1;
+    spoil([]);
+    if (next < way.planks.length) return lay(next);
+    if (right && !slipped.current) {
+      run.hit(
+        way.card,
+        document.querySelector(".runner"),
+        way.planks.length * 50,
+      );
+      speak(way.card.text);
+    } else run.tell(way.card.text + " · " + way.card.meaning, !slipped.current);
+    slipped.current = false;
+    lay(0);
+    if (now === 0) return turn(1);
+    // The bridge far behind is gone, and a new one waits ahead.
+    const [old, ...rest] = ways;
+    plan([...rest, deal()]);
+    shift(start + old.planks.length + land);
+  }
+  function choose(word?: string) {
+    if (!word || still || fell || bad.includes(word)) return;
+    if (word === plank.word) {
+      play("knock", laid * 2);
+      return put(true);
+    }
+    play("crack");
+    shake(document.querySelector(".river"), 5);
+    slipped.current = true;
+    spoil([...bad, word]);
+    run.miss(way.card, {
+      free: true,
+      text: "“" + word + "” không hợp chỗ này.",
+    });
+  }
+  const live = useRef(() => {});
+  useEffect(() => {
+    live.current = () => {
+      play("fall");
+      burst(document.querySelector(".runner"), 16, ["#76b9fb", "#fffaf0"]);
+      slipped.current = true;
+      run.miss(way.card, {
+        text: "Hụt chân! Chỗ này là “" + plank.word + "”.",
+      });
+      fall(true);
+    };
+  });
+  useEffect(() => {
+    if (!fell || still) return;
+    const id = setTimeout(() => {
+      fall(false);
+      put(false);
+    }, 900);
+    return () => clearTimeout(id);
+  });
+  useEffect(() => {
+    if (still || fell) return;
+    let frame = 0;
+    let before = performance.now();
+    function tick(t: number) {
+      const dt = Math.min(0.05, (t - before) / 1000);
+      before = t;
+      const gap = edge - pos.current;
+      // Plenty of planks ahead: sprint. Close to the edge: slow down.
+      const speed = gap > 3 ? 3.4 : gap > 1.2 ? 1.6 : 1 / pace;
+      const limit = slow ? edge - 0.35 : edge + 0.05;
+      pos.current = Math.min(limit, pos.current + speed * dt);
+      world.current?.style.setProperty("--at", String(pos.current));
+      if (!slow && pos.current >= edge + 0.04) return live.current();
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [still, fell, edge, slow, pace]);
+  useKey((key) => choose(plank.offer[Number(key) - 1]));
+  return (
+    <div className="runGame">
+      <RunHud run={run} label="Phúc chạy" />
+      <p className="heard" key={way.card.id}>
+        {way.card.meaning}
+      </p>
+      <div className="river" ref={world}>
+        <div lang="en">
+          {[-6, ...starts].map((from, i) => {
+            const w = ways[i - 1];
+            const end = w ? from + w.planks.length : from;
+            return (
+              <div key={from}>
+                {w?.planks.map((p, k) => (
+                  <b
+                    key={k}
+                    style={{ left: `calc(var(--cell) * ${from + k})` }}
+                    className={
+                      i - 1 < now || (i - 1 === now && k < laid) ? "laid" : ""
+                    }
+                  >
+                    {i - 1 < now || (i - 1 === now && k < laid) ? p.word : ""}
+                  </b>
+                ))}
+                <i
+                  style={{
+                    left: `calc(var(--cell) * ${end})`,
+                    width: `calc(var(--cell) * ${i ? land : 6 + start})`,
+                  }}
+                />
+              </div>
+            );
+          })}
+        </div>
+        <img
+          className={"runner" + (fell ? " fallen" : still ? "" : " running")}
+          src={"/characters/phuc/" + (fell ? "surprised" : "neutral") + ".webp"}
+          alt=""
+        />
+        {!run.over && <Veil arcade={arcade} />}
+      </div>
+      <div className="choose">
+        {plank.offer.map((w) => (
+          <button
+            key={w}
+            lang="en"
+            disabled={still || fell || bad.includes(w)}
+            onClick={() => choose(w)}
+          >
+            {w}
+          </button>
+        ))}
+      </div>
+      <News
+        run={run}
+        hint="Chọn từ tiếp theo để lát ván trước chân Phúc. Lát xa thì Phúc chạy nhanh."
+      />
+    </div>
+  );
 }

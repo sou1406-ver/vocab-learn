@@ -5,31 +5,24 @@ import type { Episode } from "../../data/episode";
 import { size } from "./hunt/deal";
 import { dialogue } from "./sentence/deal";
 import { roomCards } from "./room/objects";
-import { groupCards, mixedWords, topicWords } from "./bank/groups";
+import { groupCards, topicWords } from "./bank/groups";
 import { chains, walks } from "./bank/mazes";
 import { claims } from "./bank/claims";
 import { collocations } from "./bank/collocations";
-import { families } from "./bank/families";
 import { frames } from "./bank/frames";
 import { slips } from "./bank/errors";
-import { timeline } from "./bank/tenses";
 import { couples } from "./bank/opposites";
 import { scenes, scriptCards } from "./match/deal";
 import { dialogueCards, type Card, type RoundProps } from "./game";
 import Hunt from "./hunt/Hunt";
 import Verdict from "./verdict/Verdict";
-import Sentence from "./sentence/Sentence";
 import Cloze from "./cloze/Cloze";
 import Catch from "./catch/Catch";
 import Memory from "./memory/Memory";
 import Spell from "./spell/Spell";
-import Rain from "./rain/Rain";
 import Room from "./room/Room";
 import Collocate from "./grammar/Collocate";
-import Family from "./grammar/Family";
 import Crossword, { crossing } from "./letters/Crossword";
-import Tense from "./grammar/Tense";
-import Maze from "./grammar/Maze";
 import Chain from "./grammar/Chain";
 import Slips from "./grammar/Slips";
 import Relay from "./grammar/Relay";
@@ -41,13 +34,11 @@ import Tower from "./arcade/Tower";
 import Tetris from "./arcade/Tetris";
 import Beat from "./arcade/Beat";
 import Sprint from "./arcade/Sprint";
-import Boss from "./arcade/Boss";
 import Bingo from "./arcade/Bingo";
 import Bridge from "./order/Bridge";
 import Wordle from "./letters/Wordle";
 import Gate from "./letters/Gate";
 import Safe from "./letters/Safe";
-import Rebus from "./letters/Rebus";
 import Noise from "./ear/Noise";
 import Dictate from "./ear/Dictate";
 import Halves from "./match/Halves";
@@ -173,27 +164,6 @@ export const modes: Mode[] = [
     Game: Cloze,
   },
   {
-    id: "rain",
-    group: "reflex",
-    name: "Mưa chữ",
-    pic: "pet",
-    size: 8,
-    label: "8 từ",
-    tip: "Nghĩa rơi xuống, gõ từ tiếng Anh trước khi chạm đáy.",
-    Game: Rain,
-  },
-  {
-    id: "sentence",
-    group: "build",
-    pool: sentences,
-    name: "Ráp câu thoại",
-    pic: "linh",
-    size: 4,
-    label: "4 câu",
-    tip: "Ghép các từ theo đúng thứ tự trong lời thoại gốc.",
-    Game: Sentence,
-  },
-  {
     id: "room",
     group: "explore",
     pool: ({ rows }) => roomCards(rows),
@@ -295,17 +265,6 @@ export const modes: Mode[] = [
     Game: Safe,
   },
   {
-    id: "rebus",
-    group: "letters",
-    name: "Đuổi hình bắt chữ",
-    pic: "linh",
-    size: 6,
-    label: "6 hình",
-    tip: "Nhìn hình, gõ tên đồ vật bằng tiếng Anh.",
-    Game: Rebus,
-    pool: ({ rows }) => pictureCards(rows),
-  },
-  {
     id: "noise",
     group: "infer",
     name: "Điện thoại rè",
@@ -400,10 +359,11 @@ export const modes: Mode[] = [
     name: "Băng chuyền",
     pic: "linh",
     size: 9,
-    label: "9 từ",
-    tip: "Từ trôi trên băng chuyền. Bỏ vào đúng thùng trước khi hết băng.",
+    label: "3 mạng",
+    tip: "Thùng hàng chạy tới liên tục. Phân loại theo nhóm, theo từ loại, rồi theo thì.",
     Game: Belt,
-    draw: mixedWords,
+    pool: () => groupCards,
+    was: ["family", "tense"],
   },
   {
     id: "snake",
@@ -411,9 +371,10 @@ export const modes: Mode[] = [
     name: "Rắn săn chữ",
     pic: "pet",
     size: 4,
-    label: "4 từ",
-    tip: "Lái rắn ăn chữ cái theo đúng thứ tự của từ. Ăn nhầm là thua.",
+    label: "3 mạng",
+    tip: "Lái rắn ăn chữ cái đúng thứ tự. Xong một từ là tới từ kế, rắn càng lúc càng nhanh.",
     Game: Snake,
+    pool: wide,
   },
   {
     id: "tower",
@@ -421,9 +382,11 @@ export const modes: Mode[] = [
     name: "Thủ thành",
     pic: "giap",
     size: 9,
-    label: "3 đợt",
-    tip: "Quái mang nghĩa tiến vào. Gõ đúng từ để bắn hạ.",
+    label: "3 mạng",
+    tip: "Quái kéo vào từ ba làn, cuối đợt có trùm. Gõ từ của con nào thì bắn con đó.",
     Game: Tower,
+    pool: wide,
+    was: ["rain", "boss", "rebus"],
   },
   {
     id: "tetris",
@@ -442,9 +405,10 @@ export const modes: Mode[] = [
     name: "Nhịp phách",
     pic: "phuc",
     size: 6,
-    label: "6 từ",
-    tip: "Nghe một từ, bấm đúng lúc nó hiện lên theo nhịp trống.",
+    label: "4 mạng",
+    tip: "Gõ trống theo từng tiếng của từ: tiếng nhấn gõ mạnh, tiếng khác gõ nhẹ.",
     Game: Beat,
+    pool: wide,
   },
   {
     id: "sprint",
@@ -463,20 +427,11 @@ export const modes: Mode[] = [
     name: "Xây cầu",
     pic: "phuc",
     size: 4,
-    label: "4 cầu",
-    tip: "Mỗi từ đúng thứ tự là một tấm ván. Sai thì Phúc rơi.",
+    label: "3 mạng",
+    tip: "Phúc chạy không dừng. Chọn từ đúng để lát ván trước chân, chậm là rơi.",
     Game: Bridge,
-    pool: ({ e }) => scriptCards(e, 4, 8),
-  },
-  {
-    id: "boss",
-    group: "duel",
-    name: "Đánh trùm",
-    pic: "phuc",
-    size: 8,
-    label: "8 đòn",
-    tip: "Gõ đúng từ để ra đòn. Sai hoặc chậm ba lần là thua.",
-    Game: Boss,
+    pool: (source) => [...phrases(4, 8)(source), ...walks],
+    was: ["sentence", "maze"],
   },
   {
     id: "bingo",
@@ -501,17 +456,6 @@ export const modes: Mode[] = [
     pool: () => collocations,
   },
   {
-    id: "family",
-    group: "build",
-    name: "Cây họ từ",
-    pic: "hien",
-    size: 4,
-    label: "4 họ từ",
-    tip: "Đặt các dạng từ vào ô danh từ, động từ, tính từ.",
-    Game: Family,
-    pool: () => families,
-  },
-  {
     id: "crossword",
     group: "letters",
     name: "Ô chữ",
@@ -522,28 +466,6 @@ export const modes: Mode[] = [
     Game: Crossword,
     draw: (pool) => crossing(pool, 5),
     pool: withCues,
-  },
-  {
-    id: "tense",
-    group: "letters",
-    name: "Cần gạt thời gian",
-    pic: "giap",
-    size: 6,
-    label: "6 câu",
-    tip: "Gạt về quá khứ, hiện tại hay tương lai cho câu khớp thời gian.",
-    Game: Tense,
-    draw: timeline,
-  },
-  {
-    id: "maze",
-    group: "explore",
-    name: "Mê cung câu",
-    pic: "pet",
-    size: 4,
-    label: "4 mê cung",
-    tip: "Mỗi ngã rẽ chọn từ đúng ngữ pháp để đi tiếp.",
-    Game: Maze,
-    pool: () => walks,
   },
   {
     id: "chain",

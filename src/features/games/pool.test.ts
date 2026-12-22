@@ -37,7 +37,7 @@ it("reaches further once words are known and brings missed ones back", () => {
 it("never repeats a word at once and returns a missed one soon", () => {
   const words = stream(pool);
   const first = words.next();
-  words.miss(first);
+  words.again(first);
   const next = Array.from({ length: 60 }, () => words.next().id);
   expect(next.slice(0, 2)).not.toContain(first.id);
   expect(next.slice(2, 4)).toContain(first.id);

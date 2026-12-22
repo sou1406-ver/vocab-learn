@@ -92,7 +92,7 @@ it.each([1, 2, 3])(
 );
 import { field, path, size } from "./hunt/deal";
 import { statements } from "./verdict/deal";
-import { pieces, dialogue } from "./sentence/deal";
+import { dialogue } from "./sentence/deal";
 it.each([1, 2, 3])(
   "deals all new games from unlocked senses of episode %i",
   (i) => {
@@ -123,11 +123,6 @@ it.each([1, 2, 3])(
       .map(dialogue)
       .filter((l) => l.split(/\s+/).length >= 3 && l.split(/\s+/).length <= 10);
     expect(sentences.length).toBeGreaterThanOrEqual(4);
-    for (const l of sentences) {
-      const deck = pieces(l);
-      expect(deck.join(" ")).not.toBe(l);
-      expect(deck.sort()).toEqual(l.split(/\s+/).sort());
-    }
   },
 );
 it("prevents wrapping across rows and accepts straight diagonals", () => {

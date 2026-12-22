@@ -77,7 +77,7 @@ export default function Balloon({ pool, finish }: RoundProps) {
       run.hit(target, at);
       ahead(left);
     } else {
-      words.miss(ball.card);
+      words.again(ball.card);
       run.miss(ball.card);
     }
   }
@@ -85,7 +85,7 @@ export default function Balloon({ pool, finish }: RoundProps) {
     const left = air.filter((b) => b !== ball);
     fly(left);
     if (ball.card !== target || still) return;
-    words.miss(target);
+    words.again(target);
     run.miss(target, {
       text: "Bay mất: " + target.text + " · " + target.meaning,
     });

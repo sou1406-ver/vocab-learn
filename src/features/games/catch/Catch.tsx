@@ -29,7 +29,7 @@ export default function Catch({ pool, finish }: RoundProps) {
   function caught(card: Card, at: Point) {
     if (still) return;
     if (!wanted(now, card)) {
-      words.miss(card);
+      words.again(card);
       return run.miss(card);
     }
     play("eat");
