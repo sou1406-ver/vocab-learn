@@ -110,3 +110,10 @@ export function dialogueCards(e: Episode, pool: Card[]): Card[] {
   }
   return cards;
 }
+export function speak(text: string) {
+  window.speechSynthesis?.cancel();
+  if (!window.speechSynthesis) return;
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "en-US";
+  window.speechSynthesis.speak(voice);
+}

@@ -730,3 +730,132 @@ main:has(.arcade) {
     transform: scale(1.1);
   }
 }
+.gameHud strong {
+  font-variant-numeric: tabular-nums;
+}
+.dots {
+  display: flex;
+  gap: 5px;
+  margin: 10px 0 16px;
+}
+.dots i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: #45424f;
+}
+.dots .now {
+  background: var(--gold);
+}
+.dots .ok {
+  background: #5fd39a;
+}
+.dots .no {
+  background: #ff5f7c;
+}
+.turnEnd {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 14px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #141318 14px);
+}
+.playBoard .turnResult {
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 16px;
+}
+.playBoard .turnResult small {
+  display: block;
+  color: inherit;
+  font-size: 14px;
+}
+.turnEnd .action {
+  min-height: 52px;
+  margin-top: 10px;
+}
+.recap div {
+  flex: 1;
+  min-width: 0;
+}
+.recap div strong {
+  display: block;
+}
+.recap button {
+  width: 44px;
+  flex: none;
+}
+.arcade :is(.answerTiles, .assembled) .fits {
+  background: #246147;
+}
+.arcade :is(.assembled, .huntGrid) .off {
+  background: #ac1231;
+  color: #fffaf0;
+  opacity: 1;
+}
+.huntGrid {
+  touch-action: none;
+  user-select: none;
+}
+.pairBoard .mismatch {
+  border-color: #ff5f7c;
+}
+@media (hover: none) {
+  .keys {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .arcade button:enabled:hover {
+    filter: brightness(1.12);
+  }
+}
+@media (min-width: 961px) {
+  .turnEnd {
+    background: linear-gradient(transparent, #201f26 14px);
+  }
+  .playBoard > .summary {
+    margin-top: 0;
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arcade button {
+    transition:
+      transform 0.12s ease-out,
+      filter 0.12s ease-out;
+  }
+  .turnEnd {
+    animation: rise 0.2s ease-out;
+  }
+  .pairBoard .revealed {
+    animation: flip 0.2s ease-out;
+  }
+  .answerTiles.wrong,
+  .pairBoard .mismatch {
+    animation: shake 0.3s ease-out;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes flip {
+  from {
+    transform: rotateY(80deg);
+  }
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+.arcade [role="alert"] {
+  color: #ffb8c5;
+}

@@ -15,6 +15,7 @@ function Line({
   const [tokens] = useState(() => pieces(line));
   const [selected, set] = useState<number[]>([]);
   const done = result !== undefined;
+  const target = line.trim().split(/\s+/);
   return (
     <>
       <h2>{card.cue!.vi}</h2>
@@ -26,10 +27,13 @@ function Line({
       {(!done || selected.length > 0) && (
         <div className="wordStrip assembled">
           {selected.length
-            ? selected.map((id) => (
+            ? selected.map((id, i) => (
                 <button
                   key={id}
                   disabled={done}
+                  className={
+                    done ? (tokens[id] === target[i] ? "fits" : "off") : ""
+                  }
                   onClick={() => set(selected.filter((i) => i !== id))}
                 >
                   {tokens[id]}

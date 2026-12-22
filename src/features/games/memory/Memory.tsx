@@ -1,4 +1,5 @@
 import { useReaction } from "../reaction";
+import { Dots } from "../Turn";
 import { useEffect, useState } from "react";
 import { Check, HelpCircle } from "lucide-react";
 import { pairs, type RoundProps } from "../game";
@@ -44,6 +45,7 @@ export default function Memory({ cards, finish }: RoundProps) {
         </strong>
         <span>{moves} lượt lật</span>
       </div>
+      <Dots marks={cards.map((_, i) => i < solved.length || undefined)} />
       <div className="pairBoard">
         {tiles.map((t, i) => {
           const found = solved.includes(t.id),
@@ -51,7 +53,15 @@ export default function Memory({ cards, finish }: RoundProps) {
           return (
             <button
               key={i}
-              className={found ? "solved" : visible ? "revealed" : ""}
+              className={
+                found
+                  ? "solved"
+                  : visible
+                    ? open.length === 2 && !match
+                      ? "revealed mismatch"
+                      : "revealed"
+                    : ""
+              }
               disabled={visible || open.length === 2}
               onClick={() => flip(i)}
               aria-label={visible ? t.label : "Lật thẻ " + (i + 1)}
@@ -81,6 +91,7 @@ export default function Memory({ cards, finish }: RoundProps) {
       {done && (
         <button
           className="action"
+          autoFocus
           onClick={() =>
             finish(
               cards.filter((c) => missed.includes(c.id)),

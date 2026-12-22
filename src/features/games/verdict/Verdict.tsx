@@ -1,7 +1,15 @@
 import { useState } from "react";
+import { useKey } from "../Turn";
 import Challenge from "../Challenge";
 import type { RoundProps } from "../game";
 import { statements } from "./deal";
+function Keys({ press }: { press: (value: boolean) => void }) {
+  useKey((key) => {
+    if (key === "ArrowLeft") press(false);
+    if (key === "ArrowRight") press(true);
+  });
+  return <p className="message keys">Bấm ← để chọn Sai, → để chọn Đúng.</p>;
+}
 export default function Verdict(props: RoundProps) {
   const [claims] = useState(() => statements(props.cards));
   return (
@@ -34,6 +42,9 @@ export default function Verdict(props: RoundProps) {
                 </button>
               ))}
             </div>
+            {result === undefined && (
+              <Keys press={(value) => answer(value === truth)} />
+            )}
           </>
         );
       }}

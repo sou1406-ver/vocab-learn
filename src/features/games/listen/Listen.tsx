@@ -1,4 +1,5 @@
 import { useReaction } from "../reaction";
+import { Hud, TurnEnd, useKey } from "../Turn";
 import { useState, useEffect, useRef } from "react";
 import { Volume2, Radio } from "lucide-react";
 import { questions, type Card, type RoundProps } from "../game";
@@ -30,10 +31,10 @@ export default function Listen({ cards, finish }: RoundProps) {
     window.speechSynthesis?.cancel();
   }
   useEffect(() => stop, []);
-  function play(rate: number) {
+  function play(rate: number, text = answer.text) {
     stop();
     fail(false);
-    const voice = new SpeechSynthesisUtterance(answer.text);
+    const voice = new SpeechSynthesisUtterance(text);
     current.current = voice;
     voice.lang = "en-US";
     voice.rate = rate;
@@ -55,15 +56,20 @@ export default function Listen({ cards, finish }: RoundProps) {
     reveal(false);
     fail(false);
     setIndex(index + 1);
+    if (supported) play(1, rounds[index + 1].answer.text);
   }
+  const ready = !choice && (heard || show);
+  useKey((key) => {
+    if (ready && options[Number(key) - 1]) choose(options[Number(key) - 1]);
+  });
   return (
     <div className="radioGame">
-      <div className="gameHud">
-        <strong>
-          Lượt {index + 1} / {cards.length}
-        </strong>
-        <span>{100 * (index - missed.length)} điểm</span>
-      </div>
+      <Hud
+        cards={cards}
+        index={index}
+        missed={missed}
+        result={choice && choice === answer && !show}
+      />
       <div className="radioPanel">
         <Radio size={40} aria-hidden="true" />
         <h2>{show || choice ? answer.text : "Nghe và chọn nghĩa"}</h2>
@@ -85,7 +91,7 @@ export default function Listen({ cards, finish }: RoundProps) {
       {options.map((c, i) => (
         <button
           key={c.id}
-          disabled={!!choice || (!heard && !show)}
+          disabled={!ready}
           className={
             "radioOption " +
             (choice && c === answer ? "right" : choice === c ? "wrong" : "")
@@ -97,23 +103,30 @@ export default function Listen({ cards, finish }: RoundProps) {
         </button>
       ))}
       {choice ? (
-        <>
-          <p role="status" className="message">
-            {choice === answer ? "Đúng rồi!" : "Chưa đúng."} {answer.text} ·{" "}
-            {answer.meaning}
-          </p>
-          <button className="action" onClick={next}>
-            {index + 1 === cards.length ? "Xem kết quả" : "Tiếp tục"}
-          </button>
-        </>
+        <TurnEnd
+          won={choice === answer}
+          card={answer}
+          note={
+            choice === answer && show
+              ? "Đã xem từ nên không tính điểm."
+              : undefined
+          }
+          last={index + 1 === cards.length}
+          next={next}
+        />
       ) : show ? (
         <p className="message">
           Chọn nghĩa để luyện thêm. Lượt này không tính điểm.
         </p>
       ) : (
-        <button className="peek" onClick={() => reveal(true)}>
-          Xem từ · không tính điểm
-        </button>
+        <>
+          <p className="message">
+            {heard ? "Chọn nghĩa của từ vừa nghe." : "Nghe từ để mở đáp án."}
+          </p>
+          <button className="peek" onClick={() => reveal(true)}>
+            Xem từ · không tính điểm
+          </button>
+        </>
       )}
     </div>
   );

@@ -1,4 +1,5 @@
 import { useReaction } from "../reaction";
+import { Hud, TurnEnd } from "../Turn";
 import { useState } from "react";
 import { Lightbulb } from "lucide-react";
 import { LetterSlotsInput } from "../../../lib/LetterSlotsInput";
@@ -36,12 +37,13 @@ export default function Cloze({ cards, finish }: RoundProps) {
   }
   return (
     <div className="cloze">
-      <div className="gameHud">
-        <strong>
-          Câu {index + 1} / {cards.length}
-        </strong>
-        <span>{100 * (index - missed.length)} điểm</span>
-      </div>
+      <Hud
+        label="Câu"
+        cards={cards}
+        index={index}
+        missed={missed}
+        result={result && correct && !hint}
+      />
       <div className="cue">
         <div className="cueCast">
           <img
@@ -66,20 +68,22 @@ export default function Cloze({ cards, finish }: RoundProps) {
         <div>{vi}</div>
       </div>
       {result ? (
-        <>
-          <p className="message" role="status">
-            {correct
+        <TurnEnd
+          won={correct}
+          title={
+            correct
               ? "Đúng rồi!"
               : result === "skip"
-                ? "Đáp án là " + form + "."
-                : "Bạn gõ “" + value + "”. Đáp án là " + form + "."}{" "}
-            <br />
-            {card.text} · {card.meaning}
-          </p>
-          <button className="action" onClick={next}>
-            {index + 1 === cards.length ? "Xem kết quả" : "Tiếp tục"}
-          </button>
-        </>
+                ? "Đáp án là " + form
+                : "Bạn gõ “" + value.trim() + "”, đáp án là " + form
+          }
+          card={card}
+          note={
+            correct && hint ? "Đã dùng gợi ý nên không tính điểm." : undefined
+          }
+          last={index + 1 === cards.length}
+          next={next}
+        />
       ) : (
         <form
           onSubmit={(e) => {

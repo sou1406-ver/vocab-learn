@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, LockKeyhole } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, LockKeyhole, Volume2 } from "lucide-react";
 import type { Row } from "../../data/load";
 import { json, loadEpisode, type Content } from "../episode/content";
 import { unlocked, type Listing } from "../episode/engine";
 import type { Book } from "../episode/storage";
-import { dialogueCards, playable, shuffle, points, type Card } from "./game";
+import {
+  dialogueCards,
+  playable,
+  shuffle,
+  speak,
+  points,
+  type Card,
+} from "./game";
 import { Reaction, type Face } from "./reaction";
 import Hunt from "./hunt/Hunt";
 import Verdict from "./verdict/Verdict";
@@ -131,43 +138,71 @@ function Play({
           <Reaction.Provider value={react}>
             <Game
               cards={cards}
-              finish={(missed, moves) => end({ missed, moves })}
+              finish={(missed, moves) => {
+                window.scrollTo(0, 0);
+                end({ missed, moves });
+              }}
             />
           </Reaction.Provider>
         </div>
       </div>
     );
   const { moves, missed } = result;
+  const right = cards.length - missed.length;
   return (
-    <>
-      <h1>
-        {moves
-          ? moves + " lượt lật"
-          : points(cards.length, missed.length) + " điểm"}
-      </h1>
-      <p>
-        {moves
-          ? "Đã ghép đủ 4 cặp. Càng ít lượt càng tốt."
-          : cards.length -
-            missed.length +
-            " / " +
-            cards.length +
-            " đúng ngay, mỗi từ được 100 điểm."}
-      </p>
-      {cards.map((c) => (
-        <div key={c.id} className="recap">
-          <strong>{c.text}</strong>
-          <span>{c.meaning}</span>
-          {missed.includes(c) && <b>Ôn thêm</b>}
+    <div className="playLayout">
+      <div className="playIntro">
+        <h1>
+          {moves
+            ? moves + " lượt lật"
+            : points(cards.length, missed.length) + " điểm"}
+        </h1>
+        <p>{mode.name}</p>
+        <picture>
+          <img
+            alt=""
+            src={
+              "/characters/" +
+              mode.pic +
+              (missed.length ? "/neutral.webp" : "/happy.webp")
+            }
+          />
+        </picture>
+      </div>
+      <div className="playBoard">
+        <p className="summary">
+          {moves
+            ? "Đã ghép đủ " + cards.length + " cặp. Càng ít lượt càng tốt."
+            : missed.length
+              ? right + " / " + cards.length + " đúng ngay từ đầu."
+              : "Đúng hết " + cards.length + " / " + cards.length + "!"}
+        </p>
+        {[...missed, ...cards.filter((c) => !missed.includes(c))].map((c) => (
+          <div key={c.id} className="recap">
+            <button
+              aria-label={"Nghe " + c.text}
+              disabled={!window.speechSynthesis}
+              onClick={() => speak(c.text)}
+            >
+              <Volume2 size={20} />
+            </button>
+            <div>
+              <strong lang="en">{c.text}</strong>
+              <span>{c.meaning}</span>
+            </div>
+            {missed.includes(c) && <b>Ôn thêm</b>}
+          </div>
+        ))}
+        <div className="turnEnd">
+          <button className="action" onClick={restart}>
+            Chơi lại
+          </button>
+          <Link className="change" to={back}>
+            Đổi trò
+          </Link>
         </div>
-      ))}
-      <button className="action" onClick={restart}>
-        Chơi lại
-      </button>
-      <Link className="change" to={back}>
-        Đổi trò
-      </Link>
-    </>
+      </div>
+    </div>
   );
 }
 export default function Games({ rows, book }: { rows: Row[]; book: Book }) {

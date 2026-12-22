@@ -1,4 +1,5 @@
 import { useReaction } from "./reaction";
+import { Hud, TurnEnd } from "./Turn";
 import { useState, type ReactNode } from "react";
 import type { Card, RoundProps } from "./game";
 type Turn = {
@@ -29,26 +30,15 @@ export default function Challenge({
   }
   return (
     <div className="challenge">
-      <div className="gameHud">
-        <strong>
-          Lượt {index + 1} / {cards.length}
-        </strong>
-        <span>{100 * (index - errors.length + (result ? 1 : 0))} điểm</span>
-      </div>
+      <Hud cards={cards} index={index} missed={errors} result={result} />
       <div key={index}>{children({ card, index, answer, result })}</div>
       {result !== undefined && (
-        <>
-          <div
-            className={"turnResult " + (result ? "won" : "lost")}
-            role="status"
-          >
-            <strong>{result ? "✓ Chính xác!" : "✕ Ôn lại nhé"}</strong>{" "}
-            {card.text} · {card.meaning}
-          </div>
-          <button className="action" onClick={proceed}>
-            {index + 1 === cards.length ? "Xem kết quả" : "Tiếp tục"}
-          </button>
-        </>
+        <TurnEnd
+          won={result}
+          card={card}
+          last={index + 1 === cards.length}
+          next={proceed}
+        />
       )}
     </div>
   );

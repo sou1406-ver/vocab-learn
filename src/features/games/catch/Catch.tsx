@@ -1,4 +1,5 @@
 import { useReaction } from "../reaction";
+import { Hud, TurnEnd } from "../Turn";
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { Pause, Play, Timer, TimerOff } from "lucide-react";
 import { questions, type Card, type RoundProps } from "../game";
@@ -90,10 +91,12 @@ export default function Catch({ cards, finish }: RoundProps) {
   }
   return (
     <div className="catchGame">
-      <div className="gameHud">
-        <strong>
-          Lượt {index + 1} / {cards.length}
-        </strong>
+      <Hud
+        cards={cards}
+        index={index}
+        missed={missed}
+        result={choice === null ? undefined : choice === correct}
+      >
         <button
           disabled={choice !== null}
           aria-pressed={slow}
@@ -112,7 +115,7 @@ export default function Catch({ cards, finish }: RoundProps) {
         >
           {paused ? <Play /> : <Pause />}
         </button>
-      </div>
+      </Hud>
       <h2>{answer.meaning}</h2>
       <div className="alley">
         <div className="field" aria-hidden="true" ref={field} />
@@ -150,21 +153,23 @@ export default function Catch({ cards, finish }: RoundProps) {
         ))}
       </div>
       {choice === null ? (
-        <p className="message">Chạm từ đúng hoặc bấm phím 1, 2, 3.</p>
+        <p className="message">
+          Chạm từ đúng<span className="keys"> hoặc bấm phím 1, 2, 3</span>.
+        </p>
       ) : (
-        <>
-          <p className="message" role="status">
-            {choice === correct
+        <TurnEnd
+          won={choice === correct}
+          title={
+            choice === correct
               ? "Hứng đúng!"
               : choice === -1
                 ? "Hết giờ!"
-                : "Chưa đúng."}{" "}
-            {answer.text} · {answer.meaning}
-          </p>
-          <button className="action" onClick={next}>
-            {index === cards.length - 1 ? "Xem kết quả" : "Tiếp tục"}
-          </button>
-        </>
+                : "Chưa đúng"
+          }
+          card={answer}
+          last={index === cards.length - 1}
+          next={next}
+        />
       )}
     </div>
   );

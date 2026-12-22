@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import Challenge from "../Challenge";
 import type { Card, RoundProps } from "../game";
 import { field, path, size } from "./deal";
@@ -14,6 +14,8 @@ function Board({
   const [{ letters, cells }] = useState(() => field(card.text));
   const [start, pick] = useState<number>();
   const [end, stop] = useState<number>();
+  const [over, hover] = useState<number>();
+  const drag = useRef<number>(undefined);
   const [notice, say] = useState("");
   const done = result !== undefined;
   function tap(i: number) {
@@ -22,7 +24,11 @@ function Board({
       pick(start === i ? undefined : i);
       return;
     }
-    const ids = path(start, i);
+    choose(start, i);
+  }
+  function choose(from: number, i: number) {
+    hover(undefined);
+    const ids = path(from, i);
     if (ids.length !== card.text.length) {
       say(
         "Chọn đúng " +
@@ -32,13 +38,34 @@ function Board({
       pick(undefined);
       return;
     }
+    pick(from);
     stop(i);
     answer(ids.map((j) => letters[j]).join("") === card.text.toUpperCase());
   }
-  const highlight =
-    result && start !== undefined && end !== undefined
-      ? path(start, end)
-      : cells;
+  function cell(e: PointerEvent) {
+    const id = document
+      .elementFromPoint(e.clientX, e.clientY)
+      ?.closest<HTMLElement>("[data-cell]")?.dataset.cell;
+    return id === undefined ? undefined : Number(id);
+  }
+  function move(e: PointerEvent) {
+    const i = cell(e);
+    if (drag.current !== undefined && i !== undefined && i !== drag.current)
+      pick(drag.current);
+    if (start !== undefined) hover(i);
+  }
+  function release(e: PointerEvent) {
+    const from = drag.current,
+      i = cell(e);
+    drag.current = undefined;
+    // A tap on one cell is handled by its click.
+    if (done || from === undefined || i === from) return;
+    if (i === undefined) pick(undefined);
+    else choose(from, i);
+  }
+  const line = start === undefined ? [] : path(start, end ?? over ?? start);
+  const chosen = line.length || start === undefined ? line : [start];
+  const highlight = done && !result ? cells : chosen;
   return (
     <>
       <h2>
@@ -49,14 +76,27 @@ function Board({
           ? "Đáp án được tô vàng."
           : notice ||
             (start === undefined
-              ? "Chạm chữ đầu rồi chữ cuối theo hướng →, ↓ hoặc ↘."
+              ? "Kéo qua từ, hoặc chạm chữ đầu rồi chữ cuối (→, ↓, ↘)."
               : "Chọn chữ cuối hoặc chạm lại để bỏ chọn.")}
       </p>
-      <div className="huntGrid">
+      <div
+        className="huntGrid"
+        onPointerDown={(e) => {
+          say("");
+          drag.current = cell(e);
+        }}
+        onPointerMove={done ? undefined : move}
+        onPointerUp={release}
+        onPointerCancel={() => {
+          drag.current = undefined;
+          pick(undefined);
+        }}
+      >
         {letters.map((l, i) => (
           <button
             disabled={done}
             key={i}
+            data-cell={i}
             aria-label={
               l +
               ", hàng " +
@@ -65,7 +105,11 @@ function Board({
               ((i % size) + 1)
             }
             className={
-              (done ? highlight.includes(i) : start === i) ? "lit" : ""
+              highlight.includes(i)
+                ? "lit"
+                : done && chosen.includes(i)
+                  ? "off"
+                  : ""
             }
             onClick={() => tap(i)}
           >

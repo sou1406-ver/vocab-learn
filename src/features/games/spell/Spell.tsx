@@ -1,14 +1,20 @@
 import { useReaction } from "../reaction";
+import { Hud, TurnEnd } from "../Turn";
 import { useEffect, useState } from "react";
 import { Delete, Lightbulb, Volume2 } from "lucide-react";
-import { hint, scramble, type Card, type RoundProps } from "../game";
+import { hint, scramble, speak, type Card, type RoundProps } from "../game";
 function Puzzle({
-  card,
+  cards,
+  index,
+  missed,
   complete,
 }: {
-  card: Card;
+  cards: Card[];
+  index: number;
+  missed: Card[];
   complete: (assisted: boolean) => void;
 }) {
+  const card = cards[index];
   const answer = card.text.toLowerCase();
   const [letters] = useState(() => scramble(answer));
   const [picked, set] = useState<number[]>([]);
@@ -26,12 +32,6 @@ function Puzzle({
       next.map((i) => letters[i]).join("") !== answer;
     flag(failed);
     if (failed) assist(true);
-  }
-  function hear() {
-    window.speechSynthesis.cancel();
-    const voice = new SpeechSynthesisUtterance(card.text);
-    voice.lang = "en-US";
-    window.speechSynthesis.speak(voice);
   }
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
   useEffect(() => {
@@ -52,6 +52,13 @@ function Puzzle({
   });
   return (
     <div className="spellBoard">
+      <Hud
+        label="Từ"
+        cards={cards}
+        index={index}
+        missed={missed}
+        result={solved ? !assisted : undefined}
+      />
       <h2>{card.meaning}</h2>
       <div
         className={"answerTiles " + (solved ? "right" : wrong ? "wrong" : "")}
@@ -61,6 +68,7 @@ function Puzzle({
           <button
             key={i}
             aria-label={"Gỡ chữ thứ " + (i + 1)}
+            className={wrong && text[i] === answer[i] ? "fits" : ""}
             disabled={solved || !text[i]}
             onClick={() => select(picked.filter((_, j) => i !== j))}
           >
@@ -81,7 +89,10 @@ function Puzzle({
         ))}
       </div>
       <div className="helpers">
-        <button disabled={!window.speechSynthesis} onClick={hear}>
+        <button
+          disabled={!window.speechSynthesis}
+          onClick={() => speak(card.text)}
+        >
           <Volume2 />
           Nghe
         </button>
@@ -103,17 +114,22 @@ function Puzzle({
           Gỡ
         </button>
       </div>
-      <p role="status" className="message">
-        {solved
-          ? "Đúng rồi! " + card.text + " · " + card.meaning
-          : wrong
-            ? "Chưa đúng. Chạm chữ muốn gỡ hoặc dùng gợi ý."
+      {solved ? (
+        <TurnEnd
+          won
+          card={card}
+          note={
+            assisted ? "Từ này đã cần trợ giúp nên không tính điểm." : undefined
+          }
+          last={index + 1 === cards.length}
+          next={() => complete(assisted)}
+        />
+      ) : (
+        <p role="status" className="message">
+          {wrong
+            ? "Chữ xanh đã đúng chỗ. Chạm chữ đỏ để gỡ."
             : "Chạm từng chữ để ghép từ."}
-      </p>
-      {solved && (
-        <button className="action" onClick={() => complete(assisted)}>
-          Tiếp tục
-        </button>
+        </p>
       )}
     </div>
   );
@@ -123,25 +139,19 @@ export default function Spell({ cards, finish }: RoundProps) {
   const [errors, remember] = useState<Card[]>([]);
   const card = cards[index];
   return (
-    <>
-      <div className="gameHud">
-        <strong>
-          Từ {index + 1} / {cards.length}
-        </strong>
-        <span>{index - errors.length} đúng ngay</span>
-      </div>
-      <Puzzle
-        key={card.id}
-        card={card}
-        complete={(assisted) => {
-          const missed = assisted ? [...errors, card] : errors;
-          if (index + 1 === cards.length) finish(missed);
-          else {
-            remember(missed);
-            next(index + 1);
-          }
-        }}
-      />
-    </>
+    <Puzzle
+      key={card.id}
+      cards={cards}
+      index={index}
+      missed={errors}
+      complete={(assisted) => {
+        const missed = assisted ? [...errors, card] : errors;
+        if (index + 1 === cards.length) finish(missed);
+        else {
+          remember(missed);
+          next(index + 1);
+        }
+      }}
+    />
   );
 }
