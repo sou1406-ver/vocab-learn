@@ -37,13 +37,14 @@ it("sorts every box into a bin that is there", () => {
 it("offers the right plank among three different ones", () => {
   const plain = { id: "a", text: "I want to go home now.", meaning: "" };
   for (const card of [plain, ...walks]) {
-    const { planks } = build(card, ["time", "good", "see"]);
-    const words = planks.map((p) => p.word).join(" ");
-    expect(card.text.replace(/ (?=[.?!])/g, "")).toContain(planks[0].word);
+    const { planks, pile } = build(card, ["time", "good", "see"]);
+    const words = planks.join(" ");
+    expect(card.text.replace(/ (?=[.?!])/g, "")).toContain(planks[0]);
     if (card === plain) expect(words).toBe(card.text);
-    for (const { word, offer } of planks) {
-      expect(offer.filter((w) => w === word)).toHaveLength(1);
-      expect(new Set(offer.map((w) => w.toLowerCase())).size).toBe(3);
-    }
+    const real = pile.filter((t) => !t.trap).map((t) => t.word);
+    expect(real.sort()).toEqual([...planks].sort());
+    const traps = pile.filter((t) => t.trap);
+    expect(traps).toHaveLength(2);
+    for (const { word } of traps) expect(planks).not.toContain(word);
   }
 });

@@ -29,7 +29,7 @@ const framed = (f: Frame): Line => {
       .split(" ")
       .map((raw, i) =>
         i === f.start.split(" ").length - 1
-          ? { ...token(raw), fits: f.fits }
+          ? { word, tail: raw.slice(word.length), fits: f.fits }
           : token(raw),
       ),
   };

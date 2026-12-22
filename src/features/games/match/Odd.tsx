@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Shuffle } from "lucide-react";
+import { Lightbulb, Shuffle } from "lucide-react";
 import { play } from "../fx/sound";
 import { shake } from "../fx/sparks";
 import { Veil } from "../arcade/arcade";
@@ -16,6 +16,8 @@ export default function Odd({ pool, finish }: RoundProps) {
   const [picked, pick] = useState<string[]>([]);
   const [solved, solve] = useState<string[]>([]);
   const [turn, count] = useState(1);
+  /** The name of one group may be asked for on every board. */
+  const [hint, ask] = useState<string>();
   const done = solved.length === now.four.length;
   const kin = (text: string) =>
     now.four.find((k) => k.words.some((w) => w.text === text))!;
@@ -30,6 +32,7 @@ export default function Odd({ pool, finish }: RoundProps) {
       deal(fresh);
       mix(fresh.tiles);
       solve([]);
+      ask(undefined);
       count(turn + 1);
     }, 1600);
     return () => clearTimeout(id);
@@ -70,6 +73,9 @@ export default function Odd({ pool, finish }: RoundProps) {
       <RunHud run={run} label="Đếm mạng" />
       <div className="rule" key={turn}>
         Bàn {turn} <strong>{4 - solved.length} nhóm còn ẩn</strong>
+        {hint && !solved.includes(hint) && (
+          <> · có nhóm “{now.four.find((k) => k.id === hint)?.name}”</>
+        )}
       </div>
       <div className="kins" lang="en">
         {solved.map((id, i) => {
@@ -97,6 +103,13 @@ export default function Odd({ pool, finish }: RoundProps) {
         <button disabled={still || done} onClick={() => mix(shuffle(tiles))}>
           <Shuffle />
           Xáo lại
+        </button>
+        <button
+          disabled={still || done || !!hint}
+          onClick={() => ask(now.four.find((k) => !solved.includes(k.id))?.id)}
+        >
+          <Lightbulb />
+          Hé tên một nhóm
         </button>
       </div>
       <News

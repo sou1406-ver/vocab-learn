@@ -175,7 +175,10 @@ function Play({
             {best.fresh ? "Kỷ lục mới!" : "Kỷ lục: " + best.old + " điểm"}
           </p>
         )}
-        {[...missed, ...played.filter((c) => !missed.includes(c))].map((c) => (
+        {[
+          ...missed,
+          ...played.filter((c) => missed.every((m) => m.id !== c.id)),
+        ].map((c) => (
           <div key={c.id} className="recap">
             <button
               aria-label={"Nghe " + c.text}

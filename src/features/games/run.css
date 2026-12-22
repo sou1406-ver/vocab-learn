@@ -1387,21 +1387,27 @@
   margin: 0;
 }
 .choose {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  justify-content: center;
   gap: 8px;
-  min-height: 56px;
+  min-height: 160px;
 }
 .arcade .choose button {
-  min-width: 0;
-  min-height: 56px;
-  background: var(--gold);
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 14px;
+  background: #d9a066;
   color: #16151a;
-  font-size: clamp(15px, 4.4vw, 21px);
-  overflow-wrap: anywhere;
+  font-size: clamp(17px, 4.8vw, 22px);
 }
-.arcade .choose button:disabled {
-  opacity: 0.45;
+.arcade .choose .used {
+  visibility: hidden;
+}
+.arcade .choose .broken {
+  background: #ac1231;
+  color: #fff;
 }
 /* Drum beat */
 .track {

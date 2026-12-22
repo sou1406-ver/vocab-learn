@@ -148,7 +148,7 @@ export default function SnakeGame({ pool, finish }: RoundProps) {
           <i key={i} className={i ? "" : "head"} style={at(cell)} />
         ))}
         {snake.food.map((f) => (
-          <b key={f.letter} lang="en" style={at(f)}>
+          <b key={f.x + ":" + f.y} lang="en" style={at(f)}>
             {f.letter}
           </b>
         ))}
@@ -168,7 +168,7 @@ export default function SnakeGame({ pool, finish }: RoundProps) {
       </div>
       <News
         run={run}
-        hint="Ăn chữ cái theo đúng thứ tự của từ. Vuốt hoặc bấm mũi tên để rẽ."
+        hint="Các chữ của từ nằm sẵn trên sân. Tính đường ăn đúng thứ tự, né chữ chưa tới lượt."
       />
     </div>
   );

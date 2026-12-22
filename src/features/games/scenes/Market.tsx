@@ -73,7 +73,7 @@ export default function Market({ finish }: RoundProps) {
       shake(at, 8);
       return run.miss(client, {
         free: true,
-        text: "Khách lắc đầu. Đọc lại nhé!",
+        text: "Khách lắc đầu, họ cần: " + client.meaning,
       });
     }
     const left = wait
