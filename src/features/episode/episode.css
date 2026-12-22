@@ -403,7 +403,7 @@ main:has(.episode) > p {
 .pagePanel {
   min-width: 0;
 }
-.player[data-step="2"] > .pagePanel:has(.stage) {
+.player[data-step="2"] .pagePanel:has(.stage) {
   flex: auto;
   display: flex;
   flex-direction: column;
@@ -1250,5 +1250,181 @@ main:has(.episode) > p {
 @media (prefers-reduced-motion: reduce) {
   .portrait.speaking {
     animation: none;
+  }
+}
+.desk {
+  display: contents;
+}
+.sideArt {
+  display: none;
+}
+@media (min-width: 961px) {
+  .player {
+    width: 100%;
+    padding-bottom: 0;
+  }
+  .player > :is(.episodeTop, .phases, .collectionBar) {
+    padding-inline: clamp(20px, 3vw, 56px);
+  }
+  .player:has(.stage):not([data-step="13"]) .pagePanel {
+    flex: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .player:not([data-step="13"]) .dialogue {
+    padding-inline: max(5vw, calc(50vw - 560px));
+    padding-bottom: 26px;
+  }
+  .player:not([data-step="13"]) .speaker {
+    left: max(5vw, calc(50vw - 560px));
+  }
+  .player:not([data-step="13"]) .portrait:not(.speaking) {
+    width: min(20%, 300px);
+  }
+  .player:not([data-step="13"]) .portrait.pet:not(.speaking) {
+    width: min(13%, 190px);
+  }
+  .player .controls button.forward {
+    min-width: 240px;
+  }
+  .desk.withArt {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: 1fr auto;
+    flex: auto;
+    gap: 0 clamp(24px, 3vw, 64px);
+    padding-right: clamp(20px, 3vw, 56px);
+  }
+  .sideArt {
+    display: block;
+    grid-row: 1/-1;
+    position: sticky;
+    top: 0;
+    align-self: stretch;
+    height: calc(100dvh - 144px);
+    background-size: cover;
+    background-position: 50% 60%;
+    clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
+  }
+  .sideArt:after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 16px;
+    background: var(--red);
+  }
+  .sideArt img {
+    position: absolute;
+    left: 4%;
+    bottom: 0;
+    width: 82%;
+    height: 88%;
+    object-fit: contain;
+    object-position: center bottom;
+    filter: drop-shadow(4px 0 var(--paper)) drop-shadow(-3px -2px var(--paper))
+      drop-shadow(6px 5px #151417);
+  }
+  .withArt .pagePanel {
+    align-self: center;
+    padding-block: 20px;
+  }
+  .player .withArt .pagePanel > article {
+    width: 100%;
+    max-width: 860px;
+    margin: 0;
+    padding: clamp(28px, 3vw, 52px);
+  }
+  .withArt .later {
+    grid-column: 2;
+    width: 100%;
+    max-width: 860px;
+    margin: 0 0 16px;
+  }
+  .player .option:not(.token) {
+    font-size: 18px;
+    min-height: 62px;
+  }
+  .player[data-step="13"] .pagePanel:not(:has(.talking)) {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: repeat(4, auto) 1fr;
+    align-content: start;
+    gap: 0 clamp(24px, 3vw, 48px);
+    width: min(94%, 1480px);
+    margin: auto;
+  }
+  .player[data-step="13"] .pagePanel > .stage {
+    grid-row: 1/-1;
+  }
+  .player[data-step="13"] .pagePanel > :not(.stage) {
+    grid-column: 2;
+  }
+  .player[data-step="13"] .memoryStats {
+    margin-top: 0;
+  }
+  .player[data-step="13"] .pagePanel > blockquote {
+    align-self: start;
+  }
+}
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  .sideArt img {
+    animation: enter 0.24s cubic-bezier(0.18, 0.9, 0.3, 1);
+  }
+}
+@media (min-width: 961px) {
+  .player .stage:has(.guessForm, .outcome) .landscape {
+    min-height: 170px;
+  }
+  .player:not([data-step="13"]) .stage .portrait img {
+    max-height: 100%;
+  }
+  .player:not([data-step="13"]) .stage .portrait {
+    height: 92%;
+    display: flex;
+    align-items: flex-end;
+  }
+  .player:not([data-step="13"]) .stage .portrait.speaking {
+    height: 96%;
+  }
+  .player:not([data-step="13"]) .stage .portrait.pet {
+    height: 60%;
+  }
+  .pagePanel > p {
+    margin: 0;
+    padding: 0 clamp(20px, 3vw, 56px) 8px;
+  }
+  .player:not([data-step="13"]):has(.stage) {
+    height: 100dvh;
+    min-height: 620px;
+  }
+  .player:not([data-step="13"]) .stage .landscape {
+    min-height: 170px;
+    flex: 1 1 0;
+  }
+}
+@media (min-width: 1200px) {
+  .player {
+    position: relative;
+  }
+  .player > .collectionBar {
+    position: absolute;
+    z-index: 8;
+    top: 6px;
+    right: calc(clamp(20px, 3vw, 56px) + 76px);
+    gap: 14px;
+    padding: 0;
+  }
+  .player > .phases {
+    padding-bottom: 8px;
+  }
+  .sideArt {
+    height: calc(100dvh - 102px);
+  }
+}
+@media (min-width: 961px) {
+  .desk:not(.withArt) .later {
+    width: auto;
+    margin: 0;
+    padding: 4px max(5vw, calc(50vw - 560px)) 10px;
   }
 }

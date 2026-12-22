@@ -18,7 +18,14 @@ import { Pronounce } from "../dictionary/Dictionary";
 import { posLabel } from "../../data/labels";
 import type { Line } from "../../data/episode";
 import type { Book } from "./storage";
-import { next, restore, route, tokens, type Run } from "./engine";
+import {
+  backgroundUrl,
+  next,
+  restore,
+  route,
+  tokens,
+  type Run,
+} from "./engine";
 import { silence, type Content } from "./content";
 import {
   Stage,
@@ -104,6 +111,30 @@ export default function Player({
     window.scrollTo(0, 0);
     return silence;
   }, [key]);
+  useEffect(() => {
+    if (step === 13) return;
+    function press(ev: KeyboardEvent) {
+      if (ev.repeat || ev.defaultPrevented || ev.target !== document.body)
+        return;
+      const panel = document.querySelector(".pagePanel");
+      const option = "abc".includes(ev.key.toLowerCase())
+        ? "abc".indexOf(ev.key.toLowerCase())
+        : "123".indexOf(ev.key);
+      const button =
+        ev.key === "Enter"
+          ? panel?.querySelector<HTMLButtonElement>(
+              ".outcome .forward, button.primary:enabled",
+            )
+          : panel?.querySelectorAll<HTMLButtonElement>(
+              ".option:enabled, .choice > button:first-child",
+            )[option];
+      if (!button) return;
+      ev.preventDefault();
+      button.click();
+    }
+    document.addEventListener("keydown", press);
+    return () => document.removeEventListener("keydown", press);
+  }, [step]);
   function update(change: Partial<Run>) {
     book.record(e.id, { ...run, ...change, updatedAt: Date.now() });
   }
@@ -576,6 +607,19 @@ export default function Player({
       }
     }
   }
+  // Wide screens show a character beside the card, reacting to the answer.
+  const art = !scene && (review >= 0 || [1, 6, 7, 8, 9, 11].includes(step));
+  const guide = ["linh", "giap", "hien", "phuc"][step % 4];
+  const right =
+    step === 6
+      ? Number(result) === e.part2.questions[index].answer
+      : result === "ok";
+  const face =
+    !result || step === 11 || review >= 0
+      ? "neutral"
+      : right
+        ? "happy"
+        : "surprised";
   return (
     <div className="episode player" data-step={step}>
       <div className="episodeTop">
@@ -657,23 +701,38 @@ export default function Player({
           </div>
         </div>
       )}
-      <div className="pagePanel" key={key}>
-        {render()}
-      </div>
-      {step >= 8 && step <= 12 && !scene && (
-        <div className="later">
-          <span>Đã xem tập · Luyện thêm tùy chọn</span>
-          <button
-            onClick={() =>
-              move(13, 0, {
-                resume: { index, draft: run.draft ?? "", result: result ?? "" },
-              })
-            }
+      <div className={art ? "desk withArt" : "desk"}>
+        {art && (
+          <div
+            className="sideArt"
+            aria-hidden="true"
+            style={{ backgroundImage: `url("${backgroundUrl(e.setting)}")` }}
           >
-            Làm sau
-          </button>
+            <img key={face} src={`/characters/${guide}/${face}.webp`} alt="" />
+          </div>
+        )}
+        <div className="pagePanel" key={key}>
+          {render()}
         </div>
-      )}
+        {step >= 8 && step <= 12 && !scene && (
+          <div className="later">
+            <span>Đã xem tập · Luyện thêm tùy chọn</span>
+            <button
+              onClick={() =>
+                move(13, 0, {
+                  resume: {
+                    index,
+                    draft: run.draft ?? "",
+                    result: result ?? "",
+                  },
+                })
+              }
+            >
+              Làm sau
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

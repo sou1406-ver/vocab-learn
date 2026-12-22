@@ -21,6 +21,13 @@ export function Fill({
   draft: (v: string) => void;
 }) {
   const [value, set] = useState(initial ?? "");
+  const forward = useRef<HTMLButtonElement>(null);
+  const answered = useRef(!!result);
+  useEffect(() => {
+    if (result && !answered.current)
+      forward.current?.focus({ preventScroll: true });
+    answered.current = !!result;
+  }, [result]);
   const expected = answers[0];
   const target = normalize(expected).split(" ");
   const typed = normalize(value).split(" ");
@@ -37,6 +44,8 @@ export function Fill({
       <input
         aria-label={dictation ? "Chép chính tả" : "Điền từ"}
         className="fill"
+        // Focusing on a touch device would open the keyboard over the prompt.
+        autoFocus={matchMedia("(hover: hover)").matches}
         lang="en"
         autoComplete="off"
         spellCheck={false}
@@ -67,7 +76,15 @@ export function Fill({
               )}
             </p>
           )}
-          <button type="button" className="primary" onClick={advance}>
+          <button
+            type="button"
+            className="primary"
+            ref={forward}
+            onKeyDown={(ev) => {
+              if (ev.repeat) ev.preventDefault();
+            }}
+            onClick={advance}
+          >
             Tiếp <ChevronRight size={19} />
           </button>
         </>

@@ -53,7 +53,7 @@
   #root > main:has(.arcade .mode),
   #root > main:has(.shelf) {
     width: 100%;
-    max-width: 1340px;
+    max-width: 1600px;
     margin: 0 auto;
     min-width: 0;
     padding: clamp(28px, 3.3vw, 60px) clamp(26px, 3.4vw, 64px) 60px;
@@ -218,8 +218,35 @@
     margin-top: 0;
   }
   .study .reviewCard {
-    max-width: 960px;
-    margin-top: 32px;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    max-width: none;
+    min-height: min(70dvh, 720px);
+    margin-top: 28px;
+    padding: 36px 5% 36px calc(34% + 5%);
+    overflow: hidden;
+  }
+  .study .reviewCard .reviewPrompt img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 34%;
+    height: 100%;
+    padding: 24px 24px 0 0;
+    border-radius: 0;
+    object-fit: contain;
+    object-position: center bottom;
+    clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%);
+  }
+  .study .reviewCard .reviewPrompt h2 {
+    font-size: clamp(32px, 3vw, 52px);
+  }
+  .reviewCard .letter-slot {
+    width: 44px;
+    min-height: 56px;
+    font-size: 28px;
   }
   #root .shelf {
     padding: 0;
@@ -252,5 +279,34 @@
   }
   #root .arcade .mode {
     grid-template-columns: 27% 1fr 18px;
+  }
+}
+@media (min-width: 1500px) {
+  .study:has(.lookupHero) .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .study > .entry > .definitions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 48px;
+  }
+  .study > .entry > .definitions > :is(:not(section), section:only-of-type) {
+    grid-column: 1/-1;
+  }
+  .study > .entry > .definitions > section:nth-child(2) {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+}
+@media (min-width: 961px) {
+  #root .shelf {
+    max-width: none;
+  }
+  .study .reviewAnswer .senseTitle {
+    display: none;
+  }
+  .study .reviewAnswer blockquote {
+    margin: 14px 0;
   }
 }
