@@ -64,12 +64,14 @@ import { strange, strangeScene } from "./bank/shifts";
 import { guests, orders } from "./bank/shop";
 import { routes } from "./bank/streets";
 import { cases } from "./bank/suspects";
+import { chats, twists } from "./bank/writing";
 import Detective from "./scenes/Detective";
 import Directions from "./scenes/Directions";
 import Escape from "./scenes/Escape";
 import Market from "./scenes/Market";
 import Menu from "./scenes/Menu";
 import Shift from "./scenes/Shift";
+import { Chat, Ending } from "./scenes/Write";
 import { Ad, Broadcast, Interpreter, Interview, Office } from "./scenes/Quiz";
 /** What a game can draw its cards from. */
 type Source = { e: Episode; words: Card[]; rows: Row[] };
@@ -706,5 +708,27 @@ export const modes: Mode[] = [
     tip: "Biển báo và quảng cáo bị mất một từ. Chọn từ điền vào.",
     Game: Ad,
     pool: () => adverts,
+  },
+  {
+    id: "chat",
+    group: "story",
+    name: "Nhắn tin",
+    pic: "hien",
+    size: 4,
+    label: "4 tin nhắn",
+    tip: "Bạn bè nhắn tin, trả lời bằng một câu ngắn có từ cho sẵn.",
+    Game: Chat,
+    pool: () => chats,
+  },
+  {
+    id: "ending",
+    group: "story",
+    name: "Viết kết khác",
+    pic: "linh",
+    size: 3,
+    label: "3 cái kết",
+    tip: "Viết một câu kết khác cho tập, rồi xem nhân vật diễn lại.",
+    Game: Ending,
+    pool: ({ e }) => twists[e.id] ?? [],
   },
 ];

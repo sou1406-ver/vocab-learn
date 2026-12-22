@@ -14,9 +14,12 @@ export default function Challenge({
   finish,
   children,
   lives = Infinity,
+  title,
 }: RoundProps & {
   /** This many mistakes end the round; cards never reached count as missed. */
   lives?: number;
+  /** What a finished turn is called, when it is not right or wrong. */
+  title?: (won: boolean) => string;
   children: (turn: Turn) => ReactNode;
 }) {
   const [index, next] = useState(0);
@@ -44,6 +47,7 @@ export default function Challenge({
       {result !== undefined && (
         <TurnEnd
           won={result}
+          title={title?.(result)}
           card={card}
           last={
             index + 1 === cards.length ||

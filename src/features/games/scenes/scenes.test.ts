@@ -14,6 +14,7 @@ import { strange } from "../bank/shifts";
 import { bills, goods, guests, orders, total } from "../bank/shop";
 import { go, routes, side, start } from "../bank/streets";
 import { cases } from "../bank/suspects";
+import { chats, long, twists, uses } from "../bank/writing";
 const many = <T>(make: () => T[]) => Array.from({ length: 60 }, make).flat();
 it("has complete questions with different answers", () => {
   for (const bank of [notices, interviews, messages, adverts, broadcasts]) {
@@ -93,4 +94,16 @@ it("hides one riddle in each place", () => {
     expect(riddle(r)).toHaveLength(2);
     if (!r.options) expect(riddle(r)[1]).toMatch(/^[a-z]+$/);
   }
+});
+it("accepts every sample sentence and other forms of a word", () => {
+  for (const p of [...chats, ...Object.values(twists).flat()]) {
+    for (const w of p.words) expect(uses(p.text, w.forms), p.text).toBe(true);
+    expect(long(p.text, 4), p.text).toBe(true);
+    expect(p.meaning, p.ask).toBeTruthy();
+  }
+  for (const c of chats) expect(c.reply, c.ask).toBeTruthy();
+  expect(uses("I am coming home.", ["come", "came"])).toBe(true);
+  expect(uses("She went back.", ["go", "went"])).toBe(true);
+  expect(uses("I see goats.", ["go"])).toBe(false);
+  expect(long("want want want want", 4)).toBe(false);
 });

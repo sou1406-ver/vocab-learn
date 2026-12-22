@@ -358,6 +358,80 @@
 .escape .at-door {
   inset: 18% 40% 25%;
 }
+/* Writing */
+.arcade .action:disabled {
+  opacity: 0.55;
+}
+.arcade textarea.typeBox {
+  display: block;
+  resize: none;
+  font-size: 19px;
+}
+.goals {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.goals li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.goals svg {
+  flex: none;
+  width: 20px;
+}
+.goals .met {
+  color: #7fd8a6;
+}
+.texts {
+  display: grid;
+  gap: 8px;
+}
+.texts p {
+  width: fit-content;
+  max-width: 85%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px 14px 14px 2px;
+  background: #34323d;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.texts p:first-child {
+  margin-left: auto;
+  border-radius: 14px 14px 2px;
+  background: #246147;
+}
+.texts b {
+  display: block;
+  color: var(--gold);
+  font-size: 13px;
+}
+.stage.finale {
+  padding-bottom: 0;
+  background-image: url("/backgrounds/ngo-nha.webp");
+}
+.finale p {
+  box-sizing: border-box;
+  order: -1;
+  max-width: 100%;
+  margin: 0 0 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: #16151a;
+  font-size: 19px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.finale img {
+  display: block;
+  width: auto;
+  height: clamp(150px, 26svh, 260px);
+}
 @media (min-width: 961px) {
   .dishes {
     grid-template-columns: 1fr 1fr;
