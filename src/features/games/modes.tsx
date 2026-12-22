@@ -22,9 +22,7 @@ import Sentence from "./sentence/Sentence";
 import Cloze from "./cloze/Cloze";
 import Catch from "./catch/Catch";
 import Memory from "./memory/Memory";
-import Listen from "./listen/Listen";
 import Spell from "./spell/Spell";
-import Fly from "./fly/Fly";
 import Rain from "./rain/Rain";
 import Room from "./room/Room";
 import Collocate from "./grammar/Collocate";
@@ -37,7 +35,6 @@ import Slips from "./grammar/Slips";
 import Relay from "./grammar/Relay";
 import Frame from "./grammar/Frame";
 import Balloon from "./arcade/Balloon";
-import Mole from "./arcade/Mole";
 import Belt from "./arcade/Belt";
 import Snake from "./arcade/Snake";
 import Tower from "./arcade/Tower";
@@ -74,7 +71,16 @@ import Shift from "./scenes/Shift";
 import { Chat, Ending } from "./scenes/Write";
 import { Ad, Broadcast, Interpreter, Interview, Office } from "./scenes/Quiz";
 /** What a game can draw its cards from. */
-type Source = { e: Episode; words: Card[]; rows: Row[] };
+export type Source = {
+  e: Episode;
+  /** The words of the episode. */
+  words: Card[];
+  rows: Row[];
+  /** Words from the whole dictionary around the player's level. */
+  wide: Card[];
+  /** Example sentences around that level. */
+  lines: Card[];
+};
 export type Mode = {
   id: string;
   group: keyof typeof groupNames;
@@ -90,7 +96,33 @@ export type Mode = {
   draw?: (pool: Card[]) => Card[];
   /** Fewest moves win, so there is no score to reach. */
   moves?: boolean;
+  /** Games that live on inside this one. */
+  was?: string[];
 };
+const wide = ({ wide }: Source) => wide;
+/** Whole sentences of the episode and the dictionary, short words only. */
+const phrases =
+  (min: number, max: number) =>
+  ({ e, lines }: Source): Card[] => {
+    const seen = new Set<string>();
+    return [
+      ...scriptCards(e, min, max),
+      ...lines.map(({ id, sentence }, i) => ({
+        id: id + ":" + i,
+        text: sentence!.en,
+        meaning: sentence!.vi,
+      })),
+    ].filter(({ text }) => {
+      const tokens = text.split(" ");
+      const fits =
+        !seen.has(text) &&
+        tokens.length >= min &&
+        tokens.length <= max &&
+        tokens.every((t) => t.length <= 10);
+      seen.add(text);
+      return fits;
+    });
+  };
 export const groupNames = {
   reflex: "Phản xạ",
   speed: "Tốc độ",
@@ -141,17 +173,6 @@ export const modes: Mode[] = [
     Game: Cloze,
   },
   {
-    id: "fly",
-    group: "reflex",
-    pool: lines,
-    name: "Nghe bắt từ",
-    pic: "hien",
-    size: 5,
-    label: "5 lượt",
-    tip: "Nghe câu thoại, bắt đúng từ trước khi thẻ bay mất.",
-    Game: Fly,
-  },
-  {
     id: "rain",
     group: "reflex",
     name: "Mưa chữ",
@@ -188,10 +209,12 @@ export const modes: Mode[] = [
     group: "reflex",
     name: "Mực hứng từ",
     pic: "pet",
-    size: 6,
-    label: "6 lượt",
-    tip: "Chọn từ đúng trước khi rơi xuống vạch vàng.",
+    size: 8,
+    label: "3 mạng",
+    tip: "Lái Mực chạy dưới mưa từ. Hứng từ đúng yêu cầu, né từ sai.",
     Game: Catch,
+    pool: wide,
+    was: ["mole"],
   },
   {
     id: "memory",
@@ -213,16 +236,6 @@ export const modes: Mode[] = [
     label: "5 từ",
     tip: "Ghép chữ thành từ. Bí thì nghe hoặc mở gợi ý.",
     Game: Spell,
-  },
-  {
-    id: "listen",
-    group: "infer",
-    name: "Bắt sóng",
-    pic: "hien",
-    size: 6,
-    label: "6 lượt",
-    tip: "Nghe từ tiếng Anh rồi chọn nghĩa. Có thể nghe chậm.",
-    Game: Listen,
   },
   {
     id: "verdict",
@@ -375,20 +388,11 @@ export const modes: Mode[] = [
     name: "Bắn bóng bay",
     pic: "phuc",
     size: 8,
-    label: "8 bóng",
-    tip: "Đọc nghĩa, bắn đúng quả bóng trước khi nó bay mất.",
+    label: "90 giây",
+    tip: "Bóng bay lên không ngừng. Đọc nghĩa, nhìn hình hoặc nghe rồi bắn đúng quả.",
     Game: Balloon,
-  },
-  {
-    id: "mole",
-    group: "reflex",
-    name: "Đập chuột",
-    pic: "phuc",
-    size: 6,
-    label: "6 lượt",
-    tip: "Chuột cầm từ thò lên. Chỉ đập từ thuộc nhóm đề yêu cầu.",
-    Game: Mole,
-    pool: () => groupCards,
+    pool: wide,
+    was: ["fly", "listen"],
   },
   {
     id: "belt",
@@ -427,10 +431,10 @@ export const modes: Mode[] = [
     name: "Tetris câu",
     pic: "giap",
     size: 4,
-    label: "4 câu",
-    tip: "Từ rơi xuống. Xếp đúng chỗ thành câu thì hàng hoàn thành.",
+    label: "Chơi tới khi đầy",
+    tip: "Khối từ rơi. Xếp mỗi hàng thành một câu thì hàng nổ, xếp sai thì thành đá.",
     Game: Tetris,
-    pool: ({ e }) => scriptCards(e, 3, 5),
+    pool: phrases(3, 5),
   },
   {
     id: "beat",

@@ -1,0 +1,307 @@
+/* Games that run on without a stop */
+.runGame {
+  display: grid;
+  gap: 10px;
+}
+.runHud,
+.runHud .gameTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.runHud > strong {
+  min-width: 2.4em;
+  color: var(--gold);
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.runHud > span {
+  display: flex;
+  gap: 2px;
+}
+.runHud svg {
+  width: 20px;
+}
+.runHud > span svg {
+  color: #6b6877;
+}
+.runHud > span .on {
+  color: #ff5f7c;
+  fill: #ff5f7c;
+}
+.runHud .gameTools {
+  margin-left: auto;
+}
+.arcade .runHud .gameTools button {
+  flex: none;
+  min-width: 44px;
+  background: #34323d;
+  color: inherit;
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .arcade .runHud .gameTools button:first-child {
+    width: 44px;
+    font-size: 0;
+  }
+}
+.runTime {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #34323d;
+}
+.runTime i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--gold);
+  transition: width 0.25s linear;
+}
+.runTime.hurry i {
+  background: #ff4766;
+}
+.arcade .news {
+  min-height: 24px;
+  margin: 0;
+  color: #dedce5;
+  font-size: 15px;
+  text-align: center;
+}
+.arcade .news.won {
+  color: #7fe0ae;
+  font-weight: 700;
+}
+.arcade .news.lost {
+  color: #ff9dae;
+  font-weight: 700;
+}
+/* What to find: always the same height, so the field below never jumps */
+.prompt {
+  display: grid;
+  place-items: center;
+  height: 84px;
+  text-align: center;
+}
+.arcade .prompt h2 {
+  margin: 0;
+  line-height: 1.25;
+}
+.prompt img {
+  width: auto;
+  height: 84px;
+}
+.prompt p {
+  margin: 0;
+  font-size: clamp(17px, 4.8vw, 22px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.prompt p small {
+  display: block;
+  color: #bdbbc7;
+  font-size: 14px;
+  font-weight: 400;
+}
+.prompt mark {
+  display: inline-block;
+  min-width: 52px;
+  margin: 0 4px;
+  border-radius: 4px;
+  background: var(--gold);
+}
+.arcade .prompt button {
+  padding: 8px 18px;
+  background: var(--gold);
+  color: #16151a;
+}
+/* Balloons */
+.arcade .air > .tint1 {
+  background: #cd1238;
+  color: #fffaf0;
+}
+.arcade .air > .tint2 {
+  background: #ffda50;
+  color: #16151a;
+}
+.arcade .air > .tint3 {
+  background: #6d53d8;
+  color: #fffaf0;
+}
+.arcade .air > .tint0 {
+  background: #0f7a6c;
+  color: #fffaf0;
+}
+.arcade .air > button:disabled {
+  opacity: 1;
+}
+.arcade .air > button {
+  height: auto;
+  touch-action: none;
+}
+.runGame .air {
+  height: clamp(300px, 52svh, 560px);
+}
+.air .sling {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  width: auto;
+  height: 74px;
+  translate: -50%;
+  pointer-events: none;
+}
+/* Mực under the rain of words */
+.rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  font-weight: 700;
+}
+.rule strong {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: #16151a;
+  font-size: clamp(15px, 4.4vw, 20px);
+  line-height: 1.35;
+}
+.runGame .alley {
+  width: min(100%, 72svh);
+  margin: auto;
+  touch-action: none;
+}
+/* Sentence blocks */
+.orders {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 62px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.orders li {
+  padding: 3px 10px;
+  border-left: 5px solid var(--gold);
+  border-radius: 4px;
+  background: #34323d;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.orders li:nth-child(2) {
+  border-color: #8b73ed;
+}
+.tetris .well {
+  display: block;
+  height: clamp(264px, 46svh, 470px);
+  margin: 0;
+  border: 3px solid #45424f;
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(#3a1622, #100f14 26%);
+}
+.arcade .tetris .well > button {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  opacity: 1;
+}
+.tetris .well :is(b, strong, em, .stone) {
+  position: absolute;
+  width: auto;
+  height: auto;
+  border: 0;
+  background: none;
+  padding: 2px;
+  pointer-events: none;
+}
+.tetris .well :is(b, strong) span {
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  background: #3f6fd1;
+  box-shadow:
+    inset 0 -5px #0004,
+    inset 0 3px #fff4;
+  color: #fff;
+  font-size: clamp(12px, 3.5cqw, 24px);
+}
+.tetris .well strong {
+  z-index: 1;
+  transition: left 0.09s;
+  animation: none;
+}
+.tetris .well strong span {
+  background: var(--gold);
+  color: #16151a;
+}
+.tetris .well em {
+  box-sizing: border-box;
+  border: 2px dashed #ffda5099;
+  border-radius: 7px;
+}
+.tetris .well .stone {
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  border-block: 2px solid #100f14;
+  background: repeating-linear-gradient(
+    105deg,
+    #5c5868 0 34px,
+    #4a4755 34px 68px
+  );
+}
+.arcade .tetris .helpers {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr 1fr 1.5fr;
+}
+.arcade .tetris .helpers button {
+  min-width: 0;
+  overflow: hidden;
+}
+.arcade .tetris .helpers small {
+  color: #dedce5;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+}
+.tetris .helpers small b {
+  display: block;
+  color: var(--gold);
+  font-size: 15px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prompt,
+  .rule {
+    animation: slideIn 0.22s ease-out;
+  }
+  .runHud > strong {
+    animation: bump 0.25s ease-out;
+  }
+  .tetris .well b {
+    animation: settle 0.12s ease-in;
+  }
+}
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+}
+@keyframes settle {
+  from {
+    transform: translateY(-46px);
+  }
+}

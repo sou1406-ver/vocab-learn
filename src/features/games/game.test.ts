@@ -4,7 +4,6 @@ import {
   scramble,
   hint,
   pairs,
-  questions,
   playable,
   pickGame,
   points,
@@ -49,16 +48,6 @@ it("deals two distinct languages per pair", () => {
         .map((t) => t.label)
         .sort(),
     ).toEqual([card.text, card.meaning].sort());
-});
-it("has exactly one answer in each catch lane group", () => {
-  const rounds = questions(cards);
-  expect(new Set(rounds.map((q) => q.answer.id)).size).toBe(cards.length);
-  for (const q of rounds) {
-    expect(new Set(q.options.map((c) => c.text)).size).toBe(3);
-    expect(
-      q.options.filter((c) => c.meaning === q.answer.meaning),
-    ).toHaveLength(1);
-  }
 });
 it("scrambles repeated letters and repairs a wrong prefix with one hint", () => {
   const letters = scramble("little");
@@ -147,24 +136,10 @@ it("prevents wrapping across rows and accepts straight diagonals", () => {
   expect(path(1, 15)).toEqual([1, 8, 15]);
   expect(path(1, 10)).toEqual([]);
 });
-import { flights } from "./fly/deal";
 import { furnish, objects, roomCards, spots } from "./room/objects";
 import { better } from "./best";
 import { streak } from "./Turn";
 import { deal } from "./game";
-it.each([1, 2, 3])("flies one heard word per line in episode %i", (i) => {
-  const e = episode(i);
-  const deck = dialogueCards(e, playable(e, dict, {})).slice(0, 5);
-  flights(deck).forEach((options, n) => {
-    const heard = dialogue(deck[n])
-      .toLowerCase()
-      .split(/[^a-z']+/);
-    expect(options.length).toBeGreaterThanOrEqual(3);
-    expect(
-      options.filter((c) => heard.includes(c.cue!.form.toLowerCase())),
-    ).toEqual([deck[n]]);
-  });
-});
 it("furnishes a room with every wanted object from the dictionary", () => {
   const rows = d.words.map((w) => ({
     id: w.id,

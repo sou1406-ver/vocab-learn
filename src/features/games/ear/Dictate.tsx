@@ -31,7 +31,7 @@ function Line({
   function check() {
     if (heard(line, value).exact) {
       const took = Math.round((Date.now() - start.current) / 100);
-      const { fresh, old } = record("dictate:" + card.id, took, true);
+      const { fresh, old } = record(["dictate:" + card.id], took, true);
       tell(
         "Bạn gõ trong " +
           time(took) +

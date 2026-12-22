@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -11,18 +11,19 @@ import {
   Music,
   Volume2,
 } from "lucide-react";
-import type { Row } from "../../data/load";
+import { batch, type Entry, type Row } from "../../data/load";
 import { json, loadEpisode, type Content } from "../episode/content";
 import { unlocked, type Listing } from "../episode/engine";
 import type { Book } from "../episode/storage";
 import { deal, playable, speak, points, pickGame, type Card } from "./game";
 import { Reaction, type Face } from "./reaction";
-import { bests, record } from "./best";
+import { bestOf, bests, record } from "./best";
 import { finale, fresh } from "./fx/fx";
 import { perform, silence, silent, type Song } from "./fx/music";
 import { audio, mute, muted, play } from "./fx/sound";
 import { daily, goal, pass, todays } from "./daily";
 import { groupNames, modes, type Mode } from "./modes";
+import { examples, marks, remember, widen } from "./words";
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/700.css";
 import "@fontsource/be-vietnam-pro/900.css";
@@ -32,19 +33,32 @@ import "./arcade.css";
 import "./grammar.css";
 import "./scenes.css";
 import "./fx.css";
+import "./run.css";
 const passed = (missed: number, total: number) =>
-  (total - missed) / total >= goal;
+  total > 0 && (total - missed) / total >= goal;
 let lastRandom: string | undefined;
 let lastWords: string[] = [];
-function Replay(props: Omit<Parameters<typeof Play>[0], "restart">) {
+function Replay({
+  renew,
+  ...props
+}: Omit<Parameters<typeof Play>[0], "restart"> & { renew: () => void }) {
   const [round, next] = useState(0);
-  return <Play {...props} key={round} restart={() => next(round + 1)} />;
+  return (
+    <Play
+      {...props}
+      key={round}
+      restart={() => {
+        renew();
+        next(round + 1);
+      }}
+    />
+  );
 }
 function Play({
   mode,
   pool,
   back,
-  bestId,
+  bestIds,
   restart,
   random,
   today,
@@ -55,7 +69,7 @@ function Play({
   mode: Mode;
   pool: Card[];
   back: string;
-  bestId: string;
+  bestIds: string[];
 }) {
   const [cards] = useState(
     () => mode.draw?.(pool) ?? deal(pool, mode.size, lastWords),
@@ -68,6 +82,7 @@ function Play({
     missed: Card[];
     moves?: number;
     played: Card[];
+    score: number;
     best: ReturnType<typeof record>;
   }>();
   const Game = mode.Game;
@@ -95,37 +110,44 @@ function Play({
             <Game
               cards={cards}
               pool={pool}
-              finish={(missed, moves, played = cards) => {
+              finish={(
+                missed,
+                moves,
+                played = cards,
+                score = points(played.length, missed.length),
+              ) => {
                 window.scrollTo(0, 0);
-                if (today && passed(missed.length, played.length)) pass();
+                if (
+                  today &&
+                  played.length >= mode.size &&
+                  passed(missed.length, played.length)
+                )
+                  pass();
+                remember(played, missed);
                 const best = record(
-                  bestId,
-                  moves ?? points(played.length, missed.length),
+                  bestIds,
+                  moves ?? score,
                   moves !== undefined,
                 );
                 finale(
                   // Finding every pair is a win, however many turns it took.
-                  moves ? 1 : 1 - missed.length / played.length,
+                  moves ? 1 : 1 - missed.length / (played.length || 1),
                   best.fresh,
                 );
-                end({ missed, moves, played, best });
+                end({ missed, moves, played, score, best });
               }}
             />
           </Reaction.Provider>
         </div>
       </div>
     );
-  const { moves, missed, best, played } = result;
+  const { moves, missed, best, played, score } = result;
   const unit = moves ? " lượt lật" : " điểm";
   const right = played.length - missed.length;
   return (
     <div className="playLayout">
       <div className="playIntro">
-        <h1>
-          {moves
-            ? moves + " lượt lật"
-            : points(played.length, missed.length) + " điểm"}
-        </h1>
+        <h1>{moves ? moves + " lượt lật" : score + " điểm"}</h1>
         <p>{mode.name}</p>
         <picture>
           <img
@@ -144,18 +166,20 @@ function Play({
             ? "Đã ghép đủ " + played.length + " cặp. Càng ít lượt càng tốt."
             : missed.length
               ? right + " / " + played.length + " đúng ngay từ đầu."
-              : "Đúng hết " + played.length + " / " + played.length + "!"}
+              : !played.length
+                ? "Lượt này chưa trả lời từ nào."
+                : "Đúng hết " + played.length + " / " + played.length + "!"}
         </p>
         {today && (
           <p className="best">
             <CalendarCheck size={20} aria-hidden="true" />
-            {passed(missed.length, played.length)
+            {played.length >= mode.size && passed(missed.length, played.length)
               ? "Xong thử thách hôm nay! Chuỗi " + daily().streak + " ngày."
               : "Thử thách hôm nay cần đúng " +
-                Math.ceil(played.length * goal) +
-                " / " +
-                played.length +
-                ". Chơi lại nhé!"}
+                goal * 100 +
+                "% trong ít nhất " +
+                mode.size +
+                " câu. Chơi lại nhé!"}
           </p>
         )}
         {(best.fresh || best.old !== undefined) && (
@@ -213,7 +237,12 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
   const [hushed, hush] = useState(muted);
   const [quiet, still] = useState(silent);
   const id = query.get("episode") ?? list[0]?.id;
-  const mode = modes.find((m) => m.id === query.get("game"));
+  const wish = query.get("game");
+  const mode = modes.find((m) => m.id === wish);
+  // Old links and bookmarks lead to the game that took this one in.
+  const heir = !mode && modes.find((m) => wish && m.was?.includes(wish));
+  const [round, renew] = useState(0);
+  const [entries, extend] = useState<Entry[]>();
   const open = book.runs && unlocked(list, book.runs, id);
   useEffect(() => {
     json<Listing[]>("index")
@@ -240,15 +269,51 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
   const song = quiet || !open ? undefined : mode && songFor(mode);
   useEffect(() => (song ? perform(song) : undefined), [song]);
   const back = "/games?episode=" + id;
+  const kept = (m: Mode) =>
+    [m.id, ...((!m.moves && m.was) || [])].map((game) => id + ":" + game);
   const best = bests();
-  const eligibleCards =
-    open && data?.e.id === id
-      ? playable(data.e, data.dict, book.history)
-      : null;
+  const { history } = book;
+  const source = useMemo(() => {
+    if (!open || data?.e.id !== id) return null;
+    const words = playable(data.e, data.dict, history);
+    const lines = examples(entries ?? []);
+    const cues = new Map(lines.map((l) => [l.text, l.cue]));
+    return {
+      e: data.e,
+      rows,
+      words,
+      lines,
+      // A new round looks again at how the words went.
+      wide: widen(rows, words, history, round >= 0 ? marks() : {}).map((c) => ({
+        ...c,
+        cue: cues.get(c.text),
+      })),
+    };
+  }, [open, data, id, history, rows, entries, round]);
+  const front = source?.wide.find((c) => c.tier === "new");
+  const level = rows.find((r) => r.id === front?.id)?.batch;
+  useEffect(() => {
+    if (level === undefined) return;
+    let alive = true;
+    const last = Math.max(...rows.map((r) => r.batch));
+    // Sentences around the player's level; without them games use the episode.
+    Promise.all(
+      [level - 1, level, level + 1, level + 2]
+        .filter((n) => n >= 0 && n <= last)
+        .map(batch),
+    )
+      .then((all) => {
+        if (alive) extend(all.flat());
+      })
+      .catch(() => {
+        if (alive) extend([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [level, rows]);
   function poolFor(m?: Mode): Card[] | null {
-    if (!eligibleCards || !data) return null;
-    const { e } = data;
-    return m?.pool?.({ e, rows, words: eligibleCards }) ?? eligibleCards;
+    return source && (m?.pool?.(source) ?? source.words);
   }
   const pool = poolFor(mode);
   const ready = modes.filter((m) => (poolFor(m)?.length ?? 0) >= m.size);
@@ -262,6 +327,7 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
     );
     if (lastRandom) go(back + "&game=" + lastRandom);
   }
+  if (heir) return <Navigate replace to={back + "&game=" + heir.id} />;
   return (
     <section
       className="arcade"
@@ -311,19 +377,20 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
         <p>Đang tải…</p>
       ) : !open ? (
         <Link to="/games">Tập chưa mở. Quay lại chọn tập.</Link>
-      ) : !pool ? (
+      ) : !pool || (mode && !entries) ? (
         <p>Đang chuẩn bị từ…</p>
       ) : pool.length < (mode?.size ?? 6) ? (
         <p>Tập này chưa đủ từ để chơi.</p>
       ) : mode ? (
         <Replay
           key={id + mode.id}
+          renew={() => renew(round + 1)}
           mode={mode}
           pool={pool}
           back={back}
           random={random}
           today={mode.id === today}
-          bestId={id + ":" + mode.id}
+          bestIds={kept(mode)}
         />
       ) : (
         <>
@@ -346,7 +413,8 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
             )}
           </div>
           <p>
-            {data?.e.title.vi} · {pool.length} từ
+            {data?.e.title.vi} · {source?.wide.length} từ đang mở, chơi giỏi sẽ
+            mở thêm
           </p>
           {todaysGame && (
             <Link
@@ -404,10 +472,10 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
                     <img src={"/games/" + m.id + ".webp"} alt="" />
                     <div>
                       <b>{m.label}</b>
-                      {best[id + ":" + m.id] !== undefined && (
+                      {bestOf(kept(m), best) !== undefined && (
                         <small className="record">
                           <Trophy size={14} aria-hidden="true" />
-                          {best[id + ":" + m.id]}
+                          {bestOf(kept(m), best)}
                           {m.id === "memory" ? " lượt" : " điểm"}
                         </small>
                       )}

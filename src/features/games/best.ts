@@ -15,9 +15,15 @@ export function better(value: number, old: number | undefined, lower: boolean) {
       ? value < old
       : value > old;
 }
-export function record(id: string, value: number, lower: boolean) {
+/** The best of a game, or of the games it took in. */
+export const bestOf = (ids: string[], all = bests()) =>
+  ids
+    .map((id) => all[id])
+    .reduce((a, b) => (a === undefined || (b ?? 0) > a ? b : a));
+export function record(ids: string[], value: number, lower: boolean) {
+  const [id] = ids;
   const all = bests();
-  const old = all[id];
+  const old = lower ? all[id] : bestOf(ids, all);
   const fresh = better(value, old, lower);
   if (fresh)
     try {

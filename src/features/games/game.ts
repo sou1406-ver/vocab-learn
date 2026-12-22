@@ -7,6 +7,13 @@ export type Card = {
   text: string;
   meaning: string;
   due?: boolean;
+  pos?: string;
+  /** How far the player has come with the word. */
+  tier?: "due" | "met" | "new" | "known";
+  /** There is a picture of it in public/objects. */
+  pictured?: boolean;
+  /** A whole sentence to work with. */
+  sentence?: { en: string; vi: string };
   /** A few lines of the episode in story order. */
   lines?: Line[];
   cue?: {
@@ -22,7 +29,12 @@ export type RoundProps = {
   /** Everything the cards were dealt from. */
   pool: Card[];
   /** `played` replaces the dealt cards when the player brought their own. */
-  finish: (missed: Card[], moves?: number, played?: Card[]) => void;
+  finish: (
+    missed: Card[],
+    moves?: number,
+    played?: Card[],
+    score?: number,
+  ) => void;
 };
 export function playable(e: Episode, dict: Vocabulary, history: History) {
   const used = new Set<string>();
@@ -81,17 +93,6 @@ export function pairs(cards: Card[], columns: number) {
   // ponytail: about one shuffle in five passes; the cap only guards tiny boards
   for (let i = 0; i < 200 && touching(mixed); i++) mixed = shuffle(tiles);
   return mixed;
-}
-export function questions(cards: Card[]) {
-  return cards.map((answer) => ({
-    answer,
-    options: shuffle([
-      answer,
-      ...shuffle(
-        cards.filter((c) => c.id !== answer.id && c.meaning !== answer.meaning),
-      ).slice(0, 2),
-    ]),
-  }));
 }
 export function scramble(text: string) {
   const letters = shuffle([...text]);

@@ -1,139 +1,198 @@
-import { slip as nudge } from "../fx/fx";
-import { play } from "../fx/sound";
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
-import Challenge from "../Challenge";
-import { ClockButtons } from "../clock";
-import { shuffle, type Card, type RoundProps } from "../game";
-import { useArcade, Veil, type Arcade } from "./arcade";
-function Well({
-  card,
-  arcade,
-  answer,
-  result,
-}: {
-  card: Card;
-  arcade: Arcade;
-  answer: (right: boolean) => void;
-  result?: boolean;
-}) {
-  const [target] = useState(() => card.text.split(/\s+/));
-  const [queue, line] = useState(() => shuffle(target));
-  const [placed, place] = useState<(string | undefined)[]>([]);
-  const [column, slide] = useState(Math.floor(target.length / 2));
-  const [drops, count] = useState(0);
-  const [slips, slip] = useState(0);
-  const { paused, slow } = arcade.clock;
-  const over = result !== undefined;
-  const [block, ...rest] = queue;
-  function land(at = column) {
-    if (over || paused) return;
-    count(drops + 1);
-    if (!placed[at] && target[at] === block) {
-      const next = [...placed];
-      next[at] = block;
-      place(next);
-      play("knock", next.filter(Boolean).length * 2);
-      line(rest);
-      if (!rest.length) answer(true);
-    } else if (slips) answer(false);
-    else {
-      slip(1);
-      nudge();
-      line([...rest, block]);
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowLeftRight } from "lucide-react";
+import { slip } from "../fx/fx";
+import { beam, burst, glow, shake } from "../fx/sparks";
+import { play } from "../fx/sound";
+import { shuffle, speak, type Card, type RoundProps } from "../game";
+import { News, RunHud, useRun } from "../run";
+import { Veil } from "./arcade";
+import { floor, height, land, open, swap, type Draw } from "./stack";
+/** Deals sentences of a wanted length, each one once before any returns. */
+function dealer(pool: Card[]): Draw {
+  let left: Card[] = [];
+  return (columns, goals) => {
+    const fits = (c: Card) =>
+      c.text.split(" ").length === columns &&
+      !goals.some((g) => g.card.text === c.text);
+    if (!left.some(fits)) left = shuffle(pool);
+    const card = left.find(fits) ?? (goals.length ? undefined : left[0]);
+    if (!card) return;
+    left = left.filter((c) => c !== card);
+    return { card, words: card.text.split(" ") };
+  };
+}
+export default function Tetris({ pool, finish }: RoundProps) {
+  const run = useRun({ finish, lives: Infinity });
+  const { still, arcade } = run;
+  const { slow } = arcade.clock;
+  const [draw] = useState(() => dealer(pool));
+  const [well, set] = useState(() => open(draw));
+  const { columns, column, falling, y, goals, rows, stones } = well;
+  const bottom = floor(well);
+  const pace = Math.max(280, 900 - well.cleared * 55);
+  function drop(at = column) {
+    if (still || !falling) return;
+    const spot = { ...well, column: at };
+    const done = land(spot, draw);
+    const line = [...document.querySelectorAll(`[data-row="${done.row}"]`)];
+    if (done.cleared) {
+      const { card, words } = done.cleared;
+      line.forEach((cell) => burst(cell, 9));
+      beam(line[0], line.at(-1));
+      play("zap");
+      run.hit(card, line[Math.floor(line.length / 2)], words.length * 100);
+      speak(card.text);
+    } else if (done.broken) {
+      const { card } = done.broken;
+      line.forEach((cell) => burst(cell, 6, ["#8d8a99", "#45424f"]));
+      play("crack");
+      run.miss(card, { free: true });
+      glow(document.querySelector(".well"), "#ff4766");
+    } else play("knock", 2 * (rows.length + at));
+    if (done.well.lost) {
+      play("boom");
+      shake(document.querySelector(".well"), 14);
+      run.lose();
     }
+    set(done.well);
   }
-  const go = (by: number) =>
-    slide(Math.max(0, Math.min(target.length - 1, column + by)));
+  const move = (by: number) =>
+    still ||
+    set({
+      ...well,
+      column: Math.max(0, Math.min(columns - 1, column + by)),
+    });
+  function hold() {
+    if (still) return;
+    const next = swap(well);
+    if (next === well) return slip();
+    play("flip");
+    set(next);
+  }
+  useEffect(() => {
+    if (still || slow || !falling) return;
+    const id = setTimeout(() => {
+      if (y >= bottom) drop();
+      else set({ ...well, y: y + 1 });
+    }, pace);
+    return () => clearTimeout(id);
+  });
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (over || paused) return;
-      if (e.key === "ArrowLeft") go(-1);
-      else if (e.key === "ArrowRight") go(1);
-      else if (e.key === "ArrowDown") land();
-      else return;
+      if (still) return;
+      if (e.key === "ArrowLeft") move(-1);
+      else if (e.key === "ArrowRight") move(1);
+      else if (e.key === "ArrowUp") hold();
+      else if (e.key === "ArrowDown") {
+        if (y < bottom) set({ ...well, y: y + 1 });
+        else drop();
+      } else if (e.key === " ") {
+        if (!e.repeat) drop();
+      } else return;
       e.preventDefault();
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
-  const width = 100 / target.length + "%";
+  const w = 100 / columns;
+  const h = 100 / height;
   return (
-    <>
-      <p className="heard">{card.meaning}</p>
-      <div
-        className={"well" + (slow ? " landed" : "")}
-        data-paused={paused}
-        lang="en"
-      >
-        {target.map((word, i) => (
-          <button
-            key={i}
-            style={{ width }}
-            className={i === column && !over ? "aim" : ""}
-            disabled={over || paused}
-            aria-label={"Thả vào ô " + (i + 1)}
-            onClick={() => {
-              slide(i);
-              land(i);
-            }}
-          >
-            <b className={placed[i] ? "right" : over ? "wrong" : ""}>
-              {placed[i] ?? (over ? word : "")}
-            </b>
-          </button>
+    <div className="runGame tetris">
+      <RunHud run={run} label="Khối rơi" />
+      <ul className="orders">
+        {goals.map((g) => (
+          <li key={g.card.id}>{g.card.meaning}</li>
         ))}
-        {!over && block && arcade.started && (
-          <strong
-            key={drops}
-            style={{ width, left: (column * 100) / target.length + "%" }}
-            onAnimationEnd={() => land()}
-          >
-            {block}
-          </strong>
+      </ul>
+      <div className="well" lang="en">
+        {Array.from({ length: columns }, (_, c) => (
+          <button
+            key={c}
+            className={c === column ? "aim" : ""}
+            style={{ left: c * w + "%", width: w + "%" }}
+            disabled={still}
+            tabIndex={-1}
+            aria-label={"Thả “" + falling + "” vào cột " + (c + 1)}
+            onClick={() => drop(c)}
+          />
+        ))}
+        {Array.from({ length: stones }, (_, i) => (
+          <i
+            key={i}
+            className="stone"
+            style={{ bottom: i * h + "%", height: h + "%" }}
+          />
+        ))}
+        {rows.map((row, r) =>
+          row.map(
+            (word, c) =>
+              word !== undefined && (
+                <b
+                  key={r + ":" + c + word}
+                  data-row={r + stones}
+                  style={{
+                    left: c * w + "%",
+                    bottom: (r + stones) * h + "%",
+                    width: w + "%",
+                    height: h + "%",
+                  }}
+                >
+                  <span>{word}</span>
+                </b>
+              ),
+          ),
         )}
-        {!over && <Veil arcade={arcade} />}
-      </div>
-      {!over && (
-        <>
-          <div className="helpers">
-            <button aria-label="Sang trái" onClick={() => go(-1)}>
-              <ArrowLeft />
-            </button>
-            <button aria-label="Thả xuống" onClick={() => land()}>
-              <ArrowDown />
-              Thả
-            </button>
-            <button aria-label="Sang phải" onClick={() => go(1)}>
-              <ArrowRight />
-            </button>
-          </div>
-          <p className="message" role="status">
-            {slips
-              ? "Sai chỗ rồi. Sai thêm một lần là hỏng câu này."
-              : "Đưa từng từ vào đúng vị trí trong câu, hoặc chạm thẳng vào ô."}
-          </p>
-        </>
-      )}
-    </>
-  );
-}
-export default function Tetris(props: RoundProps) {
-  const arcade = useArcade();
-  return (
-    <Challenge {...props}>
-      {(turn) => (
-        <>
-          <div className="gameTools end">
-            <ClockButtons
-              clock={arcade.clock}
-              label="Khối rơi"
-              disabled={!arcade.started || turn.result !== undefined}
+        {falling && arcade.started && !run.over && (
+          <>
+            <em
+              style={{
+                left: column * w + "%",
+                top: bottom * h + "%",
+                width: w + "%",
+                height: h + "%",
+              }}
             />
-          </div>
-          <Well {...turn} arcade={arcade} />
-        </>
-      )}
-    </Challenge>
+            <strong
+              key={well.cleared + falling + columns + rows.flat().join()}
+              style={{
+                left: column * w + "%",
+                top: (slow ? 0 : y) * h + "%",
+                width: w + "%",
+                height: h + "%",
+              }}
+            >
+              <span>{falling}</span>
+            </strong>
+          </>
+        )}
+        {!run.over && <Veil arcade={arcade} />}
+      </div>
+      <div className="helpers">
+        <button
+          aria-label="Sang trái"
+          disabled={still}
+          onClick={() => move(-1)}
+        >
+          <ArrowLeft />
+        </button>
+        <button disabled={still} onClick={hold}>
+          <ArrowLeftRight />
+          <span lang="en">{well.held ?? "Giữ"}</span>
+        </button>
+        <button aria-label="Thả xuống" disabled={still} onClick={() => drop()}>
+          <ArrowDown />
+        </button>
+        <button aria-label="Sang phải" disabled={still} onClick={() => move(1)}>
+          <ArrowRight />
+        </button>
+        <small>
+          Tiếp theo <b lang="en">{well.queue[0] ?? "…"}</b>
+        </small>
+      </div>
+      <News
+        run={run}
+        hint="Mỗi hàng là một câu, xếp từ trái sang phải. Từ chưa cần thì bấm Giữ."
+      />
+    </div>
   );
 }
