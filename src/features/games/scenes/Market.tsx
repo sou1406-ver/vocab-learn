@@ -1,3 +1,6 @@
+import { burst } from "../fx/sparks";
+import { slip as nudge } from "../fx/fx";
+import { play } from "../fx/sound";
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import Challenge from "../Challenge";
@@ -29,9 +32,14 @@ function Stall({
         (basket[g.name] ?? 0) ===
         (card.wants.find((w) => w.good === g)?.count ?? 0),
     );
-    if (right) pay(true);
-    else if (slipped) answer(false);
-    else slip(true);
+    if (right) {
+      play("coin");
+      pay(true);
+    } else if (slipped) answer(false);
+    else {
+      slip(true);
+      nudge();
+    }
   }
   return (
     <>
@@ -54,9 +62,11 @@ function Stall({
               aria-label={g.name + ", trong giỏ " + (basket[g.name] ?? 0)}
               disabled={paying || over || basket[g.name] === 4}
               className={basket[g.name] ? "chosen" : ""}
-              onClick={() =>
-                fill({ ...basket, [g.name]: (basket[g.name] ?? 0) + 1 })
-              }
+              onClick={(e) => {
+                fill({ ...basket, [g.name]: (basket[g.name] ?? 0) + 1 });
+                play("eat", (basket[g.name] ?? 0) * 2);
+                burst(e.currentTarget, 6);
+              }}
             >
               <img src={"/objects/" + g.name + ".webp"} alt="" />
               {!!basket[g.name] && <b>{basket[g.name]}</b>}

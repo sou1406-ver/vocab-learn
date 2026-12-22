@@ -1,3 +1,4 @@
+import { good, slip as nudge } from "../fx/fx";
 import { useState } from "react";
 import { Heart } from "lucide-react";
 import { names } from "../../episode/content";
@@ -58,9 +59,15 @@ export default function Shift({ cards, finish }: RoundProps) {
                             ? "wrong"
                             : ""
                     }
-                    onClick={() =>
-                      shift ? find([...found, shift]) : slip([...slips, id])
-                    }
+                    onClick={(e) => {
+                      if (shift) {
+                        find([...found, shift]);
+                        good(e.currentTarget);
+                      } else {
+                        slip([...slips, id]);
+                        nudge();
+                      }
+                    }}
                   >
                     {word}
                     {shift && (hit || over) && (

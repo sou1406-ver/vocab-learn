@@ -1,3 +1,5 @@
+import { slip as nudge } from "../fx/fx";
+import { play } from "../fx/sound";
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import Challenge from "../Challenge";
@@ -31,11 +33,13 @@ function Well({
       const next = [...placed];
       next[at] = block;
       place(next);
+      play("knock", next.filter(Boolean).length * 2);
       line(rest);
       if (!rest.length) answer(true);
     } else if (slips) answer(false);
     else {
       slip(1);
+      nudge();
       line([...rest, block]);
     }
   }

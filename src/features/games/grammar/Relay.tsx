@@ -1,3 +1,4 @@
+import { bad, good, slip } from "../fx/fx";
 import { useState } from "react";
 import { ClockButtons } from "../clock";
 import { foreign, shuffle, type Card, type RoundProps } from "../game";
@@ -36,6 +37,8 @@ export default function Relay({ cards, pool, finish }: RoundProps) {
   );
   function play(card: Card, by: "you" | "help") {
     set("");
+    if (by === "you") good(document.querySelector(".typeBox"));
+    else bad();
     const next: Link[] = [...links, { card, by }];
     if (mine.length + 1 < turns)
       next.push({
@@ -115,6 +118,7 @@ export default function Relay({ cards, pool, finish }: RoundProps) {
               const word = value.trim().toLowerCase();
               if (!word || clock.paused) return;
               const card = pool.find((c) => c.text === word);
+              if (word[0] !== letter || used.includes(word) || !card) slip();
               if (word[0] !== letter)
                 say("Từ phải bắt đầu bằng chữ “" + letter + "”.");
               else if (used.includes(word)) say("“" + word + "” đã dùng rồi.");

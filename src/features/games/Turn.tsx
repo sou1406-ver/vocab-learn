@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Flame } from "lucide-react";
 import type { Card } from "./game";
+import { bad, good } from "./fx/fx";
 type Mark = boolean | undefined;
 export function Dots({ marks, current }: { marks: Mark[]; current?: number }) {
   return (
@@ -53,7 +54,7 @@ export function Hud({
         </strong>
         <span>{100 * (index - missed.length + Number(!!result))} điểm</span>
         {combo > 1 && (
-          <b className="combo">
+          <b key={combo} className="combo">
             <Flame aria-hidden="true" />
             Combo {combo}
           </b>
@@ -79,6 +80,10 @@ export function TurnEnd({
   last: boolean;
   next: () => void;
 }) {
+  useEffect(() => {
+    if (won) good();
+    else bad();
+  }, [won]);
   return (
     <div className="turnEnd">
       <div className={"turnResult " + (won ? "won" : "lost")} role="status">

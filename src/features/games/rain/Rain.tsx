@@ -1,3 +1,6 @@
+import { burst } from "../fx/sparks";
+import { bad, good, slip } from "../fx/fx";
+import { play } from "../fx/sound";
 import { useEffect, useRef, useState } from "react";
 import { ClockButtons, useClock } from "../clock";
 import { foreign, type RoundProps } from "../game";
@@ -27,6 +30,15 @@ export default function Rain({ cards, finish }: RoundProps) {
   });
   function settle(id: string, right: boolean) {
     const card = cards.find((c) => c.id === id)!;
+    const drop = document.querySelector(`[data-id="${id}"]`);
+    if (right) {
+      play("zap");
+      good(drop);
+    } else {
+      play("splash");
+      burst(drop, 14, ["#76b9fb", "#fffaf0"]);
+      bad();
+    }
     setResults((prev) => (id in prev ? prev : { ...prev, [id]: right }));
     say({
       right,
@@ -62,6 +74,7 @@ export default function Rain({ cards, finish }: RoundProps) {
           falling.map((c) => (
             <div
               key={c.id}
+              data-id={c.id}
               style={{ left: 2 + (cards.indexOf(c) % 3) * 33 + "%" }}
               onAnimationEnd={() => settle(c.id, false)}
             >
@@ -74,6 +87,7 @@ export default function Rain({ cards, finish }: RoundProps) {
             <button
               onClick={() => {
                 start(true);
+                play("go");
                 clock.pause(false);
                 input.current?.focus();
               }}
@@ -96,6 +110,7 @@ export default function Rain({ cards, finish }: RoundProps) {
           onSubmit={(e) => {
             e.preventDefault();
             if (!value.trim()) return;
+            slip();
             say({
               right: false,
               text: "“" + value.trim() + "” chưa khớp nghĩa nào.",

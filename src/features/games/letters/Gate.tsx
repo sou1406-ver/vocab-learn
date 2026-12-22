@@ -1,3 +1,5 @@
+import { shake } from "../fx/sparks";
+import { play } from "../fx/sound";
 import { useState, type CSSProperties } from "react";
 import Challenge from "../Challenge";
 import { Keyboard } from "../kit";
@@ -19,6 +21,11 @@ function Portal({
     if (tried.includes(key)) return;
     const next = [...tried, key];
     add(next);
+    if (word.includes(key)) play("coin", next.length);
+    else {
+      play("door");
+      shake(document.querySelector(".portal"), 5);
+    }
     if ([...word].every((l) => next.includes(l))) answer(true);
     else if (next.filter((k) => !word.includes(k)).length === steps)
       answer(false);

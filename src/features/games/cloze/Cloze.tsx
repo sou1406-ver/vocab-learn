@@ -5,6 +5,7 @@ import { Lightbulb, Volume2 } from "lucide-react";
 import { LetterSlotsInput } from "../../../lib/LetterSlotsInput";
 import { foreign, speak, type Card, type RoundProps } from "../game";
 import { ClockButtons, useClock } from "../clock";
+import { Fuse } from "../arcade/arcade";
 import { dialogue } from "../sentence/deal";
 
 import { names } from "../../episode/content";
@@ -55,10 +56,8 @@ export default function Cloze({ cards, finish }: RoundProps) {
       >
         <ClockButtons clock={clock} label="15 giây" disabled={!!result} />
       </Hud>
-      {!result && !hint && !clock.slow && (
-        <div className="fuse" data-paused={clock.paused} aria-hidden="true">
-          <i key={index} onAnimationEnd={() => help(true)} />
-        </div>
+      {!result && !hint && (
+        <Fuse key={index} clock={clock} seconds={15} end={() => help(true)} />
       )}
       <div className="cue">
         <div className="cueCast">

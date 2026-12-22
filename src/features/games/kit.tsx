@@ -4,6 +4,8 @@ import { LetterSlotsInput } from "../../lib/LetterSlotsInput";
 import { projectRevealed } from "../../lib/letter-slots-edit";
 import { foreign, shuffle } from "./game";
 import { useKey } from "./Turn";
+import { slip } from "./fx/fx";
+import { play } from "./fx/sound";
 type Answer = {
   answer: (right: boolean) => void;
   result: boolean | undefined;
@@ -74,7 +76,10 @@ export function TypeWord({
         e.preventDefault();
         if (typed.trim().toLowerCase() === word.toLowerCase()) answer(true);
         else if (tries) answer(false);
-        else miss(1);
+        else {
+          miss(1);
+          slip();
+        }
       }}
     >
       <label htmlFor="word">Gõ từ tiếng Anh</label>
@@ -93,7 +98,8 @@ export function TypeWord({
         <button
           type="button"
           disabled={hints.length >= spare}
-          onClick={() =>
+          onClick={() => {
+            play("hint");
             reveal([
               ...hints,
               shuffle([...word].map((_, i) => i)).find(
@@ -101,8 +107,8 @@ export function TypeWord({
                   !hints.includes(i) &&
                   typed[i]?.toLowerCase() !== word[i].toLowerCase(),
               ) ?? 0,
-            ])
-          }
+            ]);
+          }}
         >
           <Lightbulb />
           Hiện một chữ

@@ -1,3 +1,5 @@
+import { burst } from "../fx/sparks";
+import { play } from "../fx/sound";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import Challenge from "../Challenge";
@@ -41,6 +43,10 @@ function Yard({
   function move(way: Cell) {
     const { snake: next, crash, won } = step(snake, way, word);
     set(next);
+    if (next.eaten > snake.eaten) {
+      play("eat", next.eaten * 2);
+      burst(document.querySelector(".yard .head"), 9, ["#ffda50", "#8ee06c"]);
+    } else if (crash) play("thud");
     if (won) answer(true);
     else if (crash) answer(false);
   }

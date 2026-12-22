@@ -1,3 +1,4 @@
+import { play } from "../fx/sound";
 import { useState } from "react";
 import Challenge from "../Challenge";
 import { ClockButtons } from "../clock";
@@ -27,6 +28,7 @@ function Line({
   function sort(bin?: Group) {
     if (!bin || over || paused) return;
     pick(bin);
+    play("thud");
     answer(bin === home);
   }
   useKey((key) => sort(bins[Number(key) - 1]));

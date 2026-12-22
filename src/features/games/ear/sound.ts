@@ -1,3 +1,4 @@
+import { muted } from "../fx/sound";
 function voice(text: string, rate = 1) {
   return new Promise<void>((done) => {
     const said = new SpeechSynthesisUtterance(text);
@@ -38,6 +39,7 @@ export function garbled(before: string, after: string) {
 }
 /** A soft kick, or a light tick for the beat in between. */
 export function drum(strong: boolean) {
+  if (muted()) return;
   context ??= new AudioContext();
   const now = context.currentTime;
   const tone = context.createOscillator();

@@ -1,3 +1,4 @@
+import { good, slip } from "../fx/fx";
 import { useState } from "react";
 import { ClockButtons } from "../clock";
 import { foreign, type Card, type RoundProps } from "../game";
@@ -58,15 +59,21 @@ export default function Sprint({ cards, finish }: RoundProps) {
               const word = value.trim().toLowerCase();
               if (!word || clock.paused) return;
               set("");
-              if (found.includes(word)) return say("“" + word + "” gõ rồi.");
+              if (found.includes(word)) {
+                slip();
+                return say("“" + word + "” gõ rồi.");
+              }
               if (
                 !topic.words.some((w) => w.text === word) &&
                 !extras(topic).includes(word)
-              )
+              ) {
+                slip();
                 return say(
                   "“" + word + "” chưa có trong danh sách chủ đề này.",
                 );
+              }
               add([...found, word]);
+              good(document.querySelector(".typeBox"));
               say("✓ " + word);
             }}
           >

@@ -1,3 +1,5 @@
+import { slip as nudge } from "../fx/fx";
+import { play } from "../fx/sound";
 import { useState } from "react";
 import { ArrowUp, CornerUpLeft, CornerUpRight } from "lucide-react";
 import Challenge from "../Challenge";
@@ -54,10 +56,14 @@ function Town({
     if (over) return;
     if (m !== card.moves[trail.length - 1]) {
       if (slipped) answer(false);
-      else slip(true);
+      else {
+        slip(true);
+        nudge();
+      }
       return;
     }
     walk([...trail, go(here, m)]);
+    play("step");
     if (trail.length === card.moves.length) answer(!peeked);
   }
   useKey((key, e) => {

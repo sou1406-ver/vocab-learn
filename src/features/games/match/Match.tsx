@@ -1,3 +1,4 @@
+import { good, slip } from "../fx/fx";
 import { useEffect, useState, type ReactNode } from "react";
 import { shuffle, type Card } from "../game";
 import { Dots } from "../Turn";
@@ -39,11 +40,13 @@ export default function Match({
       : [card, clash ? undefined : b];
     const [l, r] = next;
     if (l && r && l.id === r.id) {
+      good(document.activeElement);
       solve([...solved, l]);
       tell(l.text + " · " + l.meaning);
       return pick([]);
     }
     if (l && r) {
+      slip();
       if (!missed.includes(l)) miss([...missed, l]);
       tell(joke ? joke(l, r) : "Chưa khớp, thử cặp khác nhé.");
     }

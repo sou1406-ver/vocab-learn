@@ -1,3 +1,4 @@
+import { good, slip } from "../fx/fx";
 import { useRef, useState, type PointerEvent } from "react";
 import type { Card, RoundProps } from "../game";
 import { useReaction } from "../reaction";
@@ -37,13 +38,16 @@ export default function Hunt({ cards, finish }: RoundProps) {
     );
     if (card) {
       find({ ...found, [card.id]: true });
+      good(document.querySelector(`[data-cell="${to}"]`));
       say("✓ " + card.text + " · " + card.meaning);
-    } else
+    } else {
+      slip();
       say(
         ids.length < 2
           ? "Chọn các ô liền nhau theo hướng →, ↓ hoặc ↘."
           : "“" + word.toLowerCase() + "” không phải từ cần tìm.",
       );
+    }
   }
   function cell(e: PointerEvent) {
     const id = document

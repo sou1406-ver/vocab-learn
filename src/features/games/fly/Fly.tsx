@@ -1,3 +1,4 @@
+import { play } from "../fx/sound";
 import { useEffect, useState } from "react";
 import { Volume2 } from "lucide-react";
 import Challenge from "../Challenge";
@@ -90,6 +91,7 @@ function Sky({
             <button
               onClick={() => {
                 start(true);
+                play("go");
                 clock.pause(false);
               }}
             >

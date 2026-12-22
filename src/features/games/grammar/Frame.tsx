@@ -1,3 +1,4 @@
+import { slip } from "../fx/fx";
 import { useState } from "react";
 import Challenge from "../Challenge";
 import { foreign, type Card, type RoundProps } from "../game";
@@ -50,6 +51,7 @@ function Blank({
             set("");
             add([...tried, word]);
             if (tried.length + 1 === tries) answer(false);
+            else slip();
           }}
         >
           <input

@@ -1,3 +1,4 @@
+import { play } from "../fx/sound";
 import { useState } from "react";
 import Challenge from "../Challenge";
 import { Keyboard } from "../kit";
@@ -28,6 +29,7 @@ function Board({
       return typed.length < word.length ? type(typed + key) : undefined;
     if (typed.length < word.length) return;
     guess([...guesses, typed]);
+    play("flip");
     type("");
     if (typed === word) answer(true);
     else if (guesses.length + 1 === tries) answer(false);
@@ -48,7 +50,11 @@ function Board({
           return (
             <div key={row}>
               {[...word].map((_, i) => (
-                <i key={i} className={colours ? colours[i] : ""}>
+                <i
+                  key={i}
+                  className={colours ? colours[i] + " turned" : ""}
+                  style={{ animationDelay: i * 0.09 + "s" }}
+                >
                   {text[i]}
                 </i>
               ))}

@@ -1,3 +1,4 @@
+import { play } from "../fx/sound";
 import { useState } from "react";
 import { Check, Circle } from "lucide-react";
 import { names } from "../../episode/content";
@@ -33,6 +34,7 @@ function Page({
   function send() {
     if (!ready || over) return;
     answer(true);
+    play("send");
     speak(mine);
   }
   return (

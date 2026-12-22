@@ -1,3 +1,5 @@
+import { good } from "../fx/fx";
+import { play } from "../fx/sound";
 import { useReaction } from "../reaction";
 import { Dots } from "../Turn";
 import { useEffect, useState } from "react";
@@ -28,10 +30,13 @@ export default function Memory({ cards, finish }: RoundProps) {
     if (open.length >= 2 || open.includes(i) || solved.includes(tiles[i].id))
       return;
     setOpen([...open, i]);
+    play("flip");
     if (open.length === 1) {
       setMoves(moves + 1);
-      if (tiles[first].id !== tiles[i].id)
+      if (tiles[first].id !== tiles[i].id) {
         setMissed((prev) => [...new Set([...prev, tiles[first].id])]);
+        play("slip");
+      } else good(document.activeElement);
     }
   }
   const done = solved.length === cards.length;

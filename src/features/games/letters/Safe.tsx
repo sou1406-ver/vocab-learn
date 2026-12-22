@@ -1,3 +1,6 @@
+import { burst } from "../fx/sparks";
+import { bad, good, slip as nudge } from "../fx/fx";
+import { play } from "../fx/sound";
 import { useState } from "react";
 import { Check, X } from "lucide-react";
 import { LetterSlotsInput } from "../../../lib/LetterSlotsInput";
@@ -11,6 +14,17 @@ export default function Safe({ cards, finish }: RoundProps) {
   const [slips, slip] = useState<string[]>([]);
   const typed = (c: Card) => projectRevealed(values[c.id] ?? "", c.text, [0]);
   const done = cards.every((c) => locks[c.id] !== undefined);
+  function settle(id: string, right: boolean, at?: Element) {
+    const next = { ...locks, [id]: right };
+    turn(next);
+    play("knock");
+    if (right) good(at);
+    else bad();
+    if (cards.every((c) => next[c.id])) {
+      play("door");
+      burst(document.querySelector(".safe > img"), 40, ["#ffda50", "#fffaf0"]);
+    }
+  }
   const won = cards.every((c) => locks[c.id]);
   useReaction(done ? (won ? "happy" : "annoyed") : "neutral");
   const wrong = cards.filter((c) => slips.includes(c.id) && !locks[c.id]);
@@ -38,10 +52,12 @@ export default function Safe({ cards, finish }: RoundProps) {
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (typed(c).toLowerCase() === c.text.toLowerCase())
-                    turn({ ...locks, [c.id]: true });
-                  else if (slips.includes(c.id))
-                    turn({ ...locks, [c.id]: false });
-                  else slip([...slips, c.id]);
+                    settle(c.id, true, e.currentTarget);
+                  else if (slips.includes(c.id)) settle(c.id, false);
+                  else {
+                    slip([...slips, c.id]);
+                    nudge();
+                  }
                 }}
               >
                 <label htmlFor={"lock" + i}>{c.meaning}</label>

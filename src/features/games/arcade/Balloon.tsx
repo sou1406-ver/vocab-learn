@@ -1,3 +1,5 @@
+import { burst } from "../fx/sparks";
+import { play } from "../fx/sound";
 import { useState } from "react";
 import Challenge from "../Challenge";
 import { ClockButtons } from "../clock";
@@ -28,12 +30,17 @@ function Air({
   const [picked, pick] = useState<Card>();
   const { paused, slow } = arcade.clock;
   const over = result !== undefined;
-  function shoot(c?: Card) {
+  function shoot(c?: Card, at?: Element | null) {
     if (!c || over || paused) return;
     pick(c);
+    play("pop");
+    burst(at, 14, ["#fffaf0", "#cd1238", "#ffda50"]);
     answer(c === card);
   }
-  useKey((key) => shoot(options[Number(key) - 1]));
+  useKey((key) => {
+    const i = Number(key) - 1;
+    shoot(options[i], document.querySelectorAll(".air > button")[i]);
+  });
   return (
     <>
       <h2>{card.meaning}</h2>
@@ -54,7 +61,7 @@ function Air({
               animationDuration: 9 - index * 0.5 + "s",
               animationDelay: ((i * 7) % 4) * 0.45 + "s",
             }}
-            onClick={() => shoot(c)}
+            onClick={(e) => shoot(c, e.currentTarget)}
             onAnimationEnd={() => {
               if (c === card) answer(false);
             }}

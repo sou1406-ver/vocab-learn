@@ -1,3 +1,5 @@
+import { burst, shake } from "../fx/sparks";
+import { play } from "../fx/sound";
 import { useState } from "react";
 import Challenge from "../Challenge";
 import { ClockButtons } from "../clock";
@@ -58,7 +60,10 @@ function Field({
                     : ""
               }
               style={{ animationDelay: (i % 4) * 0.25 + "s" }}
-              onClick={() => {
+              onClick={(e) => {
+                play("thud");
+                burst(e.currentTarget, 12, ["#ffda50", "#fffaf0"]);
+                shake(e.currentTarget, 4);
                 strike([...hit, h.text]);
                 if (!h.good) answer(false);
                 else if (left === 1) answer(true);

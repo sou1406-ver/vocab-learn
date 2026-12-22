@@ -1,3 +1,6 @@
+import { bad, good, slip } from "../fx/fx";
+import { beam } from "../fx/sparks";
+import { play } from "../fx/sound";
 import { useEffect, useState } from "react";
 import { ClockButtons } from "../clock";
 import { foreign, type RoundProps } from "../game";
@@ -26,6 +29,16 @@ export default function Tower({ cards, finish }: RoundProps) {
   }, [clear, clock.paused, wave]);
   function settle(id: string, right: boolean) {
     const card = cards.find((c) => c.id === id)!;
+    const monster = document.querySelector(`[data-id="${id}"] img`);
+    if (right) {
+      play("zap");
+      play("boom");
+      beam(document.querySelector(".typeBox"), monster);
+      good(monster);
+    } else {
+      play("boom");
+      bad();
+    }
     setResults((prev) => (id in prev ? prev : { ...prev, [id]: right }));
     say({
       right,
@@ -66,6 +79,7 @@ export default function Tower({ cards, finish }: RoundProps) {
             return (
               <div
                 key={c.id}
+                data-id={c.id}
                 style={{
                   top: 3 + row * 32 + "%",
                   animationDuration: 17 - wave * 2.5 + "s",
@@ -100,6 +114,7 @@ export default function Tower({ cards, finish }: RoundProps) {
             onSubmit={(e) => {
               e.preventDefault();
               if (!value.trim()) return;
+              slip();
               say({
                 right: false,
                 text: "“" + value.trim() + "” chưa trúng con nào.",

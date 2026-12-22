@@ -1,3 +1,5 @@
+import { bad, good } from "../fx/fx";
+import { play } from "../fx/sound";
 import { useEffect, useState } from "react";
 import { Volume2 } from "lucide-react";
 import { ClockButtons } from "../clock";
@@ -33,6 +35,9 @@ export default function Bingo({ cards, finish }: RoundProps) {
         : "neutral",
   );
   useEffect(() => {
+    if (over) play(row ? "record" : "end");
+  }, [over]);
+  useEffect(() => {
     if (started) speak(call.text);
     return () => window.speechSynthesis?.cancel();
   }, [started, call.text]);
@@ -47,7 +52,11 @@ export default function Bingo({ cards, finish }: RoundProps) {
   function answer(card: Card | "none") {
     if (picked) return;
     pick(card);
-    if (card === call) mark([...mine, call]);
+    if (card === call) {
+      mark([...mine, call]);
+      play("thud");
+      good(document.activeElement);
+    } else bad();
     if (Math.random() < skill) score([...theirs, call]);
   }
   return (

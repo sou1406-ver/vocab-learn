@@ -8,6 +8,7 @@ import {
   Trophy,
   CalendarCheck,
   Flame,
+  Music,
   Volume2,
 } from "lucide-react";
 import type { Row } from "../../data/load";
@@ -17,6 +18,9 @@ import type { Book } from "../episode/storage";
 import { deal, playable, speak, points, pickGame, type Card } from "./game";
 import { Reaction, type Face } from "./reaction";
 import { bests, record } from "./best";
+import { finale, fresh } from "./fx/fx";
+import { perform, silence, silent, type Song } from "./fx/music";
+import { audio, mute, muted, play } from "./fx/sound";
 import { daily, goal, pass, todays } from "./daily";
 import { groupNames, modes, type Mode } from "./modes";
 import "@fontsource/be-vietnam-pro/400.css";
@@ -27,6 +31,7 @@ import "./more.css";
 import "./arcade.css";
 import "./grammar.css";
 import "./scenes.css";
+import "./fx.css";
 const passed = (missed: number, total: number) =>
   (total - missed) / total >= goal;
 let lastRandom: string | undefined;
@@ -56,6 +61,7 @@ function Play({
     () => mode.draw?.(pool) ?? deal(pool, mode.size, lastWords),
   );
   useEffect(() => {
+    fresh();
     lastWords = cards.map((c) => c.id);
   }, [cards]);
   const [result, end] = useState<{
@@ -92,16 +98,17 @@ function Play({
               finish={(missed, moves, played = cards) => {
                 window.scrollTo(0, 0);
                 if (today && passed(missed.length, played.length)) pass();
-                end({
-                  missed,
-                  moves,
-                  played,
-                  best: record(
-                    bestId,
-                    moves ?? points(played.length, missed.length),
-                    moves !== undefined,
-                  ),
-                });
+                const best = record(
+                  bestId,
+                  moves ?? points(played.length, missed.length),
+                  moves !== undefined,
+                );
+                finale(
+                  // Finding every pair is a win, however many turns it took.
+                  moves ? 1 : 1 - missed.length / played.length,
+                  best.fresh,
+                );
+                end({ missed, moves, played, best });
               }}
             />
           </Reaction.Provider>
@@ -152,7 +159,7 @@ function Play({
           </p>
         )}
         {(best.fresh || best.old !== undefined) && (
-          <p className="best">
+          <p className={"best" + (best.fresh ? " fresh" : "")}>
             <Trophy size={20} aria-hidden="true" />
             {best.fresh ? "Kỷ lục mới!" : "Kỷ lục: " + best.old + unit}
           </p>
@@ -189,6 +196,13 @@ function Play({
     </div>
   );
 }
+/** Games that keep their own beat or hide sounds have no music over them. */
+const songFor = ({ id, group }: Mode): Song | undefined =>
+  id === "beat" || id === "noise"
+    ? undefined
+    : ["reflex", "speed", "duel"].includes(group)
+      ? "quick"
+      : "calm";
 const shelves = Object.entries(groupNames);
 export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
   const [query] = useSearchParams();
@@ -196,6 +210,8 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
   const [list, setList] = useState<Listing[]>([]);
   const [data, setData] = useState<Content>();
   const [error, fail] = useState(false);
+  const [hushed, hush] = useState(muted);
+  const [quiet, still] = useState(silent);
   const id = query.get("episode") ?? list[0]?.id;
   const mode = modes.find((m) => m.id === query.get("game"));
   const open = book.runs && unlocked(list, book.runs, id);
@@ -221,6 +237,8 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [mode, id]);
+  const song = quiet || !open ? undefined : mode && songFor(mode);
+  useEffect(() => (song ? perform(song) : undefined), [song]);
   const back = "/games?episode=" + id;
   const best = bests();
   const eligibleCards =
@@ -245,13 +263,45 @@ export default function Games({ rows, book }: { rows: Row[]; book: Book }) {
     if (lastRandom) go(back + "&game=" + lastRandom);
   }
   return (
-    <section className="arcade">
+    <section
+      className="arcade"
+      onClickCapture={(e) => {
+        audio();
+        if ((e.target as Element).closest("button, a")) play("tap");
+      }}
+      onKeyDownCapture={() => audio()}
+    >
       {mode && (
         <nav>
           <Link to={mode && open ? back : "/episodes"}>
             <ArrowLeft />
             {mode && open ? "Đổi trò" : "Tập học"}
           </Link>
+          <div className="sounds">
+            <button
+              aria-label="Nhạc nền"
+              title="Nhạc nền"
+              aria-pressed={!quiet}
+              onClick={() => {
+                silence(!quiet);
+                still(!quiet);
+              }}
+            >
+              <Music />
+            </button>
+            <button
+              aria-label="Tiếng hiệu ứng"
+              title="Tiếng hiệu ứng"
+              aria-pressed={!hushed}
+              onClick={() => {
+                mute(!hushed);
+                hush(!hushed);
+                play("right");
+              }}
+            >
+              <Volume2 />
+            </button>
+          </div>
           <Link to="/">Vocab Learn</Link>
         </nav>
       )}

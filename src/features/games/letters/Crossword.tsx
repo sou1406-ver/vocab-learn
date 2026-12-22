@@ -1,3 +1,4 @@
+import { bad, good, slip as nudge } from "../fx/fx";
 import { useState } from "react";
 import { LetterSlotsInput } from "../../../lib/LetterSlotsInput";
 import { projectRevealed } from "../../../lib/letter-slots-edit";
@@ -67,6 +68,8 @@ export default function Crossword({ cards, finish }: RoundProps) {
   function settle(ok: boolean) {
     const next = { ...results, [card.id]: ok };
     mark(next);
+    if (ok) good(document.querySelector(".crossword .chosen"));
+    else bad();
     const at = cards.findIndex((c) => next[c.id] === undefined);
     if (at >= 0) go(at);
   }
@@ -132,7 +135,10 @@ export default function Crossword({ cards, finish }: RoundProps) {
             if (typed(current).toLowerCase() === card.text.toLowerCase())
               settle(true);
             else if (slips.includes(card.id)) settle(false);
-            else slip([...slips, card.id]);
+            else {
+              slip([...slips, card.id]);
+              nudge();
+            }
           }}
         >
           <label htmlFor="cross">

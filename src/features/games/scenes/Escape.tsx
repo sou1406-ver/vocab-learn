@@ -1,3 +1,4 @@
+import { play } from "../fx/sound";
 import { useState } from "react";
 import { riddle, type Riddle } from "../bank/riddles";
 import { shuffle, type RoundProps } from "../game";
@@ -65,6 +66,7 @@ export default function Escape({ cards, finish }: RoundProps) {
   const ready = inside.every((r) => r.id in solved);
   function solve(right: boolean) {
     const next = { ...solved, [open!.id]: right };
+    play("door");
     if (open!.place === "door") return finish(cards.filter((c) => !next[c.id]));
     mark(next);
     look(undefined);

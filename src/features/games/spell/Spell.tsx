@@ -1,3 +1,4 @@
+import { slip } from "../fx/fx";
 import { useReaction } from "../reaction";
 import { Hud, TurnEnd } from "../Turn";
 import { useEffect, useState } from "react";
@@ -31,7 +32,10 @@ function Puzzle({
       next.length === answer.length &&
       next.map((i) => letters[i]).join("") !== answer;
     flag(failed);
-    if (failed) assist(true);
+    if (failed) {
+      assist(true);
+      slip();
+    }
   }
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
   useEffect(() => {

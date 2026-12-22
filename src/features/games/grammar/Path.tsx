@@ -1,3 +1,5 @@
+import { slip } from "../fx/fx";
+import { play } from "../fx/sound";
 import { useState } from "react";
 import { shuffle } from "../game";
 import { useKey } from "../Turn";
@@ -33,10 +35,14 @@ export default function Path({
     if (word === steps[at][0]) {
       const next = past(at + 1);
       close(undefined);
+      play("door", at * 2);
       walk(next);
       if (next === steps.length) answer(true);
     } else if (shut) answer(false);
-    else close(word);
+    else {
+      close(word);
+      slip();
+    }
   }
   useKey((key) => enter(doors[at]?.[Number(key) - 1]));
   return (

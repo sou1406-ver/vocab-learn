@@ -1,3 +1,6 @@
+import { burst, shake } from "../fx/sparks";
+import { play } from "../fx/sound";
+import { useEffect } from "react";
 import { Heart } from "lucide-react";
 import Challenge from "../Challenge";
 import { ClockButtons } from "../clock";
@@ -5,6 +8,17 @@ import { TypeWord } from "../kit";
 import type { RoundProps } from "../game";
 import { Fuse, useArcade, Veil } from "./arcade";
 const lives = 3;
+/** The blow lands on the boss, or the boss strikes back. */
+function Blow({ won }: { won: boolean }) {
+  useEffect(() => {
+    const boss = document.querySelector(".fight img");
+    play(won ? "slash" : "boom");
+    if (!won) return;
+    burst(boss, 26, ["#fffaf0", "#ffda50", "#ff4766"]);
+    shake(boss, 14);
+  }, [won]);
+  return won ? <i className="slashed" aria-hidden="true" /> : null;
+}
 export default function Boss(props: RoundProps) {
   const arcade = useArcade();
   const total = props.cards.length;
@@ -54,6 +68,7 @@ export default function Boss(props: RoundProps) {
                   disabled={!arcade.started || result !== undefined}
                 />
               </div>
+              {result !== undefined && <Blow won={result} />}
               {result === undefined && <Veil arcade={arcade} />}
             </div>
             <h2>{card.meaning}</h2>

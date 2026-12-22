@@ -1,3 +1,5 @@
+import { shake } from "../fx/sparks";
+import { play } from "../fx/sound";
 import { useState } from "react";
 import Challenge from "../Challenge";
 import { useKey } from "../Turn";
@@ -29,11 +31,18 @@ function Span({
   function lay(word?: string) {
     if (!word || over) return;
     if (word !== words[at]) {
-      if (cracked) answer(false);
+      if (cracked) {
+        play("fall");
+        answer(false);
+      } else {
+        play("crack");
+        shake(document.querySelector(".bridge"), 5);
+      }
       crack(word);
       return;
     }
     walk(at + 1);
+    play("knock", at * 2);
     offer(choices(at + 1));
     if (at + 1 === words.length) answer(true);
   }
